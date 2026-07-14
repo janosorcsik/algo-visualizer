@@ -1,0 +1,259 @@
+const N = 4;
+const K = 2;
+
+// Decision tree for C(4,2): at each node we pick the next (larger) element.
+// There is no branch starting with 4 — pruning: the first element can be at
+// most n − k + 1 = 3, otherwise not enough elements remain.
+const TREE = {
+  "•": ["1", "2", "3"],
+  1: ["12", "13", "14"],
+  2: ["23", "24"],
+  3: ["34"],
+};
+
+const NODE_LABELS = {
+  "•": "{}",
+  1: "{1}",
+  2: "{2}",
+  3: "{3}",
+  12: "{1,2}",
+  13: "{1,3}",
+  14: "{1,4}",
+  23: "{2,3}",
+  24: "{2,4}",
+  34: "{3,4}",
+};
+
+// Each parent sits at the mean x of its children; levels share a y.
+const GRAPH = {
+  directed: true,
+  width: 570,
+  height: 300,
+  r: 26,
+  nodes: {
+    "•": { x: 355, y: 48 },
+    1: { x: 160, y: 144 },
+    2: { x: 385, y: 144 },
+    3: { x: 520, y: 144 },
+    12: { x: 70, y: 240 },
+    13: { x: 160, y: 240 },
+    14: { x: 250, y: 240 },
+    23: { x: 340, y: 240 },
+    24: { x: 430, y: 240 },
+    34: { x: 520, y: 240 },
+  },
+  edges: [
+    ["•", "1"],
+    ["•", "2"],
+    ["•", "3"],
+    ["1", "12"],
+    ["1", "13"],
+    ["1", "14"],
+    ["2", "23"],
+    ["2", "24"],
+    ["3", "34"],
+  ],
+};
+
+function generateSteps() {
+  const steps = [];
+  const nodeState = {};
+  const edgeState = {};
+  const results = [];
+
+  const snap = (message) => {
+    steps.push({
+      nodeState: { ...nodeState },
+      nodeLabels: { ...NODE_LABELS },
+      edgeState: { ...edgeState },
+      aux: [
+        {
+          label: "combinations",
+          value: results.length ? results.join(" ") : "–",
+        },
+      ],
+      message,
+    });
+  };
+
+  snap(
+    `Goal: every k = ${K} element combination of {1..${N}}. Each tree level picks one element — always larger than the previous, so order never matters.`,
+  );
+
+  const dfs = (nodeId, depth) => {
+    nodeState[nodeId] = "current";
+
+    if (depth === K) {
+      results.push(NODE_LABELS[nodeId]);
+      nodeState[nodeId] = "done";
+      snap(
+        `Leaf: ${NODE_LABELS[nodeId]} has ${K} elements — record it as a combination.`,
+      );
+      return;
+    }
+
+    if (nodeId === "•") {
+      snap(
+        `Start at the empty set. Note the pruning: no branch starts with 4, because the first element can be at most n − k + 1 = ${N - K + 1}.`,
+      );
+    } else {
+      snap(
+        `${NODE_LABELS[nodeId]}: extend it only with elements larger than ${nodeId.slice(-1)} — this avoids duplicates like {2,1}.`,
+      );
+    }
+
+    for (const child of TREE[nodeId]) {
+      edgeState[`${nodeId}-${child}`] = "active";
+      nodeState[nodeId] = "frontier";
+      dfs(child, depth + 1);
+      edgeState[`${nodeId}-${child}`] = "used";
+      nodeState[nodeId] = "current";
+    }
+
+    nodeState[nodeId] = "visited";
+    snap(
+      `${NODE_LABELS[nodeId]}: all extensions explored — backtrack to the parent.`,
+    );
+  };
+
+  dfs("•", 0);
+
+  snap(
+    `Done! C(${N},${K}) = ${results.length} combinations: ${results.join(" ")}.`,
+  );
+
+  return steps;
+}
+
+export default {
+  id: "combinations",
+  category: "Backtracking",
+  title: "Backtracking — Combinations",
+  subtitle: "Choose k of n elements — always extend with a larger element",
+  badges: ["Decision tree", "C(n,k) leaves"],
+  time: "O(k · C(n,k))",
+  space: "O(k)",
+  complexity: [
+    {
+      operation: "Full enumeration",
+      time: "O(k · C(n,k))",
+      space: "O(k) recursion",
+    },
+    { operation: "One branch", time: "O(k)", space: "O(k)" },
+  ],
+  patterns: ["Combinations", "Backtracking", "Pruning"],
+  viz: "graph",
+  graph: GRAPH,
+  description: [
+    "<b>Combinations</b> pick <code>k</code> elements out of <code>n</code> where <i>order does not matter</i>: {1,2} and {2,1} are the same. The classic trick to avoid duplicates: only ever extend the current set with elements <b>larger</b> than the last chosen one.",
+    "This yields a decision tree where each level adds one element and every leaf at depth <code>k</code> is a valid combination. Compare with <b>subsets</b> (include/exclude every element → 2ⁿ leaves) and <b>permutations</b> (order matters → n! leaves); here we get exactly <code>C(n,k)</code> leaves.",
+    "<b>Pruning:</b> if fewer elements remain than we still need, the branch cannot succeed — e.g. with n = 4, k = 2 no branch starts with 4, because the first element can be at most <code>n − k + 1 = 3</code>. This pruning turns a naive search into an efficient one.",
+  ],
+  code: {
+    javascript: `
+function combine(n, k) {
+  const results = [];
+  const path = [];
+
+  function dfs(start) {
+    if (path.length === k) {
+      results.push([...path]);
+      return;
+    }
+    // Pruning: i can be at most n - (k - path.length) + 1,
+    // otherwise not enough elements remain.
+    for (let i = start; i <= n - (k - path.length) + 1; i++) {
+      path.push(i);   // choose
+      dfs(i + 1);     // explore with larger elements only
+      path.pop();     // un-choose (backtrack)
+    }
+  }
+
+  dfs(1);
+  return results;
+}
+
+combine(4, 2); // [[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]]
+`,
+    csharp: `
+public IList<IList<int>> Combine(int n, int k) {
+    var results = new List<IList<int>>();
+    var path = new List<int>();
+
+    void Dfs(int start) {
+        if (path.Count == k) {
+            results.Add(new List<int>(path));
+            return;
+        }
+        // Pruning: stop when not enough elements remain.
+        for (int i = start; i <= n - (k - path.Count) + 1; i++) {
+            path.Add(i);   // choose
+            Dfs(i + 1);    // explore with larger elements only
+            path.RemoveAt(path.Count - 1); // backtrack
+        }
+    }
+
+    Dfs(1);
+    return results;
+}
+`,
+    go: `
+package main
+
+import "fmt"
+
+func combine(n, k int) [][]int {
+	results := [][]int{}
+	path := []int{}
+
+	var dfs func(start int)
+	dfs = func(start int) {
+		if len(path) == k {
+			results = append(results, append([]int{}, path...))
+			return
+		}
+		// Pruning: stop when not enough elements remain.
+		for i := start; i <= n-(k-len(path))+1; i++ {
+			path = append(path, i) // choose
+			dfs(i + 1)             // explore with larger elements only
+			path = path[:len(path)-1] // backtrack
+		}
+	}
+
+	dfs(1)
+	return results
+}
+
+func main() {
+	fmt.Println(combine(4, 2)) // [[1 2] [1 3] [1 4] [2 3] [2 4] [3 4]]
+}
+`,
+  },
+  leetcode: [
+    {
+      num: 77,
+      title: "Combinations",
+      diff: "medium",
+      url: "https://leetcode.com/problems/combinations/",
+    },
+    {
+      num: 78,
+      title: "Subsets",
+      diff: "medium",
+      url: "https://leetcode.com/problems/subsets/",
+    },
+    {
+      num: 90,
+      title: "Subsets II",
+      diff: "medium",
+      url: "https://leetcode.com/problems/subsets-ii/",
+    },
+    {
+      num: 216,
+      title: "Combination Sum III",
+      diff: "medium",
+      url: "https://leetcode.com/problems/combination-sum-iii/",
+    },
+  ],
+  generateSteps,
+};

@@ -1,0 +1,148 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, m } from "framer-motion";
+import { cn } from "../lib/cn.js";
+
+// Cmd+K quick-open dialog: fuzzy-ish (substring) search over topic titles and
+// categories, with full keyboard support (↑ ↓ Enter Esc).
+export default function CommandPalette({ open, topics, onSelect, onClose }) {
+  const [query, setQuery] = useState("");
+  const [highlight, setHighlight] = useState(0);
+  const listRef = useRef(null);
+
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return topics;
+    return topics.filter(
+      (t) =>
+        t.title.toLowerCase().includes(q) ||
+        t.category.toLowerCase().includes(q),
+    );
+  }, [query, topics]);
+
+  // Fresh state every time the palette opens.
+  useEffect(() => {
+    if (open) {
+      setQuery("");
+      setHighlight(0);
+    }
+  }, [open]);
+
+  // Keep the highlighted row visible while arrowing through a long list.
+  useEffect(() => {
+    listRef.current?.children[highlight]?.scrollIntoView({ block: "nearest" });
+  }, [highlight]);
+
+  const pick = (topic) => {
+    if (!topic) return;
+    onSelect(topic.id);
+    onClose();
+  };
+
+  const onKeyDown = (e) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setHighlight((h) => Math.min(h + 1, results.length - 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setHighlight((h) => Math.max(h - 1, 0));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      pick(results[highlight]);
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      onClose();
+    }
+  };
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <>
+          <m.div
+            key="palette-backdrop"
+            className="fixed inset-0 z-60 bg-black/50"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15, ease: "easeOut" }}
+            onClick={onClose}
+          />
+          <div className="pointer-events-none fixed inset-x-0 top-24 z-60 flex justify-center px-4">
+            <m.div
+              key="palette-panel"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Search topics"
+              className="pointer-events-auto w-full max-w-md overflow-hidden rounded-xl bg-neutral-900/95 shadow-2xl inset-ring inset-ring-white/10 backdrop-blur"
+              initial={{ opacity: 0, transform: "scale(0.97)" }}
+              animate={{ opacity: 1, transform: "scale(1)" }}
+              exit={{ opacity: 0, transform: "scale(0.97)" }}
+              transition={{ duration: 0.15, ease: "easeOut" }}
+            >
+              <div className="flex items-center gap-2 border-b border-white/10 px-4">
+                <svg
+                  viewBox="0 0 16 16"
+                  className="size-4 shrink-0 fill-neutral-500"
+                  aria-hidden="true"
+                >
+                  <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a.007.007 0 0 1-.017.016ZM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0Z" />
+                </svg>
+                <input
+                  autoFocus
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={onKeyDown}
+                  placeholder="Search topics…"
+                  aria-label="Search topics"
+                  className="w-full bg-transparent py-3 text-sm text-neutral-100 outline-none placeholder:text-neutral-500"
+                />
+                <kbd className="rounded border border-white/10 px-1.5 py-0.5 font-mono text-[11px] text-neutral-500">
+                  esc
+                </kbd>
+              </div>
+
+              {results.length > 0 ? (
+                <ul
+                  ref={listRef}
+                  role="listbox"
+                  aria-label="Topics"
+                  className="max-h-80 scrollbar-thin overflow-y-auto p-2"
+                >
+                  {results.map((t, i) => (
+                    <li
+                      key={t.id}
+                      role="option"
+                      aria-selected={i === highlight}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => pick(t)}
+                        onMouseEnter={() => setHighlight(i)}
+                        className={cn(
+                          "flex w-full items-baseline justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm",
+                          i === highlight
+                            ? "bg-white/10 text-neutral-100"
+                            : "text-neutral-400",
+                        )}
+                      >
+                        <span className="truncate">{t.title}</span>
+                        <span className="shrink-0 text-xs text-neutral-500">
+                          {t.category}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="px-4 py-6 text-center text-sm text-neutral-500">
+                  No results for “{query}”
+                </p>
+              )}
+            </m.div>
+          </div>
+        </>
+      )}
+    </AnimatePresence>
+  );
+}

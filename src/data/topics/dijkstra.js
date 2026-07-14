@@ -1,0 +1,307 @@
+// Dijkstra – weighted, undirected graph; the shortest A→G path is not the greedy direction.
+const GRAPH = {
+  nodes: {
+    A: { x: 60, y: 160 },
+    B: { x: 180, y: 60 },
+    C: { x: 180, y: 260 },
+    D: { x: 310, y: 60 },
+    E: { x: 310, y: 260 },
+    F: { x: 430, y: 200 },
+    G: { x: 510, y: 60 },
+  },
+  edges: [
+    ["A", "B", 4],
+    ["A", "C", 2],
+    ["B", "C", 1],
+    ["B", "D", 5],
+    ["C", "E", 10],
+    ["C", "D", 8],
+    ["D", "E", 2],
+    ["D", "F", 6],
+    ["E", "F", 3],
+    ["F", "G", 1],
+    ["E", "G", 7],
+  ],
+  width: 560,
+  height: 320,
+};
+
+function generateSteps() {
+  const steps = [];
+  const nodes = Object.keys(GRAPH.nodes);
+  const start = "A";
+  const target = "G";
+
+  const adj = {};
+  for (const id of nodes) adj[id] = [];
+  for (const [a, b, w] of GRAPH.edges) {
+    adj[a].push([b, w]);
+    adj[b].push([a, w]);
+  }
+
+  const dist = {};
+  const prev = {};
+  for (const id of nodes) dist[id] = Infinity;
+  dist[start] = 0;
+
+  const nodeState = {};
+  const edgeState = {};
+  const finalized = new Set();
+
+  // simple priority queue: [node, dist] pairs, always extract the minimum
+  /** @type {[string, number][]} */
+  let pq = [[start, 0]];
+  nodeState[start] = "frontier";
+
+  const pqText = () => {
+    const best = {};
+    for (const [id, d] of pq) {
+      if (!finalized.has(id) && (best[id] === undefined || d < best[id]))
+        best[id] = d;
+    }
+    const items = Object.entries(best).sort((a, b) => a[1] - b[1]);
+    return items.length
+      ? items.map(([id, d]) => `${id}:${d}`).join(", ")
+      : "(empty)";
+  };
+
+  const snap = (message) => {
+    const labels = {};
+    for (const id of nodes)
+      labels[id] = dist[id] === Infinity ? "∞" : String(dist[id]);
+    steps.push({
+      nodeState: { ...nodeState },
+      nodeLabels: labels,
+      edgeState: { ...edgeState },
+      aux: [{ label: "priority queue", value: pqText() }],
+      message,
+    });
+  };
+
+  snap(`Dijkstra starts: dist[${start}] = 0, all other nodes have distance ∞.`);
+
+  while (pq.length > 0) {
+    pq.sort((a, b) => a[1] - b[1]);
+    const [node, d] = pq.shift();
+    if (finalized.has(node)) continue; // stale entry in the queue
+    finalized.add(node);
+    nodeState[node] = "current";
+    snap(
+      `Extract node with smallest distance: ${node} (dist = ${d}). This is now finalized.`,
+    );
+
+    const improved = [];
+    for (const [nb, w] of adj[node]) {
+      if (finalized.has(nb)) continue;
+      if (d + w < dist[nb]) {
+        // remove old predecessor edge marking if present
+        if (prev[nb] !== undefined) delete edgeState[`${prev[nb]}-${nb}`];
+        dist[nb] = d + w;
+        prev[nb] = node;
+        pq.push([nb, dist[nb]]);
+        nodeState[nb] = "frontier";
+        edgeState[`${node}-${nb}`] = "active";
+        improved.push(`${nb}→${dist[nb]}`);
+      }
+    }
+
+    if (improved.length > 0) {
+      snap(
+        `Relaxation from ${node}: ${improved.join(", ")}. Improving edges enter the tree.`,
+      );
+      for (const [nb] of adj[node]) {
+        if (edgeState[`${node}-${nb}`] === "active")
+          edgeState[`${node}-${nb}`] = "used";
+      }
+    } else {
+      snap(`Cannot improve the distance of any neighbor of ${node}.`);
+    }
+    nodeState[node] = "done";
+  }
+
+  // Reconstruct and highlight the A→G path
+  const path = [];
+  for (let at = target; at !== undefined; at = prev[at]) path.unshift(at);
+  for (const id of path) nodeState[id] = "done";
+  for (let i = 0; i + 1 < path.length; i++) {
+    edgeState[`${path[i]}-${path[i + 1]}`] = "done";
+  }
+  snap(
+    `Done! Shortest path: ${path.join(" → ")}, total distance ${dist[target]} (not the greedy direction!).`,
+  );
+
+  return steps;
+}
+
+export default {
+  id: "dijkstra",
+  category: "Graphs",
+  title: "Dijkstra Shortest Path",
+  subtitle:
+    "Shortest paths in a weighted graph with a priority queue (min-heap)",
+  badges: ["Min-heap", "Weighted graph", "Greedy + relaxation"],
+  time: "O((V + E) log V)",
+  space: "O(V)",
+  complexity: [
+    {
+      operation: "Shortest path (binary heap)",
+      time: "O((V + E) log V)",
+      space: "O(V)",
+    },
+    {
+      operation: "Dense graph (adjacency matrix)",
+      time: "O(V²)",
+      space: "O(V)",
+    },
+    { operation: "Single edge relaxation", time: "O(log V)", space: "O(1)" },
+  ],
+  patterns: ["Shortest Path Weighted", "Priority Queue Relaxation"],
+  viz: "graph",
+  graph: GRAPH,
+  description: [
+    "The <b>Dijkstra algorithm</b> finds the shortest path from a starting node to every other node in a graph with <b>non-negative edge weights</b>. Core idea: always process the unfinalized node with the smallest known distance — for this we use a <b>priority queue (min-heap)</b>.",
+    "The processing step is <b>relaxation</b>: if a shorter path to neighbor <code>v</code> exists through the dequeued node <code>u</code> (<code>dist[u] + w &lt; dist[v]</code>), we update <code>dist[v]</code> and push it into the queue. A node’s distance is <b>finalized</b> at the moment it is dequeued — this is why the greedy choice works.",
+    "<b>Pitfalls:</b> the algorithm can fail with negative edge weights (Bellman–Ford is needed there). The queue may contain <b>stale entries</b> — on dequeue, check whether the node is already finalized. To reconstruct the path, step backwards through the <code>prev</code> predecessor array.",
+  ],
+  code: {
+    javascript: `
+function dijkstra(graph, start) {
+  // graph: node -> [[neighbor, weight], ...]
+  const dist = new Map([[start, 0]]);
+  const prev = new Map();
+  // in production: use a real min-heap; sorted array used here for clarity
+  const pq = [[0, start]];
+  const done = new Set();
+
+  while (pq.length > 0) {
+    pq.sort((a, b) => a[0] - b[0]);
+    const [d, node] = pq.shift();
+    if (done.has(node)) continue; // stale entry
+    done.add(node);
+
+    for (const [nb, w] of graph[node]) {
+      const nd = d + w;
+      if (!dist.has(nb) || nd < dist.get(nb)) {
+        dist.set(nb, nd);   // relaxation: improved
+        prev.set(nb, node);
+        pq.push([nd, nb]);
+      }
+    }
+  }
+  return { dist, prev };
+}
+`,
+    csharp: `
+public Dictionary<string, int> Dijkstra(
+    Dictionary<string, List<(string To, int W)>> graph, string start) {
+
+    var dist = new Dictionary<string, int> { [start] = 0 };
+    var done = new HashSet<string>();
+    // built-in min-heap: priority = distance
+    var pq = new PriorityQueue<string, int>();
+    pq.Enqueue(start, 0);
+
+    while (pq.Count > 0) {
+        string node = pq.Dequeue();
+        if (!done.Add(node)) continue; // stale entry
+
+        foreach (var (nb, w) in graph[node]) {
+            int nd = dist[node] + w;
+            if (!dist.TryGetValue(nb, out int cur) || nd < cur) {
+                dist[nb] = nd; // relaxation
+                pq.Enqueue(nb, nd);
+            }
+        }
+    }
+    return dist;
+}
+`,
+    go: `
+import "container/heap"
+
+type item struct {
+    node string
+    dist int
+}
+type minHeap []item
+
+func (h minHeap) Len() int            { return len(h) }
+func (h minHeap) Less(i, j int) bool  { return h[i].dist < h[j].dist }
+func (h minHeap) Swap(i, j int)       { h[i], h[j] = h[j], h[i] }
+func (h *minHeap) Push(x any)         { *h = append(*h, x.(item)) }
+func (h *minHeap) Pop() any {
+    old := *h
+    it := old[len(old)-1]
+    *h = old[:len(old)-1]
+    return it
+}
+
+type edge struct {
+    to string
+    w  int
+}
+
+func dijkstra(graph map[string][]edge, start string) map[string]int {
+    dist := map[string]int{start: 0}
+    done := map[string]bool{}
+    pq := &minHeap{{start, 0}}
+
+    for pq.Len() > 0 {
+        cur := heap.Pop(pq).(item)
+        if done[cur.node] {
+            continue // stale entry
+        }
+        done[cur.node] = true
+
+        for _, e := range graph[cur.node] {
+            nd := cur.dist + e.w
+            if old, ok := dist[e.to]; !ok || nd < old {
+                dist[e.to] = nd // relaxation
+                heap.Push(pq, item{e.to, nd})
+            }
+        }
+    }
+    return dist
+}
+`,
+  },
+  leetcode: [
+    {
+      num: 743,
+      title: "Network Delay Time",
+      diff: "medium",
+      url: "https://leetcode.com/problems/network-delay-time/",
+    },
+    {
+      num: 787,
+      title: "Cheapest Flights Within K Stops",
+      diff: "medium",
+      url: "https://leetcode.com/problems/cheapest-flights-within-k-stops/",
+    },
+    {
+      num: 1631,
+      title: "Path With Minimum Effort",
+      diff: "medium",
+      url: "https://leetcode.com/problems/path-with-minimum-effort/",
+    },
+    {
+      num: 1514,
+      title: "Path with Maximum Probability",
+      diff: "medium",
+      url: "https://leetcode.com/problems/path-with-maximum-probability/",
+    },
+    {
+      num: 778,
+      title: "Swim in Rising Water",
+      diff: "hard",
+      url: "https://leetcode.com/problems/swim-in-rising-water/",
+    },
+    {
+      num: 505,
+      title: "The Maze II (premium)",
+      diff: "medium",
+      url: "https://leetcode.com/problems/the-maze-ii/",
+    },
+  ],
+  generateSteps,
+};

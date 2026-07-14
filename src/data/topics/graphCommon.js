@@ -1,0 +1,38 @@
+// Shared graph for BFS/DFS animations.
+// 8 nodes, manually arranged positions for the SVG (560×320 viewBox).
+export const GRAPH = {
+  nodes: {
+    A: { x: 80, y: 160 },
+    B: { x: 200, y: 70 },
+    C: { x: 200, y: 250 },
+    D: { x: 320, y: 40 },
+    E: { x: 320, y: 160 },
+    F: { x: 320, y: 280 },
+    G: { x: 460, y: 100 },
+    H: { x: 460, y: 230 },
+  },
+  edges: [
+    ["A", "B"],
+    ["A", "C"],
+    ["B", "D"],
+    ["B", "E"],
+    ["C", "E"],
+    ["C", "F"],
+    ["D", "G"],
+    ["E", "G"],
+    ["E", "H"],
+    ["F", "H"],
+    ["G", "H"],
+  ],
+};
+
+export function adjacency() {
+  const adj = {};
+  for (const id of Object.keys(GRAPH.nodes)) adj[id] = [];
+  for (const [a, b] of GRAPH.edges) {
+    adj[a].push(b);
+    adj[b].push(a);
+  }
+  for (const id of Object.keys(adj)) adj[id].sort();
+  return adj;
+}

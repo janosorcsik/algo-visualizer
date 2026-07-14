@@ -1,0 +1,283 @@
+const INSERTS = [5, 15, 1, 3, 8, 12];
+
+// Two 3-node heap clusters side by side: max-heap (left) holds the SMALLER
+// half, min-heap (right) holds the LARGER half of the stream.
+const GRAPH = {
+  width: 560,
+  height: 300,
+  nodes: {
+    L0: { x: 140, y: 90, sub: "max-heap" },
+    L1: { x: 70, y: 200 },
+    L2: { x: 210, y: 200 },
+    R0: { x: 420, y: 90, sub: "min-heap" },
+    R1: { x: 350, y: 200 },
+    R2: { x: 490, y: 200 },
+  },
+  edges: [
+    ["L0", "L1"],
+    ["L0", "L2"],
+    ["R0", "R1"],
+    ["R0", "R2"],
+  ],
+};
+
+function generateSteps() {
+  const steps = [];
+  // small: max-heap (kept sorted descending → root = max).
+  // large: min-heap (kept sorted ascending  → root = min).
+  const small = [];
+  const large = [];
+
+  const median = () => {
+    if (!small.length && !large.length) return "–";
+    if (small.length === large.length) return (small[0] + large[0]) / 2;
+    return small.length > large.length ? small[0] : large[0];
+  };
+
+  const snap = ({ current = null, message }) => {
+    const nodeState = {};
+    const nodeValues = {};
+    const slots = [
+      ["L0", small[0]],
+      ["L1", small[1]],
+      ["L2", small[2]],
+      ["R0", large[0]],
+      ["R1", large[1]],
+      ["R2", large[2]],
+    ];
+    for (const [id, v] of slots) {
+      if (v === undefined) {
+        nodeState[id] = "hidden";
+        nodeValues[id] = "";
+      } else {
+        nodeState[id] = "visited";
+        nodeValues[id] = v;
+      }
+    }
+    if (current) nodeState[current] = "current";
+    steps.push({
+      nodeState,
+      nodeValues,
+      edgeState: {},
+      aux: [
+        { label: "small (max-heap)", value: `[${small.join(", ")}]` },
+        { label: "large (min-heap)", value: `[${large.join(", ")}]` },
+        { label: "median", value: median() },
+      ],
+      message,
+    });
+  };
+
+  snap({
+    message:
+      "Median of a stream with TWO heaps: the max-heap keeps the smaller half, the min-heap the larger half. The median is always at the roots.",
+  });
+
+  for (const v of INSERTS) {
+    // Decide which heap the new value belongs to.
+    const toSmall = !small.length || v <= small[0];
+    if (toSmall) {
+      small.push(v);
+      small.sort((a, b) => b - a);
+      snap({
+        current: `L${small.indexOf(v)}`,
+        message: `Insert ${v}: it is ≤ the max-heap root${small.length > 1 ? ` (${small[0]})` : ""}, so it goes to the SMALL half.`,
+      });
+    } else {
+      large.push(v);
+      large.sort((a, b) => a - b);
+      snap({
+        current: `R${large.indexOf(v)}`,
+        message: `Insert ${v}: it is greater than the max-heap root (${small[0]}), so it goes to the LARGE half.`,
+      });
+    }
+
+    // Rebalance: sizes may differ by at most 1.
+    if (small.length > large.length + 1) {
+      const moved = small.shift();
+      large.push(moved);
+      large.sort((a, b) => a - b);
+      snap({
+        current: `R${large.indexOf(moved)}`,
+        message: `Rebalance: the small half has 2 more elements — move its max (${moved}) over to the large half. Median: ${median()}.`,
+      });
+    } else if (large.length > small.length + 1) {
+      const moved = large.shift();
+      small.push(moved);
+      small.sort((a, b) => b - a);
+      snap({
+        current: `L${small.indexOf(moved)}`,
+        message: `Rebalance: the large half has 2 more elements — move its min (${moved}) over to the small half. Median: ${median()}.`,
+      });
+    } else {
+      snap({
+        message: `Sizes are balanced (${small.length} vs ${large.length}) — the median is ${median()}, read straight from the root${small.length === large.length ? "s" : ""}.`,
+      });
+    }
+  }
+
+  snap({
+    message: `Done! After inserting [${INSERTS.join(", ")}] the median is ${median()} — every insert cost only O(log n), every median read O(1).`,
+  });
+
+  return steps;
+}
+
+export default {
+  id: "two-heaps",
+  category: "Trees",
+  title: "Two Heaps (Median)",
+  subtitle:
+    "Median of a data stream — a max-heap and a min-heap balanced in tandem",
+  badges: ["O(1) median", "Streaming"],
+  time: "O(log n) insert",
+  space: "O(n)",
+  complexity: [
+    { operation: "Insert (addNum)", time: "O(log n)", space: "O(1)" },
+    { operation: "Find median", time: "O(1)", space: "O(1)" },
+    { operation: "Naive (sort per query)", time: "O(n log n)", space: "O(n)" },
+  ],
+  patterns: ["Two Heaps", "Streaming Median", "Top-K Elements"],
+  viz: "graph",
+  graph: GRAPH,
+  description: [
+    "The <b>two heaps</b> pattern splits a stream into two halves: a <b>max-heap</b> stores the smaller half (its root is the largest of the small values) and a <b>min-heap</b> stores the larger half (its root is the smallest of the large values).",
+    "The invariants: every element of the small half ≤ every element of the large half, and the sizes differ by <b>at most 1</b>. If an insert breaks the size balance, the root of the bigger heap migrates to the other — one O(log n) move.",
+    "With these invariants the <b>median</b> is always available in O(1): the root of the bigger heap (odd count) or the average of the two roots (even count). The same pattern solves sliding-window medians and IPO-style scheduling problems.",
+  ],
+  code: {
+    javascript: `
+class MedianFinder {
+  constructor() {
+    this.small = new MaxHeap(); // smaller half
+    this.large = new MinHeap(); // larger half
+  }
+
+  addNum(num) {
+    // Decide the half, then rebalance so sizes differ by at most 1.
+    if (this.small.size === 0 || num <= this.small.peek()) this.small.push(num);
+    else this.large.push(num);
+
+    if (this.small.size > this.large.size + 1) this.large.push(this.small.pop());
+    else if (this.large.size > this.small.size + 1) this.small.push(this.large.pop());
+  }
+
+  findMedian() {
+    if (this.small.size === this.large.size)
+      return (this.small.peek() + this.large.peek()) / 2;
+    return this.small.size > this.large.size ? this.small.peek() : this.large.peek();
+  }
+}
+`,
+    csharp: `
+public class MedianFinder {
+    // .NET PriorityQueue is a min-heap; negate priorities for the max-heap.
+    private readonly PriorityQueue<int, int> small = new(); // smaller half (max-heap)
+    private readonly PriorityQueue<int, int> large = new(); // larger half (min-heap)
+
+    public void AddNum(int num) {
+        if (small.Count == 0 || num <= small.Peek()) small.Enqueue(num, -num);
+        else large.Enqueue(num, num);
+
+        // Rebalance so sizes differ by at most 1.
+        if (small.Count > large.Count + 1) {
+            int moved = small.Dequeue();
+            large.Enqueue(moved, moved);
+        } else if (large.Count > small.Count + 1) {
+            int moved = large.Dequeue();
+            small.Enqueue(moved, -moved);
+        }
+    }
+
+    public double FindMedian() {
+        if (small.Count == large.Count) return (small.Peek() + large.Peek()) / 2.0;
+        return small.Count > large.Count ? small.Peek() : large.Peek();
+    }
+}
+`,
+    go: `
+package main
+
+import (
+	"container/heap"
+	"fmt"
+)
+
+type MinHeap []int
+
+func (h MinHeap) Len() int            { return len(h) }
+func (h MinHeap) Less(i, j int) bool  { return h[i] < h[j] }
+func (h MinHeap) Swap(i, j int)       { h[i], h[j] = h[j], h[i] }
+func (h *MinHeap) Push(x any)         { *h = append(*h, x.(int)) }
+func (h *MinHeap) Pop() any           { old := *h; v := old[len(old)-1]; *h = old[:len(old)-1]; return v }
+
+type MaxHeap struct{ MinHeap }
+
+func (h MaxHeap) Less(i, j int) bool { return h.MinHeap[i] > h.MinHeap[j] }
+
+type MedianFinder struct {
+	small *MaxHeap // smaller half
+	large *MinHeap // larger half
+}
+
+func (m *MedianFinder) AddNum(num int) {
+	if m.small.Len() == 0 || num <= m.small.MinHeap[0] {
+		heap.Push(m.small, num)
+	} else {
+		heap.Push(m.large, num)
+	}
+	// Rebalance so sizes differ by at most 1.
+	if m.small.Len() > m.large.Len()+1 {
+		heap.Push(m.large, heap.Pop(m.small))
+	} else if m.large.Len() > m.small.Len()+1 {
+		heap.Push(m.small, heap.Pop(m.large))
+	}
+}
+
+func (m *MedianFinder) FindMedian() float64 {
+	if m.small.Len() == m.large.Len() {
+		return float64(m.small.MinHeap[0]+(*m.large)[0]) / 2
+	}
+	if m.small.Len() > m.large.Len() {
+		return float64(m.small.MinHeap[0])
+	}
+	return float64((*m.large)[0])
+}
+
+func main() {
+	m := &MedianFinder{small: &MaxHeap{}, large: &MinHeap{}}
+	for _, v := range []int{5, 15, 1, 3, 8, 12} {
+		m.AddNum(v)
+	}
+	fmt.Println(m.FindMedian()) // 6.5
+}
+`,
+  },
+  leetcode: [
+    {
+      num: 295,
+      title: "Find Median from Data Stream",
+      diff: "hard",
+      url: "https://leetcode.com/problems/find-median-from-data-stream/",
+    },
+    {
+      num: 480,
+      title: "Sliding Window Median",
+      diff: "hard",
+      url: "https://leetcode.com/problems/sliding-window-median/",
+    },
+    {
+      num: 502,
+      title: "IPO",
+      diff: "hard",
+      url: "https://leetcode.com/problems/ipo/",
+    },
+    {
+      num: 1046,
+      title: "Last Stone Weight",
+      diff: "easy",
+      url: "https://leetcode.com/problems/last-stone-weight/",
+    },
+  ],
+  generateSteps,
+};

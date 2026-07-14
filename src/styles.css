@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Mona Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Mona Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Type scale with computed line-heights on the 4px grid (Compass). */
+  --text-sm: 0.875rem;
+  --text-sm--line-height: calc(1.25 / 0.875);
+  --text-base: 1rem;
+  --text-base--line-height: calc(1.5 / 1);
+  --text-lg: 1.125rem;
+  --text-lg--line-height: calc(1.75 / 1.125);
+  --text-xl: 1.25rem;
+  --text-xl--line-height: calc(1.75 / 1.25);
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: calc(2 / 1.5);
+  --text-3xl: 2rem;
+  --text-3xl--line-height: calc(2.5 / 2);
+}
+
+/* Superscripts rendered as real digits – sized and raised manually so they
+   don't stretch the line box. */
+sup {
+  font-size: 0.65em;
+  line-height: 0;
+  vertical-align: baseline;
+  position: relative;
+  top: -0.45em;
+}
+
+/* The × glyph is drawn small in Mona Sans — its arm tips end level with the
+   crossbar of "4", so "4×" reads as one stroke. Enlarge it from its optical
+   center; in Geist Mono it also sits 0.06em below the digit center. */
+.times {
+  display: inline-block;
+  transform: scale(1.25);
+}
+:is(.font-mono, code) .times {
+  transform: translateY(-0.06em) scale(1.25);
+}
+
+/* Prism token colors – same accent tokens the rest of the app uses.
+   (Generated spans; utility classes can't reach them.) */
+.token.comment,
+.token.prolog,
+.token.cdata {
+  color: var(--color-neutral-500);
+}
+.token.punctuation {
+  color: var(--color-neutral-400);
+}
+.token.operator {
+  color: var(--color-neutral-400);
+}
+.token.keyword {
+  color: var(--color-violet-300);
+}
+.token.boolean,
+.token.number,
+.token.constant {
+  color: var(--color-orange-300);
+}
+.token.string,
+.token.char,
+.token.template-string,
+.token.regex {
+  color: var(--color-emerald-300);
+}
+.token.function,
+.token.function-name,
+.token.property {
+  color: var(--color-blue-300);
+}
+.token.class-name,
+.token.builtin,
+.token.namespace {
+  color: var(--color-amber-300);
+}
+
+/* Range input – timeline scrubber (pseudo-elements Tailwind can't target) */
+input[type="range"] {
+  appearance: none;
+  /* Comfortable hit area; the visible track stays hairline-thin below. */
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+}
+/* Big fat sweaty thumbs: grow the hit area on touch devices only. */
+@media (pointer: coarse) {
+  input[type="range"] {
+    height: 44px;
+  }
+}
+input[type="range"]:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+  border-radius: 9999px;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.15);
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  /* Center the 14px thumb on the 4px track. */
+  margin-top: -5px;
+  border-radius: 9999px;
+  background: white;
+  border: 2px solid var(--color-neutral-950);
+  transition: transform 160ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+  }
+}
+input[type="range"]::-webkit-slider-thumb:active {
+  transform: scale(0.96);
+}
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.15);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: white;
+  border: 2px solid var(--color-neutral-950);
+}

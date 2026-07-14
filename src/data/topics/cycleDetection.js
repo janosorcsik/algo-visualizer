@@ -1,0 +1,287 @@
+// Cycle detection in a DIRECTED graph – DFS with white/gray/black coloring.
+// The cycle B→C→D→B is discovered via a back edge to a gray node.
+const GRAPH = {
+  nodes: {
+    A: { x: 70, y: 160 },
+    B: { x: 210, y: 75 },
+    C: { x: 370, y: 75 },
+    D: { x: 370, y: 235 },
+    E: { x: 210, y: 245 },
+    F: { x: 500, y: 160 },
+  },
+  edges: [
+    ["A", "B"],
+    ["A", "E"],
+    ["B", "C"],
+    ["C", "D"],
+    ["C", "F"],
+    ["D", "B"], // back edge – closes the cycle B→C→D→B
+    ["E", "D"],
+  ],
+  width: 560,
+  height: 320,
+  directed: true,
+};
+
+function generateSteps() {
+  const steps = [];
+  const nodes = Object.keys(GRAPH.nodes);
+
+  const adj = {};
+  for (const id of nodes) adj[id] = [];
+  for (const [a, b] of GRAPH.edges) adj[a].push(b);
+  for (const id of nodes) adj[id].sort();
+
+  const color = {}; // white | gray | black
+  for (const id of nodes) color[id] = "white";
+
+  const nodeState = {};
+  const edgeState = {};
+  const stack = []; // current recursion path
+  let cycle = null;
+
+  const snap = (message) => {
+    steps.push({
+      nodeState: { ...nodeState },
+      nodeLabels: { ...color },
+      edgeState: { ...edgeState },
+      aux: [
+        {
+          label: "recursion stack",
+          value: stack.length ? stack.join(" → ") : "(empty)",
+        },
+        { label: "cycle", value: cycle ? cycle.join(" → ") : "none yet" },
+      ],
+      message,
+    });
+  };
+
+  snap(
+    "Every node starts WHITE (unvisited). GRAY = on the current recursion path, BLACK = fully finished. A directed cycle exists ⟺ DFS finds an edge into a GRAY node (back edge).",
+  );
+
+  const dfs = (u) => {
+    color[u] = "gray";
+    stack.push(u);
+    nodeState[u] = "current";
+    snap(`Enter dfs(${u}): ${u} turns GRAY — it is now on the recursion path.`);
+    nodeState[u] = "frontier";
+
+    for (const v of adj[u]) {
+      const key = `${u}-${v}`;
+      if (color[v] === "gray") {
+        // back edge to a node on the current path → cycle!
+        edgeState[key] = "bad";
+        cycle = [...stack.slice(stack.indexOf(v)), v];
+        for (const id of cycle) nodeState[id] = "bad";
+        snap(
+          `Edge ${u}→${v} points to a GRAY node → BACK EDGE! ${v} is still on the recursion path, so ${cycle.join(" → ")} is a directed cycle.`,
+        );
+        // restore path coloring so the traversal can be finished for the demo
+        for (const id of stack) nodeState[id] = "frontier";
+        nodeState[u] = "frontier";
+      } else if (color[v] === "black") {
+        edgeState[key] = "active";
+        snap(
+          `Edge ${u}→${v}: ${v} is already BLACK (fully finished) → NOT a cycle, this is a safe forward/cross edge.`,
+        );
+        delete edgeState[key];
+      } else {
+        edgeState[key] = "used"; // tree edge
+        dfs(v);
+      }
+    }
+
+    color[u] = "black";
+    stack.pop();
+    nodeState[u] = "visited";
+    snap(
+      `dfs(${u}) finished: ${u} turns BLACK — every path out of it has been fully explored.`,
+    );
+  };
+
+  for (const id of nodes) {
+    if (color[id] === "white") {
+      if (stack.length === 0 && steps.length > 1) {
+        snap(`Node ${id} is still WHITE → start a new DFS from it.`);
+      }
+      dfs(id);
+    }
+  }
+
+  // final: re-highlight the discovered cycle
+  if (cycle) {
+    for (const id of nodes) nodeState[id] = "visited";
+    for (const id of cycle) nodeState[id] = "bad";
+    for (let i = 0; i + 1 < cycle.length; i++)
+      edgeState[`${cycle[i]}-${cycle[i + 1]}`] = "bad";
+    snap(
+      `Traversal complete — cycle detected: ${cycle.join(" → ")}. The gray/back-edge rule found it the moment we closed the loop.`,
+    );
+  } else {
+    for (const id of nodes) nodeState[id] = "done";
+    snap(
+      "Traversal complete — no back edge found, the graph is acyclic (a DAG).",
+    );
+  }
+
+  return steps;
+}
+
+export default {
+  id: "cycle-detection",
+  category: "Graphs",
+  title: "Cycle Detection (DFS)",
+  subtitle: "Directed cycles via white/gray/black coloring and back edges",
+  badges: ["DFS", "White/Gray/Black", "Back edge"],
+  time: "O(V + E)",
+  space: "O(V)",
+  complexity: [
+    { operation: "Full DFS traversal", time: "O(V + E)", space: "O(V)" },
+    { operation: "Color lookup / update", time: "O(1)", space: "O(1)" },
+    {
+      operation: "Alternative: Kahn’s topological sort",
+      time: "O(V + E)",
+      space: "O(V)",
+    },
+  ],
+  patterns: ["Cycle Detection", "Topological Sort", "Graph Coloring DFS"],
+  viz: "graph",
+  graph: GRAPH,
+  description: [
+    "In a <b>directed</b> graph, a cycle exists exactly when DFS finds a <b>back edge</b>: an edge pointing to a node that is <b>still on the current recursion path</b>. We track this with three colors: <b>WHITE</b> = unvisited, <b>GRAY</b> = entered but not finished (on the recursion stack), <b>BLACK</b> = fully explored.",
+    "The key distinction: an edge into a <b>GRAY</b> node closes a cycle, but an edge into a <b>BLACK</b> node does <b>not</b> — that path was already fully explored without finding a way back. This is why a simple visited set is not enough for directed graphs: it cannot tell gray from black. To <b>report</b> the cycle itself, keep the explicit path stack and slice it from the gray node you hit.",
+    "<b>When to use?</b> Dependency checking is the classic case: course prerequisites (LeetCode 207/210), build systems, deadlock detection — a topological order exists ⟺ there is no cycle. <b>Pitfalls:</b> for <b>undirected</b> graphs use a different rule (a visited neighbor that is not the parent, or union-find), and remember to start DFS from <b>every</b> white node, since the graph may be disconnected.",
+  ],
+  code: {
+    javascript: `
+function hasCycle(n, edges) {
+  // adjacency list of the directed graph
+  const adj = Array.from({ length: n }, () => []);
+  for (const [u, v] of edges) adj[u].push(v);
+
+  const WHITE = 0, GRAY = 1, BLACK = 2;
+  const color = new Array(n).fill(WHITE);
+
+  const dfs = (u) => {
+    color[u] = GRAY; // entered, on the current recursion path
+    for (const v of adj[u]) {
+      if (color[v] === GRAY) return true;  // back edge -> cycle!
+      if (color[v] === WHITE && dfs(v)) return true;
+      // BLACK neighbor: already fully explored, safe
+    }
+    color[u] = BLACK; // finished, no cycle through u
+    return false;
+  };
+
+  for (let i = 0; i < n; i++) {
+    // the graph may be disconnected: try every white node
+    if (color[i] === WHITE && dfs(i)) return true;
+  }
+  return false;
+}
+`,
+    csharp: `
+private const int White = 0, Gray = 1, Black = 2;
+private List<int>[] adj;
+private int[] color;
+
+public bool HasCycle(int n, int[][] edges) {
+    adj = new List<int>[n];
+    for (int i = 0; i < n; i++) adj[i] = new List<int>();
+    foreach (var e in edges) adj[e[0]].Add(e[1]);
+
+    color = new int[n]; // all White
+    for (int i = 0; i < n; i++) {
+        // the graph may be disconnected: try every white node
+        if (color[i] == White && Dfs(i)) return true;
+    }
+    return false;
+}
+
+private bool Dfs(int u) {
+    color[u] = Gray; // on the current recursion path
+    foreach (int v in adj[u]) {
+        if (color[v] == Gray) return true; // back edge -> cycle!
+        if (color[v] == White && Dfs(v)) return true;
+        // Black neighbor: already fully explored, safe
+    }
+    color[u] = Black; // finished, no cycle through u
+    return false;
+}
+`,
+    go: `
+const (
+    white = 0
+    gray  = 1
+    black = 2
+)
+
+func hasCycle(n int, edges [][2]int) bool {
+    adj := make([][]int, n)
+    for _, e := range edges {
+        adj[e[0]] = append(adj[e[0]], e[1])
+    }
+
+    color := make([]int, n) // all white
+
+    var dfs func(u int) bool
+    dfs = func(u int) bool {
+        color[u] = gray // on the current recursion path
+        for _, v := range adj[u] {
+            if color[v] == gray {
+                return true // back edge -> cycle!
+            }
+            if color[v] == white && dfs(v) {
+                return true
+            }
+            // black neighbor: already fully explored, safe
+        }
+        color[u] = black // finished, no cycle through u
+        return false
+    }
+
+    for i := 0; i < n; i++ {
+        // the graph may be disconnected: try every white node
+        if color[i] == white && dfs(i) {
+            return true
+        }
+    }
+    return false
+}
+`,
+  },
+  leetcode: [
+    {
+      num: 207,
+      title: "Course Schedule",
+      diff: "medium",
+      url: "https://leetcode.com/problems/course-schedule/",
+    },
+    {
+      num: 210,
+      title: "Course Schedule II",
+      diff: "medium",
+      url: "https://leetcode.com/problems/course-schedule-ii/",
+    },
+    {
+      num: 802,
+      title: "Find Eventual Safe States",
+      diff: "medium",
+      url: "https://leetcode.com/problems/find-eventual-safe-states/",
+    },
+    {
+      num: 684,
+      title: "Redundant Connection (undirected variant)",
+      diff: "medium",
+      url: "https://leetcode.com/problems/redundant-connection/",
+    },
+    {
+      num: 2360,
+      title: "Longest Cycle in a Graph",
+      diff: "hard",
+      url: "https://leetcode.com/problems/longest-cycle-in-a-graph/",
+    },
+  ],
+  generateSteps,
+};
