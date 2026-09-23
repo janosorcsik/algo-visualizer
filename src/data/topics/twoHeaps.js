@@ -1,23 +1,31 @@
 const INSERTS = [5, 15, 1, 3, 8, 12];
 
-// Two 3-node heap clusters side by side: max-heap (left) holds the SMALLER
+// Two 7-node heap clusters side by side: max-heap (left) holds the SMALLER
 // half, min-heap (right) holds the LARGER half of the stream.
 const GRAPH = {
   width: 560,
-  height: 300,
+  height: 320,
   nodes: {
-    L0: { x: 140, y: 90, sub: "max-heap" },
-    L1: { x: 70, y: 200 },
-    L2: { x: 210, y: 200 },
-    R0: { x: 420, y: 90, sub: "min-heap" },
-    R1: { x: 350, y: 200 },
-    R2: { x: 490, y: 200 },
+    L0: { x: 130, y: 60,  sub: "max-heap" },
+    L1: { x: 75,  y: 155 },
+    L2: { x: 185, y: 155 },
+    L3: { x: 45,  y: 250 },
+    L4: { x: 105, y: 250 },
+    R0: { x: 430, y: 60,  sub: "min-heap" },
+    R1: { x: 375, y: 155 },
+    R2: { x: 485, y: 155 },
+    R3: { x: 345, y: 250 },
+    R4: { x: 405, y: 250 },
   },
   edges: [
     ["L0", "L1"],
     ["L0", "L2"],
+    ["L1", "L3"],
+    ["L1", "L4"],
     ["R0", "R1"],
     ["R0", "R2"],
+    ["R1", "R3"],
+    ["R1", "R4"],
   ],
 };
 
@@ -41,9 +49,13 @@ function generateSteps() {
       ["L0", small[0]],
       ["L1", small[1]],
       ["L2", small[2]],
+      ["L3", small[3]],
+      ["L4", small[4]],
       ["R0", large[0]],
       ["R1", large[1]],
       ["R2", large[2]],
+      ["R3", large[3]],
+      ["R4", large[4]],
     ];
     for (const [id, v] of slots) {
       if (v === undefined) {
@@ -81,7 +93,9 @@ function generateSteps() {
       small.sort((a, b) => b - a);
       snap({
         current: `L${small.indexOf(v)}`,
-        message: `Insert ${v}: it is ≤ the max-heap root${small.length > 1 ? ` (${small[0]})` : ""}, so it goes to the SMALL half.`,
+        message: small.length === 1
+          ? `Insert ${v}: the small (max-heap) is empty, so it goes there as the first element.`
+          : `Insert ${v}: it is ≤ the max-heap root (${small[0]}), so it goes to the SMALL half.`,
       });
     } else {
       large.push(v);

@@ -284,7 +284,7 @@ func main() {
       num: 1489,
       title: "Find Critical and Pseudo-Critical Edges in MST",
       diff: "hard",
-      url: "https://leetcode.com/problems/find-critical-and-pseudo-critical-edges-in-a-minimum-spanning-tree/",
+      url: "https://leetcode.com/problems/find-critical-and-pseudo-critical-edges-in-minimum-spanning-tree/",
     },
     {
       num: 684,

@@ -27,6 +27,12 @@ export default function CommandPalette({ open, topics, onSelect, onClose }) {
     }
   }, [open]);
 
+  // Reset highlight whenever the query changes so a stale index can't
+  // point past the end of a newly-filtered (shorter) results list.
+  useEffect(() => {
+    setHighlight(0);
+  }, [query]);
+
   // Keep the highlighted row visible while arrowing through a long list.
   useEffect(() => {
     listRef.current?.children[highlight]?.scrollIntoView({ block: "nearest" });

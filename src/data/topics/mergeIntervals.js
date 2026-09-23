@@ -176,13 +176,13 @@ func merge(intervals [][]int) [][]int {
     },
     {
       num: 252,
-      title: "Meeting Rooms",
+      title: "Meeting Rooms (premium)",
       diff: "easy",
       url: "https://leetcode.com/problems/meeting-rooms/",
     },
     {
       num: 253,
-      title: "Meeting Rooms II",
+      title: "Meeting Rooms II (premium)",
       diff: "medium",
       url: "https://leetcode.com/problems/meeting-rooms-ii/",
     },

@@ -103,84 +103,115 @@ export default {
   ],
   code: {
     javascript: `
-// Queue: enqueue, dequeue — BFS level-order traversal
-function levelOrder(root) {
-  if (!root) return [];
-  const result = [];
-  const queue = [root];
-
-  while (queue.length > 0) {
-    const size = queue.length;
-    const level = [];
-    for (let i = 0; i < size; i++) {
-      const node = queue.shift(); // remove from front (FIFO)
-      level.push(node.val);
-      if (node.left)  queue.push(node.left);  // insert at back
-      if (node.right) queue.push(node.right);
-    }
-    result.push(level);
+// Circular buffer queue — O(1) enqueue and dequeue
+class CircularQueue {
+  constructor(k) {
+    this.buf = new Array(k).fill(null);
+    this.front = 0;
+    this.rear = 0;
+    this.size = 0;
+    this.k = k;
   }
-  return result;
+
+  enqueue(val) {
+    if (this.isFull()) return false;
+    this.buf[this.rear] = val;
+    this.rear = (this.rear + 1) % this.k;
+    this.size++;
+    return true;
+  }
+
+  dequeue() {
+    if (this.isEmpty()) return false;
+    this.buf[this.front] = null;
+    this.front = (this.front + 1) % this.k;
+    this.size--;
+    return true;
+  }
+
+  peek()    { return this.isEmpty() ? null : this.buf[this.front]; }
+  isEmpty() { return this.size === 0; }
+  isFull()  { return this.size === this.k; }
 }
+
+const q = new CircularQueue(6);
+q.enqueue('A'); q.enqueue('B'); q.enqueue('C'); q.enqueue('D');
+q.dequeue();    q.dequeue();
+q.enqueue('E'); q.enqueue('F'); q.enqueue('G');
+// rear wraps around: 'G' lands at index 0 — no element shifting needed
 `,
     csharp: `
-// Queue: enqueue, dequeue — BFS level-order traversal
-public class TreeNode {
-    public int Val;
-    public TreeNode? Left, Right;
-    public TreeNode(int val) { Val = val; }
-}
+// Circular buffer queue — O(1) enqueue and dequeue
+public class CircularQueue {
+    private readonly string[] buf;
+    private int front, rear, size, k;
 
-IList<IList<int>> LevelOrder(TreeNode? root) {
-    var result = new List<IList<int>>();
-    if (root == null) return result;
-
-    var queue = new Queue<TreeNode>();
-    queue.Enqueue(root);
-
-    while (queue.Count > 0) {
-        int size = queue.Count;
-        var level = new List<int>();
-        for (int i = 0; i < size; i++) {
-            var node = queue.Dequeue(); // remove from front (FIFO)
-            level.Add(node.Val);
-            if (node.Left != null)  queue.Enqueue(node.Left);  // insert at back
-            if (node.Right != null) queue.Enqueue(node.Right);
-        }
-        result.Add(level);
+    public CircularQueue(int k) {
+        buf = new string[k];
+        this.k = k;
     }
-    return result;
+
+    public bool Enqueue(string val) {
+        if (IsFull()) return false;
+        buf[rear] = val;
+        rear = (rear + 1) % k;
+        size++;
+        return true;
+    }
+
+    public bool Dequeue() {
+        if (IsEmpty()) return false;
+        buf[front] = null;
+        front = (front + 1) % k;
+        size--;
+        return true;
+    }
+
+    public string Peek()    => IsEmpty() ? null : buf[front];
+    public bool IsEmpty()   => size == 0;
+    public bool IsFull()    => size == k;
 }
 `,
     go: `
-// Queue: enqueue, dequeue — BFS level-order traversal
-type TreeNode struct {
-    Val   int
-    Left  *TreeNode
-    Right *TreeNode
+// Circular buffer queue — O(1) enqueue and dequeue
+package main
+
+type CircularQueue struct {
+    buf         []string
+    front, rear int
+    size, k     int
 }
 
-func levelOrder(root *TreeNode) [][]int {
-    if root == nil {
-        return nil
-    }
-    var result [][]int
-    queue := []*TreeNode{root}
-
-    for len(queue) > 0 {
-        size := len(queue)
-        level := make([]int, 0, size)
-        for i := 0; i < size; i++ {
-            node := queue[0]   // remove from front (FIFO)
-            queue = queue[1:]
-            level = append(level, node.Val)
-            if node.Left != nil  { queue = append(queue, node.Left) }  // insert at back
-            if node.Right != nil { queue = append(queue, node.Right) }
-        }
-        result = append(result, level)
-    }
-    return result
+func NewCircularQueue(k int) *CircularQueue {
+    return &CircularQueue{buf: make([]string, k), k: k}
 }
+
+func (q *CircularQueue) Enqueue(val string) bool {
+    if q.IsFull() {
+        return false
+    }
+    q.buf[q.rear] = val
+    q.rear = (q.rear + 1) % q.k
+    q.size++
+    return true
+}
+
+func (q *CircularQueue) Dequeue() bool {
+    if q.IsEmpty() {
+        return false
+    }
+    q.buf[q.front] = ""
+    q.front = (q.front + 1) % q.k
+    q.size--
+    return true
+}
+
+func (q *CircularQueue) Peek() string { 
+    if q.IsEmpty() { return "" }
+    return q.buf[q.front]
+}
+func (q *CircularQueue) IsEmpty() bool { return q.size == 0 }
+func (q *CircularQueue) IsFull() bool  { return q.size == q.k }
 `,
   },
   leetcode: [

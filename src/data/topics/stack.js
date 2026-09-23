@@ -36,11 +36,11 @@ function generateSteps() {
           `'${ch}' is a closing bracket. Top of stack is '${top}' — it’s the matching pair! Pop.`,
         );
         stack.pop();
-        matched[i] = "found";
+        matched[i] = "done";
         // find its pair for highlighting
         for (let j = i - 1; j >= 0; j--) {
           if (s[j] === PAIRS[ch] && !matched[j]) {
-            matched[j] = "found";
+            matched[j] = "done";
             break;
           }
         }

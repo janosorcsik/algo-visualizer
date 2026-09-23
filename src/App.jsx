@@ -114,10 +114,12 @@ export default function App() {
 
   // Load the full topic data on demand whenever the active id changes.
   useEffect(() => {
+    let cancelled = false;
     setActiveTopic(null); // clear while loading
     topicLoaders[activeId]().then((m) => {
-      setActiveTopic(m.default);
+      if (!cancelled) setActiveTopic(m.default);
     });
+    return () => { cancelled = true; };
   }, [activeId]);
 
   // Update document title and scroll position immediately from metadata —

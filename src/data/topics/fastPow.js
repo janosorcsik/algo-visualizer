@@ -119,7 +119,7 @@ function myPow(x, n) {
   return n < 0 ? 1 / result : result;
 }
 
-// Modular version — take % after every multiply (BigInt-free for small mods)
+// Modular version — uses BigInt to avoid integer overflow
 function powMod(a, b, mod) {
   let result = 1n;
   let base = BigInt(a) % BigInt(mod);

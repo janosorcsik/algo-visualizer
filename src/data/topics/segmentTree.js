@@ -159,7 +159,7 @@ export default {
   space: "O(n)",
   complexity: [
     { operation: "Build", time: "O(n)", space: "O(n)" },
-    { operation: "Range query", time: "O(log n)", space: "O(log n) recursion" },
+    { operation: "Range query", time: "O(log n)", space: "O(1)" },
     { operation: "Point update", time: "O(log n)", space: "O(1)" },
   ],
   patterns: [
@@ -172,7 +172,7 @@ export default {
   description: [
     "A <b>segment tree</b> stores an aggregate (sum, min, max, …) for <i>ranges</i> of an array: leaves cover single elements, and every internal node covers the union of its children's ranges.",
     "A range query descends from the root with three cases: the node's range is <b>fully inside</b> the query → take its stored value and stop; <b>disjoint</b> → contribute nothing; <b>partial overlap</b> → recurse into both children. Any query decomposes into at most <code>O(log n)</code> node values.",
-    "A <b>point update</b> changes one leaf and recomputes the O(log n) ancestors on the path to the root. This makes the segment tree ideal when <i>both</i> updates and range queries must be fast — a plain prefix-sum array answers queries in O(1) but needs O(n) per update.",
+    "A <b>point update</b> changes one leaf and recomputes the O(log n) ancestors on the path to the root. This makes the segment tree ideal when <i>both</i> updates and range queries must be fast — a plain prefix-sum array answers queries in O(1) but needs O(n) per update. The code below uses the <b>iterative (bottom-up) implementation</b>: leaves live at indices [n, 2n) of a flat array, which halves the constant factor and avoids recursion overhead.",
   ],
   code: {
     javascript: `

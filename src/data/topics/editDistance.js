@@ -225,7 +225,7 @@ func minDistance(src, dst string) int {
     },
     {
       num: 161,
-      title: "One Edit Distance",
+      title: "One Edit Distance (premium)",
       diff: "medium",
       url: "https://leetcode.com/problems/one-edit-distance/",
     },

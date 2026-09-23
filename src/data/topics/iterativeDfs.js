@@ -76,9 +76,9 @@ export default {
   subtitle: "Depth-first search with an explicit stack instead of recursion",
   badges: ["No recursion", "Explicit stack"],
   time: "O(V + E)",
-  space: "O(V)",
+  space: "O(E)",
   complexity: [
-    { operation: "Traversal", time: "O(V + E)", space: "O(V) stack + visited" },
+    { operation: "Traversal", time: "O(V + E)", space: "O(E) stack + O(V) visited" },
     { operation: "Push / pop", time: "O(1)", space: "O(1)" },
   ],
   patterns: ["Graph Traversal", "Explicit Stack", "Recursion Elimination"],

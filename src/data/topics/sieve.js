@@ -72,7 +72,7 @@ function generateSteps() {
   steps.push({
     grid: GRID,
     cellState: { ...marked },
-    message: `Next candidate is 7, but 7² = 49 > ${LIMIT} → stop sieving. Any remaining unmarked number has no prime factor ≤ √${LIMIT}, so it must be prime.`,
+    message: `p = 6 → 6² = 36 > ${LIMIT} → stop sieving. Any remaining unmarked number has no prime factor ≤ √${LIMIT}, so it must be prime.`,
   });
 
   const primes = GRID.flat().filter((v) => marked[key(v)] !== "visited");
@@ -147,6 +147,7 @@ sieve(29); // [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
 `,
     csharp: `
 public List<int> Sieve(int n) {
+    if (n < 2) return new List<int>();
     var isPrime = new bool[n + 1];
     Array.Fill(isPrime, true);
     isPrime[0] = isPrime[1] = false;
@@ -167,6 +168,9 @@ public List<int> Sieve(int n) {
 `,
     go: `
 func sieve(n int) []int {
+    if n < 2 {
+        return []int{}
+    }
     isPrime := make([]bool, n+1)
     for i := range isPrime {
         isPrime[i] = true

@@ -101,6 +101,8 @@ function lcm(a, b) {
 
 // Subtraction version (Euclid's original) — slow for skewed inputs
 function gcdSub(a, b) {
+  if (a === 0) return b;
+  if (b === 0) return a;
   while (a !== b) {
     if (a > b) a -= b;
     else b -= a;

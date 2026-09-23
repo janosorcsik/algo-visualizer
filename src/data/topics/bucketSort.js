@@ -172,10 +172,18 @@ List<int> BucketSort(int[] arr, int width = 20) {
 
     var result = new List<int>();
     foreach (var bucket in buckets) {
-        bucket.Sort(); // sort each bucket (small → cheap)
+        InsertionSort(bucket); // sort each bucket (small → cheap)
         result.AddRange(bucket); // gather: concatenation is already sorted
     }
     return result;
+}
+
+void InsertionSort(List<int> a) {
+    for (int i = 1; i < a.Count; i++) {
+        int key = a[i], j = i - 1;
+        while (j >= 0 && a[j] > key) { a[j + 1] = a[j]; j--; }
+        a[j + 1] = key;
+    }
 }
 
 int[] data = { 42, 32, 23, 52, 25, 47, 81, 26 };
@@ -185,7 +193,16 @@ BucketSort(data); // [23, 25, 26, 32, 42, 47, 52, 81]
 // Bucket sort: scatter into range buckets, sort each, gather in order
 package main
 
-import "sort"
+func insertionSort(a []int) {
+	for i := 1; i < len(a); i++ {
+		key, j := a[i], i-1
+		for j >= 0 && a[j] > key {
+			a[j+1] = a[j]
+			j--
+		}
+		a[j+1] = key
+	}
+}
 
 func bucketSort(arr []int, width int) []int {
 	maxV := arr[0]
@@ -203,7 +220,7 @@ func bucketSort(arr []int, width int) []int {
 
 	result := make([]int, 0, len(arr))
 	for _, bucket := range buckets {
-		sort.Ints(bucket) // sort each bucket (small → cheap)
+		insertionSort(bucket) // sort each bucket (small → cheap)
 		result = append(result, bucket...) // gather: already sorted
 	}
 	return result

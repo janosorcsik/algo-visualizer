@@ -16,7 +16,7 @@ export const topicsMeta = [
   { id: "binary-search", category: "Array Patterns", title: "Binary Search" },
   { id: "linear-search", category: "Array Patterns", title: "Linear Search" },
   { id: "prefix-sum", category: "Array Patterns", title: "Prefix Sum" },
-  { id: "kadane", category: "Array Patterns", title: "Kadane's Algorithm" },
+  { id: "kadane", category: "Array Patterns", title: "Kadane\u2019s Algorithm" },
   {
     id: "greedy-jump",
     category: "Array Patterns",
@@ -176,7 +176,7 @@ export const topicsMeta = [
     title: "Bit Manipulation — XOR",
   },
   // Math
-  { id: "gcd-euclid", category: "Math", title: "GCD — Euclid's Algorithm" },
+  { id: "gcd-euclid", category: "Math", title: "GCD \u2014 Euclid\u2019s Algorithm" },
   { id: "sieve", category: "Math", title: "Sieve of Eratosthenes" },
   { id: "fast-pow", category: "Math", title: "Fast Exponentiation" },
 ];
