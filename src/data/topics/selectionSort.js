@@ -98,8 +98,6 @@ export default {
   subtitle:
     "At each step selects the minimum of the unsorted portion and swaps it into place",
   badges: ["Sorting", "In-place", "Few Swaps"],
-  time: "O(n²)",
-  space: "O(1)",
   complexity: [
     { operation: "All cases", time: "O(n²)", space: "O(1)" },
     { operation: "Number of swaps", time: "≤ n−1", space: "O(1)" },
@@ -187,10 +185,10 @@ func main() {
       url: "https://leetcode.com/problems/kth-largest-element-in-an-array/",
     },
     {
-      num: 164,
-      title: "Maximum Gap",
-      diff: "medium",
-      url: "https://leetcode.com/problems/maximum-gap/",
+      num: 2974,
+      title: "Minimum Number Game",
+      diff: "easy",
+      url: "https://leetcode.com/problems/minimum-number-game/",
     },
     {
       num: 414,
@@ -205,10 +203,10 @@ func main() {
       url: "https://leetcode.com/problems/k-closest-points-to-origin/",
     },
     {
-      num: 703,
-      title: "Kth Largest Element in a Stream",
+      num: 1464,
+      title: "Maximum Product of Two Elements in an Array",
       diff: "easy",
-      url: "https://leetcode.com/problems/kth-largest-element-in-a-stream/",
+      url: "https://leetcode.com/problems/maximum-product-of-two-elements-in-an-array/",
     },
   ],
   generateSteps,

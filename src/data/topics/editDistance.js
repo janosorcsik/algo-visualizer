@@ -123,8 +123,6 @@ export default {
   subtitle:
     "What is the minimum number of insert / delete / replace operations to turn one word into another?",
   badges: ["2D DP table", "Three-way choice"],
-  time: "O(m·n)",
-  space: "O(m·n) → O(n)",
   complexity: [
     { operation: "2D tabulation", time: "O(m·n)", space: "O(m·n)" },
     { operation: "Two-row optimization", time: "O(m·n)", space: "O(n)" },

@@ -83,8 +83,6 @@ export default {
   title: "Coin Change",
   subtitle: "What is the minimum number of coins needed for a given amount?",
   badges: ["Unbounded knapsack", "1D DP"],
-  time: "O(n·k)",
-  space: "O(n)",
   complexity: [
     { operation: "Minimum coin count", time: "O(n·k)", space: "O(n)" },
     {

@@ -120,8 +120,6 @@ export default {
   title: "Hash Map",
   subtitle: "Key–value store with a hash function – O(1) average operations",
   badges: ["O(1) average", "chaining"],
-  time: "O(1) average",
-  space: "O(n)",
   viz: "hash",
   buckets: BUCKETS,
   complexity: [

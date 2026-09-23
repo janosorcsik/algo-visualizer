@@ -145,10 +145,8 @@ export default {
   subtitle:
     "Grow the MST from one node, always taking the cheapest frontier edge",
   badges: ["Greedy", "Priority queue", "Node-by-node"],
-  time: "O(E log V)",
-  space: "O(V)",
   complexity: [
-    { operation: "With binary heap", time: "O(E log V)", space: "O(V)" },
+    { operation: "With binary heap", time: "O(E log V)", space: "O(V + E)" },
     { operation: "With adjacency matrix", time: "O(V²)", space: "O(V)" },
     {
       operation: "Extract-min / decrease-key",
@@ -267,7 +265,11 @@ func primMST(adj map[string][]edge, start string, n int) int {
 func main() {
 	adj := map[string][]edge{
 		"A": {{"A", "B", 4}, {"A", "D", 3}, {"A", "E", 8}},
-		// ... remaining adjacency entries
+		"B": {{"B", "A", 4}, {"B", "C", 6}, {"B", "E", 2}},
+		"C": {{"C", "B", 6}, {"C", "F", 5}},
+		"D": {{"D", "A", 3}, {"D", "E", 1}},
+		"E": {{"E", "A", 8}, {"E", "B", 2}, {"E", "D", 1}, {"E", "F", 7}},
+		"F": {{"F", "C", 5}, {"F", "E", 7}},
 	}
 	fmt.Println(primMST(adj, "A", 6)) // 17
 }
@@ -282,7 +284,7 @@ func main() {
     },
     {
       num: 1489,
-      title: "Find Critical and Pseudo-Critical Edges in MST",
+      title: "Find Critical and Pseudo-Critical Edges in Minimum Spanning Tree",
       diff: "hard",
       url: "https://leetcode.com/problems/find-critical-and-pseudo-critical-edges-in-minimum-spanning-tree/",
     },

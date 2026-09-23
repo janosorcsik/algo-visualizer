@@ -141,8 +141,6 @@ export default {
   title: "Backtracking — Subsets",
   subtitle: "Enumerating all subsets with a decision tree",
   badges: ["Modify → recurse → undo", "2ⁿ leaves = 2ⁿ subsets"],
-  time: "O(n · 2ⁿ)",
-  space: "O(n)",
   complexity: [
     { operation: "Subsets of n elements", time: "O(n · 2ⁿ)", space: "O(n)" },
     {

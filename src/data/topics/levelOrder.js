@@ -103,8 +103,6 @@ export default {
   title: "Level Order Traversal (BFS)",
   subtitle: "Level order traversal with a queue – level by level",
   badges: ["Queue (FIFO)", "BFS on trees"],
-  time: "O(n)",
-  space: "O(n)",
   complexity: [
     { operation: "Traversal", time: "O(n)", space: "O(w) max width" },
     { operation: "Processing one level", time: "O(w)", space: "O(w)" },
@@ -167,6 +165,12 @@ public IList<IList<int>> LevelOrder(TreeNode root) {
 }
 `,
     go: `
+type TreeNode struct {
+    Val   int
+    Left  *TreeNode
+    Right *TreeNode
+}
+
 func levelOrder(root *TreeNode) [][]int {
     if root == nil {
         return nil

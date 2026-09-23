@@ -73,8 +73,6 @@ export default {
   title: "BFS – Breadth-First Search",
   subtitle: "Breadth-First Search with a queue – shortest paths",
   badges: ["Queue (FIFO)", "Shortest path in unweighted graph"],
-  time: "O(V + E)",
-  space: "O(V)",
   complexity: [
     { operation: "Traversal", time: "O(V + E)", space: "O(V)" },
     {
@@ -94,7 +92,7 @@ export default {
   code: {
     javascript: `
 function bfs(graph, start) {
-  // graph: Map/object, node -> neighbor list
+  // graph: plain object (adjacency list), node -> neighbor list
   const dist = new Map([[start, 0]]);
   const prev = new Map(); // for path reconstruction
   const queue = [start];
@@ -154,7 +152,7 @@ func bfs(graph map[string][]string, start string) map[string]int {
   leetcode: [
     {
       num: 994,
-      title: "Rotting Oranges (multisource BFS)",
+      title: "Rotting Oranges",
       diff: "medium",
       url: "https://leetcode.com/problems/rotting-oranges/",
     },

@@ -114,8 +114,6 @@ export default {
   subtitle:
     "Divide and conquer: partition around a pivot and recurse – O(n log n) on average",
   badges: ["Sorting", "In-place", "Divide and Conquer"],
-  time: "O(n log n) average",
-  space: "O(log n)",
   complexity: [
     { operation: "Average case", time: "O(n log n)", space: "O(log n)" },
     {

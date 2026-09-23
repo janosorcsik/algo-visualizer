@@ -134,8 +134,6 @@ export default {
   title: "Cycle Detection (DFS)",
   subtitle: "Directed cycles via white/gray/black coloring and back edges",
   badges: ["DFS", "White/Gray/Black", "Back edge"],
-  time: "O(V + E)",
-  space: "O(V)",
   complexity: [
     { operation: "Full DFS traversal", time: "O(V + E)", space: "O(V)" },
     { operation: "Color lookup / update", time: "O(1)", space: "O(1)" },
@@ -272,7 +270,7 @@ func hasCycle(n int, edges [][2]int) bool {
     },
     {
       num: 684,
-      title: "Redundant Connection (undirected variant)",
+      title: "Redundant Connection",
       diff: "medium",
       url: "https://leetcode.com/problems/redundant-connection/",
     },

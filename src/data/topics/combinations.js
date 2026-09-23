@@ -131,8 +131,6 @@ export default {
   title: "Backtracking — Combinations",
   subtitle: "Choose k of n elements — always extend with a larger element",
   badges: ["Decision tree", "C(n,k) leaves"],
-  time: "O(k · C(n,k))",
-  space: "O(k)",
   complexity: [
     {
       operation: "Full enumeration",

@@ -62,8 +62,6 @@ export default {
   title: "DP basics — Climbing Stairs",
   subtitle: "Climbing Stairs – the first dynamic programming problem",
   badges: ["Tabulation", "Fibonacci pattern"],
-  time: "O(n)",
-  space: "O(n) → O(1)",
   complexity: [
     { operation: "Naive recursion", time: "O(2ⁿ)", space: "O(n) call stack" },
     { operation: "Memoisation", time: "O(n)", space: "O(n)" },

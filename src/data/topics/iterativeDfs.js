@@ -49,15 +49,21 @@ function generateSteps() {
     nodeState[node] = "current";
     if (from) edgeState[`${from}-${node}`] = "used";
 
-    // Push neighbors in reverse sorted order so the smallest is popped first —
-    // this reproduces the same visit order as the recursive DFS.
-    const pushed = [...adj[node]].reverse();
+    // Push unvisited neighbors in reverse sorted order so the smallest is
+    // popped first — this reproduces the same visit order as the recursive DFS.
+    const pushed = [...adj[node]].reverse().filter((nb) => !visited.has(nb));
     for (const nb of pushed) {
       stack.push([nb, node]);
     }
 
     snap(
-      `Pop ${node}${from ? ` (reached from ${from})` : ""} — visit it, then push its neighbors ${pushed.join(", ")} onto the stack (reverse order).`,
+      `Pop ${node}${from ? ` (reached from ${from})` : ""} — visit it, then ${
+        pushed.length > 1
+          ? `push its unvisited neighbors ${pushed.join(", ")} onto the stack (reverse order).`
+          : pushed.length
+            ? `push its unvisited neighbor ${pushed[0]} onto the stack.`
+            : "no unvisited neighbors to push."
+      }`,
     );
     nodeState[node] = "visited";
   }
@@ -75,10 +81,12 @@ export default {
   title: "Iterative DFS (Stack)",
   subtitle: "Depth-first search with an explicit stack instead of recursion",
   badges: ["No recursion", "Explicit stack"],
-  time: "O(V + E)",
-  space: "O(E)",
   complexity: [
-    { operation: "Traversal", time: "O(V + E)", space: "O(E) stack + O(V) visited" },
+    {
+      operation: "Traversal",
+      time: "O(V + E)",
+      space: "O(E) stack + O(V) visited",
+    },
     { operation: "Push / pop", time: "O(1)", space: "O(1)" },
   ],
   patterns: ["Graph Traversal", "Explicit Stack", "Recursion Elimination"],
@@ -166,9 +174,11 @@ func dfsIterative(adj map[string][]string, start string) []string {
 
 func main() {
 	adj := map[string][]string{
-		"A": {"B", "C"}, "B": {"A", "D", "E"},
+		"A": {"B", "C"}, "B": {"A", "D", "E"}, "C": {"A", "E", "F"},
+		"D": {"B", "G"}, "E": {"B", "C", "G", "H"}, "F": {"C", "H"},
+		"G": {"D", "E", "H"}, "H": {"E", "F", "G"},
 	}
-	fmt.Println(dfsIterative(adj, "A"))
+	fmt.Println(dfsIterative(adj, "A")) // [A B D G E C F H]
 }
 `,
   },

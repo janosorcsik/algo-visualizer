@@ -137,8 +137,6 @@ export default {
   title: "Heap (min-heap)",
   subtitle: "Insert with sift-up, extract-min with sift-down",
   badges: ["data structure"],
-  time: "O(log n) operation",
-  space: "O(n)",
   complexity: [
     { operation: "Push (sift-up)", time: "O(log n)", space: "O(1)" },
     { operation: "Pop / extract minimum", time: "O(log n)", space: "O(1)" },

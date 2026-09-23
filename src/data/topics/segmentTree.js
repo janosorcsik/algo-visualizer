@@ -155,8 +155,6 @@ export default {
   subtitle:
     "Range queries in O(log n) — every node stores an aggregate of a range",
   badges: ["Range queries", "O(log n) query & update"],
-  time: "O(log n)",
-  space: "O(n)",
   complexity: [
     { operation: "Build", time: "O(n)", space: "O(n)" },
     { operation: "Range query", time: "O(log n)", space: "O(1)" },

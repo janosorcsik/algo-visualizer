@@ -61,8 +61,6 @@ export default {
   title: "Monotonic Stack",
   subtitle: "Daily Temperatures – finding the next greater element",
   badges: ["Next Greater Element", "Each element max 1× push/pop"],
-  time: "O(n)",
-  space: "O(n)",
   complexity: [
     {
       operation: "Single pass (max 1 push/pop per element)",

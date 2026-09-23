@@ -64,8 +64,6 @@ export default {
   subtitle:
     "Builds the sorted array element by element: inserts each new element into its correct position in the sorted prefix",
   badges: ["Sorting", "Stable", "Fast on Nearly Sorted"],
-  time: "O(n²)",
-  space: "O(1)",
   complexity: [
     { operation: "Best case (sorted)", time: "O(n)", space: "O(1)" },
     { operation: "Average case", time: "O(n²)", space: "O(1)" },

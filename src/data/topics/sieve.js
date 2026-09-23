@@ -96,8 +96,6 @@ export default {
   title: "Sieve of Eratosthenes",
   subtitle: "All primes up to n by crossing out multiples",
   badges: ["Start at p²", "O(n log log n)"],
-  time: "O(n log log n)",
-  space: "O(n)",
   complexity: [
     {
       operation: "Classic sieve up to n",

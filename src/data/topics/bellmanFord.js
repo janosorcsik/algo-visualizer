@@ -129,8 +129,6 @@ export default {
   title: "Bellman–Ford",
   subtitle: "Shortest paths with negative edge weights – V−1 relaxation rounds",
   badges: ["Negative edges", "Edge relaxation", "Negative-cycle detection"],
-  time: "O(V · E)",
-  space: "O(V)",
   complexity: [
     {
       operation: "Shortest paths (V−1 rounds)",
@@ -266,7 +264,8 @@ func bellmanFord(n int, edges [][3]int, start int) ([]int, bool) {
     },
     {
       num: 1334,
-      title: "Find the City With the Smallest Number of Neighbors",
+      title:
+        "Find the City With the Smallest Number of Neighbors at a Threshold Distance",
       diff: "medium",
       url: "https://leetcode.com/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/",
     },

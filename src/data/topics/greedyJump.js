@@ -80,8 +80,6 @@ export default {
   title: "Greedy — Jump Game",
   subtitle: "Greedy strategy – can we reach the last index?",
   badges: ["Greedy", "O(n) in one pass"],
-  time: "O(n)",
-  space: "O(1)",
   complexity: [
     { operation: "Reachability (Jump Game I)", time: "O(n)", space: "O(1)" },
     { operation: "Minimum jumps (Jump Game II)", time: "O(n)", space: "O(1)" },

@@ -125,8 +125,6 @@ export default {
   title: "Longest Increasing Subsequence",
   subtitle: "The length of the longest strictly increasing subsequence",
   badges: ["1D DP", "O(n log n) also exists"],
-  time: "O(n²)",
-  space: "O(n)",
   complexity: [
     { operation: "O(n²) DP", time: "O(n²)", space: "O(n)" },
     {

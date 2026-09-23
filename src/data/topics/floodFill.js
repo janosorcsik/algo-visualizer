@@ -77,7 +77,7 @@ function generateSteps() {
           discovered.length > 0
             ? `Cell (${cr}, ${cc}) processed, new neighbors in queue: ${discovered.join(", ")}.`
             : `Cell (${cr}, ${cc}) processed, no new land neighbors.`,
-          { [`${cr},${cc}`]: "visited current" },
+          { [`${cr},${cc}`]: "current" },
         );
       }
 
@@ -95,8 +95,6 @@ export default {
   title: "Matrix – Flood Fill",
   subtitle: "Number of Islands – counting islands on a grid",
   badges: ["Grid = implicit graph", "Direction vector array"],
-  time: "O(R·C)",
-  space: "O(R·C)",
   complexity: [
     { operation: "Fill (BFS / DFS)", time: "O(R·C)", space: "O(R·C)" },
     { operation: "Per-cell processing", time: "O(1)", space: "O(1)" },

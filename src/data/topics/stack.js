@@ -76,8 +76,6 @@ export default {
   title: "Stack – Parentheses Matching",
   subtitle: "Valid Parentheses – LIFO stack in action",
   badges: ["LIFO", "Push / Pop O(1)"],
-  time: "O(n)",
-  space: "O(n)",
   complexity: [
     { operation: "Push", time: "O(1)", space: "O(1)" },
     { operation: "Pop", time: "O(1)", space: "O(1)" },
@@ -159,7 +157,7 @@ func isValid(s string) bool {
     },
     {
       num: 739,
-      title: "Daily Temperatures (monotonic stack)",
+      title: "Daily Temperatures",
       diff: "medium",
       url: "https://leetcode.com/problems/daily-temperatures/",
     },

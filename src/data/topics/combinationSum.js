@@ -160,8 +160,6 @@ export default {
   title: "Combination Sum",
   subtitle: "Reuse allowed, sorted candidates, prune on overshoot",
   badges: ["Reuse: recurse with same index", "Sort + prune"],
-  time: "O(n^(T/m))",
-  space: "O(T/m)",
   complexity: [
     {
       operation: "Combination Sum (T = target, m = min candidate)",
@@ -185,7 +183,7 @@ export default {
   description: [
     "Combination Sum is subset-style backtracking with two twists: a candidate <b>may be reused</b> (recurse with the <b>same</b> start index <code>i</code>, not <code>i + 1</code>), and instead of a fixed depth we stop when the <b>remaining target</b> hits 0 (record) or drops below 0 (<b>prune</b>).",
     "The <b>start index</b> is what prevents duplicate combinations: once we move past a candidate, we never pick it again in that branch — so <code>[2,3]</code> is generated but <code>[3,2]</code> is not. <b>Sorting</b> the candidates first makes pruning stronger: the moment one candidate overshoots, every later one will too, so we can <code>break</code> out of the whole level.",
-    '<b>Pitfalls:</b> passing <code>i + 1</code> by accident turns it into Combination Sum II (no reuse); forgetting to copy the path at a hit; in LC 40 duplicates must be skipped with <code>candidates[i] === candidates[i-1] && i > start</code> after sorting. <b>When to use?</b> "All ways to reach a total/quota from a choice set" — coin-style enumeration where you need the actual combinations, not just a count (counting is DP territory).',
+    '<b>Pitfalls:</b> passing <code>i + 1</code> by accident turns it into Combination Sum II (no reuse); forgetting to copy the path at a hit; in LC 40 duplicates must be skipped with <code>candidates[i] === candidates[i-1] &amp;&amp; i &gt; start</code> after sorting. <b>When to use?</b> "All ways to reach a total/quota from a choice set" — coin-style enumeration where you need the actual combinations, not just a count (counting is DP territory).',
   ],
   code: {
     javascript: `

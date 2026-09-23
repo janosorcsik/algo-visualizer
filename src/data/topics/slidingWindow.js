@@ -84,8 +84,6 @@ export default {
   title: "Sliding Window (Variable)",
   subtitle: "Sliding Window – longest substring without repeating characters",
   badges: ["O(n) in one pass", "Variable-size window"],
-  time: "O(n)",
-  space: "O(min(n, alphabet))",
   complexity: [
     { operation: "Fixed-size window", time: "O(n)", space: "O(1)" },
     {

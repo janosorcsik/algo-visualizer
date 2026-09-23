@@ -73,8 +73,6 @@ export default {
   subtitle:
     "Simple comparison sort: swaps adjacent out-of-order pairs until the array is sorted",
   badges: ["Sorting", "Stable", "In-place"],
-  time: "O(n²)",
-  space: "O(1)",
   complexity: [
     { operation: "Best case (sorted)", time: "O(n)", space: "O(1)" },
     { operation: "Average case", time: "O(n²)", space: "O(1)" },
@@ -167,10 +165,10 @@ func main() {
       url: "https://leetcode.com/problems/sort-colors/",
     },
     {
-      num: 147,
-      title: "Insertion Sort List",
+      num: 3011,
+      title: "Find if Array Can Be Sorted",
       diff: "medium",
-      url: "https://leetcode.com/problems/insertion-sort-list/",
+      url: "https://leetcode.com/problems/find-if-array-can-be-sorted/",
     },
     {
       num: 1051,

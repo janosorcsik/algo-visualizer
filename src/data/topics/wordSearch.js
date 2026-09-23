@@ -122,8 +122,6 @@ export default {
   subtitle:
     "Does the word exist in the letter grid, reading through adjacent cells without reusing any?",
   badges: ["DFS + backtracking", "Visited marking"],
-  time: "O(R·C·3^L)",
-  space: "O(L)",
   complexity: [
     { operation: "DFS from every cell", time: "O(R·C·3^L)", space: "O(L)" },
     { operation: "Per-cell branching", time: "≤ 3 directions", space: "—" },
@@ -155,11 +153,12 @@ function exist(board, word) {
     if (idx === word.length - 1) return true; // last letter matched
 
     board[r][c] = '#'; // mark as visited (in place)
+    let found = false;
     for (const [dr, dc] of DIRS) {
-      if (dfs(r + dr, c + dc, idx + 1)) return true;
+      if (dfs(r + dr, c + dc, idx + 1)) { found = true; break; }
     }
-    board[r][c] = word[idx]; // un-mark on backtrack — essential!
-    return false;
+    board[r][c] = word[idx]; // restore on every exit — essential!
+    return found;
   };
 
   for (let r = 0; r < R; r++) {
@@ -184,11 +183,12 @@ public bool Exist(char[][] board, string word) {
         if (idx == word.Length - 1) return true; // last letter matched
 
         board[r][c] = '#'; // mark as visited (in place)
+        bool found = false;
         foreach (var d in Dirs) {
-            if (Dfs(r + d[0], c + d[1], idx + 1)) return true;
+            if (Dfs(r + d[0], c + d[1], idx + 1)) { found = true; break; }
         }
-        board[r][c] = word[idx]; // un-mark on backtrack — essential!
-        return false;
+        board[r][c] = word[idx]; // restore on every exit — essential!
+        return found;
     }
 
     for (int r = 0; r < R; r++)
@@ -214,13 +214,15 @@ func exist(board [][]byte, word string) bool {
         }
 
         board[r][c] = '#' // mark as visited (in place)
+        found := false
         for _, d := range dirs {
             if dfs(r+d[0], c+d[1], idx+1) {
-                return true
+                found = true
+                break
             }
         }
-        board[r][c] = word[idx] // un-mark on backtrack — essential!
-        return false
+        board[r][c] = word[idx] // restore on every exit — essential!
+        return found
     }
 
     for r := 0; r < R; r++ {

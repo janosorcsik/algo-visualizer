@@ -146,8 +146,6 @@ export default {
   title: "Trie (Prefix Tree)",
   subtitle: "Storing words letter by letter – sharing common prefixes",
   badges: ["Prefix sharing", "O(L) operations"],
-  time: "O(L) operation",
-  space: "O(Σ word lengths)",
   complexity: [
     { operation: "Insert a word of length L", time: "O(L)", space: "O(L)" },
     { operation: "Search a word of length L", time: "O(L)", space: "O(1)" },

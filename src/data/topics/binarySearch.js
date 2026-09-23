@@ -82,8 +82,6 @@ export default {
   title: "Binary Search",
   subtitle: "Binary Search – halving search in a sorted array",
   badges: ["Halving", "O(log n)"],
-  time: "O(log n)",
-  space: "O(1)",
   complexity: [
     { operation: "Search", time: "O(log n)", space: "O(1)" },
     { operation: "Lower / upper bound", time: "O(log n)", space: "O(1)" },

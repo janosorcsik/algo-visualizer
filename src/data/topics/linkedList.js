@@ -71,8 +71,6 @@ export default {
   title: "Reverse Linked List",
   subtitle: "Reverse Linked List – iteratively, with three pointers",
   badges: ["prev / curr / next", "In-place, O(1) space"],
-  time: "O(n)",
-  space: "O(1)",
   complexity: [
     { operation: "Access by index", time: "O(n)", space: "O(1)" },
     { operation: "Insert at head", time: "O(1)", space: "O(1)" },
@@ -116,6 +114,11 @@ public ListNode ReverseList(ListNode head) {
 }
 `,
     go: `
+type ListNode struct {
+    Val  int
+    Next *ListNode
+}
+
 func reverseList(head *ListNode) *ListNode {
     var prev *ListNode
     curr := head

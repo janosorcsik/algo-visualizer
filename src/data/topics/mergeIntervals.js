@@ -81,8 +81,6 @@ export default {
   title: "Merge Intervals",
   subtitle: "Merge Intervals – merging overlapping segments after sorting",
   badges: ["Sort + one pass", "Interval pattern"],
-  time: "O(n log n)",
-  space: "O(n)",
   complexity: [
     { operation: "Sort by start point", time: "O(n log n)", space: "O(log n)" },
     { operation: "Merge pass", time: "O(n)", space: "O(n)" },
@@ -133,6 +131,8 @@ public int[][] Merge(int[][] intervals) {
 }
 `,
     go: `
+import "sort"
+
 func merge(intervals [][]int) [][]int {
     // Sort by start point - without this the pattern doesn't work!
     sort.Slice(intervals, func(i, j int) bool {

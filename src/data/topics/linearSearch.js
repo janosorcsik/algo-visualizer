@@ -70,8 +70,6 @@ export default {
   title: "Linear Search",
   subtitle: "Element by element until the target is found – no preconditions",
   badges: ["O(n)", "no preconditions"],
-  time: "O(n)",
-  space: "O(1)",
   viz: "array",
   complexity: [
     { operation: "Best case (first element)", time: "O(1)", space: "O(1)" },
@@ -129,6 +127,8 @@ int idx = LinearSearch(data, 9);             // 4
 int even = FindFirst(data, x => x % 2 == 0); // 2 (value: 8)
 `,
     go: `
+package main
+
 // Linear search: examine every element until the target is found
 func linearSearch(arr []int, target int) int {
     for i, v := range arr {

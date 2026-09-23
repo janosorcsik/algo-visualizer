@@ -109,8 +109,6 @@ export default {
   subtitle:
     "Preorder, inorder and postorder – recursive depth-first traversals",
   badges: ["Recursion", "DFS", "BST → sorted order"],
-  time: "O(n)",
-  space: "O(h)",
   complexity: [
     {
       operation: "In-order / pre-order / post-order",
@@ -161,6 +159,12 @@ private void Walk(TreeNode node, List<int> result) {
 }
 `,
     go: `
+type TreeNode struct {
+    Val   int
+    Left  *TreeNode
+    Right *TreeNode
+}
+
 func inorderTraversal(root *TreeNode) []int {
     var result []int
     var walk func(node *TreeNode)

@@ -146,8 +146,6 @@ export default {
   title: "Backtracking — Permutations",
   subtitle: "All orderings via choose → recurse → un-choose",
   badges: ["used[] flags", "n! leaves = n! permutations"],
-  time: "O(n · n!)",
-  space: "O(n)",
   complexity: [
     {
       operation: "Permutations of n elements",

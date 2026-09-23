@@ -53,8 +53,6 @@ export default {
   title: "Fast & Slow Pointers",
   subtitle: "Middle of the Linked List – finding the middle in a single pass",
   badges: ["slow +1 / fast +2", "Floyd’s Cycle Detection"],
-  time: "O(n)",
-  space: "O(1)",
   complexity: [
     { operation: "Cycle detection", time: "O(n)", space: "O(1)" },
     { operation: "Cycle start", time: "O(n)", space: "O(1)" },
@@ -97,6 +95,11 @@ public ListNode MiddleNode(ListNode head) {
 }
 `,
     go: `
+type ListNode struct {
+    Val  int
+    Next *ListNode
+}
+
 func middleNode(head *ListNode) *ListNode {
     slow, fast := head, head
 

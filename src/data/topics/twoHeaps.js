@@ -6,12 +6,12 @@ const GRAPH = {
   width: 560,
   height: 320,
   nodes: {
-    L0: { x: 130, y: 60,  sub: "max-heap" },
-    L1: { x: 75,  y: 155 },
+    L0: { x: 130, y: 60, sub: "max-heap" },
+    L1: { x: 75, y: 155 },
     L2: { x: 185, y: 155 },
-    L3: { x: 45,  y: 250 },
+    L3: { x: 45, y: 250 },
     L4: { x: 105, y: 250 },
-    R0: { x: 430, y: 60,  sub: "min-heap" },
+    R0: { x: 430, y: 60, sub: "min-heap" },
     R1: { x: 375, y: 155 },
     R2: { x: 485, y: 155 },
     R3: { x: 345, y: 250 },
@@ -38,6 +38,7 @@ function generateSteps() {
 
   const median = () => {
     if (!small.length && !large.length) return "–";
+    if (Math.abs(small.length - large.length) > 1) return "rebalancing…";
     if (small.length === large.length) return (small[0] + large[0]) / 2;
     return small.length > large.length ? small[0] : large[0];
   };
@@ -93,9 +94,10 @@ function generateSteps() {
       small.sort((a, b) => b - a);
       snap({
         current: `L${small.indexOf(v)}`,
-        message: small.length === 1
-          ? `Insert ${v}: the small (max-heap) is empty, so it goes there as the first element.`
-          : `Insert ${v}: it is ≤ the max-heap root (${small[0]}), so it goes to the SMALL half.`,
+        message:
+          small.length === 1
+            ? `Insert ${v}: the small (max-heap) is empty, so it goes there as the first element.`
+            : `Insert ${v}: it is ≤ the max-heap root (${small[0]}), so it goes to the SMALL half.`,
       });
     } else {
       large.push(v);
@@ -144,8 +146,6 @@ export default {
   subtitle:
     "Median of a data stream — a max-heap and a min-heap balanced in tandem",
   badges: ["O(1) median", "Streaming"],
-  time: "O(log n) insert",
-  space: "O(n)",
   complexity: [
     { operation: "Insert (addNum)", time: "O(log n)", space: "O(1)" },
     { operation: "Find median", time: "O(1)", space: "O(1)" },
@@ -161,10 +161,57 @@ export default {
   ],
   code: {
     javascript: `
+class Heap {
+  constructor(compare) {
+    this.compare = compare; // compare(a, b) < 0 → a sits closer to the root
+    this.data = [];
+  }
+
+  get size() {
+    return this.data.length;
+  }
+
+  peek() {
+    return this.data[0];
+  }
+
+  push(val) {
+    const d = this.data;
+    d.push(val);
+    let i = d.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (this.compare(d[i], d[p]) >= 0) break;
+      [d[i], d[p]] = [d[p], d[i]];
+      i = p;
+    }
+  }
+
+  pop() {
+    const d = this.data;
+    const top = d[0];
+    const last = d.pop();
+    if (d.length) {
+      d[0] = last;
+      let i = 0;
+      while (true) {
+        const l = 2 * i + 1, r = l + 1;
+        let best = i;
+        if (l < d.length && this.compare(d[l], d[best]) < 0) best = l;
+        if (r < d.length && this.compare(d[r], d[best]) < 0) best = r;
+        if (best === i) break;
+        [d[i], d[best]] = [d[best], d[i]];
+        i = best;
+      }
+    }
+    return top;
+  }
+}
+
 class MedianFinder {
   constructor() {
-    this.small = new MaxHeap(); // smaller half
-    this.large = new MinHeap(); // larger half
+    this.small = new Heap((a, b) => b - a); // max-heap: smaller half
+    this.large = new Heap((a, b) => a - b); // min-heap: larger half
   }
 
   addNum(num) {

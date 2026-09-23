@@ -81,8 +81,6 @@ export default {
   title: "Fast Exponentiation",
   subtitle: "Square-and-multiply: xⁿ in O(log n)",
   badges: ["Binary exponent", "O(log n) multiplications"],
-  time: "O(log n)",
-  space: "O(1)",
   complexity: [
     { operation: "xⁿ, naive repeated multiply", time: "O(n)", space: "O(1)" },
     {

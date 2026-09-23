@@ -75,8 +75,6 @@ export default {
   title: "Two Pointers",
   subtitle: "Two Pointers – Two Sum in a sorted array",
   badges: ["Inward-moving pointers", "Sorted input"],
-  time: "O(n)",
-  space: "O(1)",
   complexity: [
     { operation: "Pair sum (sorted array)", time: "O(n)", space: "O(1)" },
     { operation: "Container with most water", time: "O(n)", space: "O(1)" },
@@ -145,7 +143,7 @@ func twoSumSorted(numbers []int, target int) []int {
   leetcode: [
     {
       num: 167,
-      title: "Two Sum II – Input Array Is Sorted",
+      title: "Two Sum II - Input Array Is Sorted",
       diff: "medium",
       url: "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/",
     },

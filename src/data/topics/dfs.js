@@ -60,8 +60,6 @@ export default {
   title: "DFS – Depth-First Search",
   subtitle: "Depth-First Search with recursion – go as deep as possible",
   badges: ["Recursion / stack", "Basis of backtracking"],
-  time: "O(V + E)",
-  space: "O(V)",
   complexity: [
     { operation: "Traversal", time: "O(V + E)", space: "O(V)" },
     { operation: "Cycle detection", time: "O(V + E)", space: "O(V)" },
@@ -146,7 +144,7 @@ func dfs(graph map[string][]string, start string) []string {
     },
     {
       num: 207,
-      title: "Course Schedule (cycle detection)",
+      title: "Course Schedule",
       diff: "medium",
       url: "https://leetcode.com/problems/course-schedule/",
     },
@@ -158,7 +156,7 @@ func dfs(graph map[string][]string, start string) []string {
     },
     {
       num: 79,
-      title: "Word Search (backtracking)",
+      title: "Word Search",
       diff: "medium",
       url: "https://leetcode.com/problems/word-search/",
     },

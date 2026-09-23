@@ -119,8 +119,6 @@ export default {
   title: "Topological Sort (Kahn)",
   subtitle: "In-degree based sort with a queue – course prerequisites in a DAG",
   badges: ["DAG", "In-degree", "Cycle Detection"],
-  time: "O(V + E)",
-  space: "O(V)",
   complexity: [
     { operation: "Kahn BFS", time: "O(V + E)", space: "O(V)" },
     { operation: "DFS-based", time: "O(V + E)", space: "O(V)" },

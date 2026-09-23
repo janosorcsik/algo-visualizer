@@ -88,8 +88,6 @@ export default {
   title: "Kadane’s Algorithm",
   subtitle: "Maximum Subarray – largest sum subarray in one pass",
   badges: ["O(n) in one pass", "DP idea"],
-  time: "O(n)",
-  space: "O(1)",
   complexity: [
     { operation: "One pass", time: "O(n)", space: "O(1)" },
     { operation: "Naive (every subarray)", time: "O(n²)", space: "O(1)" },

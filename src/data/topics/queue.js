@@ -85,8 +85,6 @@ export default {
   title: "Queue",
   subtitle: "FIFO queue with circular buffer – O(1) enqueue and dequeue",
   badges: ["FIFO", "O(1) operations"],
-  time: "O(1) per operation",
-  space: "O(n)",
   viz: "array",
   complexity: [
     { operation: "Enqueue (insert)", time: "O(1)", space: "O(1)" },
@@ -174,8 +172,6 @@ public class CircularQueue {
 `,
     go: `
 // Circular buffer queue — O(1) enqueue and dequeue
-package main
-
 type CircularQueue struct {
     buf         []string
     front, rear int

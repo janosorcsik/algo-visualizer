@@ -79,57 +79,36 @@ export default function TopicView({ topic }) {
           </Item>
 
           <Item i={0.7}>
-            {topic.complexity?.length ? (
-              <div className="-mx-(--page-px) mt-5 scrollbar-thin overflow-x-auto lg:mx-0">
-                <div className="inline-block min-w-full border-y border-white/10 px-(--page-px) align-middle lg:px-0">
-                  <table className="min-w-full text-sm">
-                    <thead>
-                      <tr className="border-b border-white/10 text-left text-xs text-neutral-500 lowercase">
-                        <th className="w-full min-w-48 py-2 pr-4 font-normal">
-                          Operation
-                        </th>
-                        <th className="py-2 pr-3 font-normal">Time</th>
-                        <th className="py-2 font-normal">Space</th>
+            <div className="-mx-(--page-px) mt-5 scrollbar-thin overflow-x-auto lg:mx-0">
+              <div className="inline-block min-w-full border-y border-white/10 px-(--page-px) align-middle lg:px-0">
+                <table className="min-w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-white/10 text-left text-xs text-neutral-500 lowercase">
+                      <th className="w-full min-w-48 py-2 pr-4 font-normal">
+                        Operation
+                      </th>
+                      <th className="py-2 pr-3 font-normal">Time</th>
+                      <th className="py-2 font-normal">Space</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/10">
+                    {topic.complexity.map((row) => (
+                      <tr key={row.operation}>
+                        <td className="py-2 pr-4 align-baseline text-pretty text-neutral-300">
+                          {sup(row.operation)}
+                        </td>
+                        <td className="py-2 pr-3 align-baseline font-mono text-xs whitespace-nowrap text-blue-300 tabular-nums">
+                          {sup(row.time)}
+                        </td>
+                        <td className="py-2 align-baseline font-mono text-xs whitespace-nowrap text-violet-300 tabular-nums">
+                          {sup(row.space)}
+                        </td>
                       </tr>
-                    </thead>
-                    <tbody className="divide-y divide-white/10">
-                      {topic.complexity.map((row) => (
-                        <tr key={row.operation}>
-                          <td className="py-2 pr-4 align-baseline text-pretty text-neutral-300">
-                            {sup(row.operation)}
-                          </td>
-                          <td className="py-2 pr-3 align-baseline font-mono text-xs whitespace-nowrap text-blue-300 tabular-nums">
-                            {sup(row.time)}
-                          </td>
-                          <td className="py-2 align-baseline font-mono text-xs whitespace-nowrap text-violet-300 tabular-nums">
-                            {sup(row.space)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-            ) : (
-              <dl className="-mx-(--page-px) mt-5 divide-y divide-white/10 border-y border-white/10 px-(--page-px) text-sm lg:mx-0 lg:px-0">
-                <div className="flex items-baseline">
-                  <dt className="w-28 shrink-0 py-2.5 text-xs text-neutral-500 lowercase">
-                    Time
-                  </dt>
-                  <dd className="py-2.5 font-mono text-xs text-blue-300 tabular-nums">
-                    {sup(topic.time)}
-                  </dd>
-                </div>
-                <div className="flex items-baseline">
-                  <dt className="w-28 shrink-0 py-2.5 text-xs text-neutral-500 lowercase">
-                    Space
-                  </dt>
-                  <dd className="py-2.5 font-mono text-xs text-violet-300 tabular-nums">
-                    {sup(topic.space)}
-                  </dd>
-                </div>
-              </dl>
-            )}
+            </div>
           </Item>
 
           <Item i={1.3}>

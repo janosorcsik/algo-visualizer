@@ -101,8 +101,6 @@ export default {
   title: "Valid Anagram (Char Count)",
   subtitle: "One counter up, the other down — all zeros = anagram",
   badges: ["Count up / count down", "O(n) vs O(n log n) sort"],
-  time: "O(n)",
-  space: "O(1)",
   viz: "hash",
   buckets: BUCKETS,
   complexity: [

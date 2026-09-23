@@ -105,8 +105,6 @@ export default {
   subtitle:
     "Interval DP — a substring is a palindrome if its ends match and its inside is one",
   badges: ["Interval DP", "Upper triangle"],
-  time: "O(n²)",
-  space: "O(n²)",
   complexity: [
     { operation: "DP table", time: "O(n²)", space: "O(n²)" },
     { operation: "Expand around center", time: "O(n²)", space: "O(1)" },

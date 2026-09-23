@@ -70,8 +70,6 @@ export default {
   title: "Bit Manipulation — XOR",
   subtitle: "Single Number – the element that appears once in O(1) space",
   badges: ["a ⊕ a = 0", "O(1) extra space"],
-  time: "O(n)",
-  space: "O(1)",
   complexity: [
     { operation: "Single pass (XOR)", time: "O(n)", space: "O(1)" },
     { operation: "Hash-based counting", time: "O(n)", space: "O(n)" },

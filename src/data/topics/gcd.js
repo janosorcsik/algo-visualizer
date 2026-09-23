@@ -62,8 +62,6 @@ export default {
   title: "GCD — Euclid’s Algorithm",
   subtitle: "gcd(a, b) = gcd(b, a mod b) — logarithmic reduction",
   badges: ["O(log min(a,b))", "lcm = a·b / gcd"],
-  time: "O(log min(a,b))",
-  space: "O(1)",
   complexity: [
     {
       operation: "GCD via modulo (iterative)",

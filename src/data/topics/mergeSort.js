@@ -67,8 +67,6 @@ export default {
   subtitle:
     "Divide and conquer: split, sort recursively, then merge – guaranteed O(n log n)",
   badges: ["Sorting", "Stable", "Divide and Conquer"],
-  time: "O(n log n)",
-  space: "O(n)",
   complexity: [
     { operation: "All cases", time: "O(n log n)", space: "O(n)" },
     { operation: "Merge step", time: "O(n)", space: "O(n)" },

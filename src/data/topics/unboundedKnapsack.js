@@ -98,8 +98,6 @@ export default {
   title: "Unbounded Knapsack",
   subtitle: "Maximum value under a weight limit — items can repeat",
   badges: ["2D DP table", "Reuse allowed"],
-  time: "O(n·W)",
-  space: "O(n·W) → O(W)",
   complexity: [
     { operation: "2D DP table", time: "O(n·W)", space: "O(n·W)" },
     { operation: "1D space-optimized", time: "O(n·W)", space: "O(W)" },

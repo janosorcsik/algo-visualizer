@@ -139,8 +139,6 @@ export default {
   subtitle:
     "What is the longest sequence of characters that appears (in order, not necessarily contiguously) in both strings?",
   badges: ["2D DP table", "Two-string DP"],
-  time: "O(m·n)",
-  space: "O(m·n) → O(min(m, n))",
   complexity: [
     { operation: "2D tabulation", time: "O(m·n)", space: "O(m·n)" },
     {

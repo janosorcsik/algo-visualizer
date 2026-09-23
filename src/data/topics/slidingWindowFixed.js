@@ -110,8 +110,6 @@ export default {
   title: "Sliding Window (Fixed)",
   subtitle: "Fixed-size sliding window – maximum sum subarray of length k",
   badges: ["O(n) in one pass", "Fixed-size window"],
-  time: "O(n)",
-  space: "O(1)",
   complexity: [
     { operation: "Slide (per step)", time: "O(1)", space: "O(1)" },
     { operation: "Whole array", time: "O(n)", space: "O(1)" },

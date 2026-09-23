@@ -90,8 +90,6 @@ export default {
   subtitle:
     "Builds a max-heap from the array, then repeatedly extracts the maximum to sort in-place, guaranteed O(n log n)",
   badges: ["Sorting", "In-place", "Guaranteed O(n log n)"],
-  time: "O(n log n)",
-  space: "O(log n)",
   complexity: [
     { operation: "All cases", time: "O(n log n)", space: "O(log n)" },
     { operation: "Heap build", time: "O(n)", space: "O(log n)" },

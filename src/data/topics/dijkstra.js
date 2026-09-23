@@ -140,13 +140,11 @@ export default {
   subtitle:
     "Shortest paths in a weighted graph with a priority queue (min-heap)",
   badges: ["Min-heap", "Weighted graph", "Greedy + relaxation"],
-  time: "O((V + E) log V)",
-  space: "O(V)",
   complexity: [
     {
       operation: "Shortest path (binary heap)",
       time: "O((V + E) log V)",
-      space: "O(V)",
+      space: "O(V + E)",
     },
     {
       operation: "Dense graph (adjacency matrix)",

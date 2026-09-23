@@ -82,8 +82,6 @@ export default {
   title: "Prefix Sum",
   subtitle: "Prefix Sums – range sum queries in O(1) time",
   badges: ["O(n) preprocessing", "O(1) query"],
-  time: "O(n)",
-  space: "O(n)",
   complexity: [
     { operation: "Build prefix array", time: "O(n)", space: "O(n)" },
     { operation: "Range sum query", time: "O(1)", space: "O(1)" },
@@ -149,7 +147,7 @@ func rangeSum(prefix []int, lo, hi int) int {
   leetcode: [
     {
       num: 303,
-      title: "Range Sum Query – Immutable",
+      title: "Range Sum Query - Immutable",
       diff: "easy",
       url: "https://leetcode.com/problems/range-sum-query-immutable/",
     },

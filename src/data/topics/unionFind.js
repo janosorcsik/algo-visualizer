@@ -113,8 +113,6 @@ export default {
   title: "Union-Find (DSU)",
   subtitle: "Disjoint sets – find with path compression, union by rank",
   badges: ["Disjoint sets", "Path compression", "Union by rank"],
-  time: "O(α(n)) per operation",
-  space: "O(n)",
   complexity: [
     {
       operation: "Find (with path compression)",
@@ -268,7 +266,7 @@ func (d *DSU) Union(x, y int) bool {
     },
     {
       num: 323,
-      title: "Number of Connected Components (premium)",
+      title: "Number of Connected Components in an Undirected Graph (premium)",
       diff: "medium",
       url: "https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/",
     },

@@ -76,8 +76,6 @@ export default {
   subtitle:
     "How many paths can the robot take to reach the bottom-right corner of the grid?",
   badges: ["2D DP table", "Grid traversal"],
-  time: "O(R·C)",
-  space: "O(R·C) → O(C)",
   complexity: [
     { operation: "2D tabulation", time: "O(R·C)", space: "O(R·C)" },
     { operation: "Row-optimized DP", time: "O(R·C)", space: "O(C)" },

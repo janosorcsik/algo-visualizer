@@ -96,8 +96,6 @@ export default {
   title: "0/1 Knapsack Problem",
   subtitle: "Maximum value under a weight limit — each item used at most once",
   badges: ["2D DP table", "Skip or take"],
-  time: "O(n·W)",
-  space: "O(n·W) → O(W)",
   complexity: [
     { operation: "2D DP table", time: "O(n·W)", space: "O(n·W)" },
     { operation: "1D space-optimized", time: "O(n·W)", space: "O(W)" },

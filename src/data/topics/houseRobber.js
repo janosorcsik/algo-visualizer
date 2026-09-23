@@ -91,8 +91,6 @@ export default {
   title: "House Robber (1D DP)",
   subtitle: "Maximum loot with adjacency constraint",
   badges: ["Decision DP", "rob or skip"],
-  time: "O(n)",
-  space: "O(n) → O(1)",
   complexity: [
     { operation: "Tabulation", time: "O(n)", space: "O(n)" },
     {

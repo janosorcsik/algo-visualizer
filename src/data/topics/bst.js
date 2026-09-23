@@ -190,8 +190,6 @@ export default {
   subtitle:
     "Insert, search & remove – smaller goes left, larger goes right, O(log n) average",
   badges: ["O(log n) average", "sorted"],
-  time: "O(log n) average",
-  space: "O(h)",
   viz: "graph",
   graph: BST_GRAPH,
   complexity: [

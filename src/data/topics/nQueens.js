@@ -97,8 +97,6 @@ export default {
   subtitle:
     "Place N queens on an N×N board so that no two attack each other — the classic backtracking benchmark.",
   badges: ["Backtracking", "Constraint pruning"],
-  time: "O(N!)",
-  space: "O(N)",
   complexity: [
     { operation: "Backtracking search", time: "O(N!)", space: "O(N)" },
     { operation: "Safety check (sets)", time: "O(1)", space: "O(N)" },

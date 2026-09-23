@@ -108,8 +108,6 @@ export default {
   subtitle:
     "Distributes elements into value-range buckets, sorts each bucket individually, then concatenates them in order",
   badges: ["Sorting", "Distribution Sort", "Linear Average Case"],
-  time: "O(n + k)",
-  space: "O(n + k)",
   complexity: [
     {
       operation: "Best case (uniform spread)",

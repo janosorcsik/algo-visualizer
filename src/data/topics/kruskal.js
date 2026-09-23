@@ -142,8 +142,6 @@ export default {
   title: "Minimum Spanning Tree (Kruskal)",
   subtitle: "Cheapest edges first, cycles rejected with union-find",
   badges: ["Greedy", "Union-Find", "Edge sorting"],
-  time: "O(E log E)",
-  space: "O(V)",
   complexity: [
     { operation: "Sort edges", time: "O(E log E)", space: "O(E)" },
     {
@@ -315,7 +313,7 @@ func kruskal(n int, edges [][3]int) int {
     },
     {
       num: 1489,
-      title: "Find Critical and Pseudo-Critical Edges in MST",
+      title: "Find Critical and Pseudo-Critical Edges in Minimum Spanning Tree",
       diff: "hard",
       url: "https://leetcode.com/problems/find-critical-and-pseudo-critical-edges-in-minimum-spanning-tree/",
     },
