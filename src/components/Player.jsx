@@ -38,25 +38,74 @@ export default function Player({ topic }) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
-  const timer = useRef(null);
+  const last = steps.length - 1;
+  const atEnd = index >= last;
 
   useEffect(() => {
     if (!playing) return;
-    timer.current = setInterval(() => {
-      setIndex((i) => {
-        if (i >= steps.length - 1) {
-          setPlaying(false);
-          return i;
-        }
-        return i + 1;
-      });
+    const timer = setInterval(() => {
+      setIndex((i) => Math.min(i + 1, last));
     }, 900 / speed);
-    return () => clearInterval(timer.current);
-  }, [playing, speed, steps.length]);
+    return () => clearInterval(timer);
+  }, [playing, speed, last]);
+
+  // Autoplay stops by itself on the last step.
+  useEffect(() => {
+    if (playing && atEnd) setPlaying(false);
+  }, [playing, atEnd]);
+
+  const togglePlay = () => {
+    if (atEnd && !playing) setIndex(0);
+    setPlaying((p) => !p);
+  };
+  const goTo = (i) => {
+    setPlaying(false);
+    setIndex(Math.max(0, Math.min(last, i)));
+  };
+
+  // Keyboard: Space/K play-pause, ←/→ step, Home/End jump. Skipped while a
+  // dialog is open or when the key belongs to a focused control.
+  const keyHandler = useRef(null);
+  const handleKey = (e) => {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (document.querySelector('[aria-modal="true"]')) return;
+    const t = e.target;
+    if (
+      t instanceof HTMLElement &&
+      (t.isContentEditable ||
+        t.closest("input, textarea, select, [role=tablist], [role=listbox]"))
+    ) {
+      return;
+    }
+    const onButton = t instanceof HTMLElement && t.closest("button, a");
+    if ((e.key === " " && !onButton) || e.key === "k") {
+      e.preventDefault();
+      togglePlay();
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      goTo(index - 1);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      goTo(index + 1);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      goTo(0);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      goTo(last);
+    }
+  };
+  useEffect(() => {
+    keyHandler.current = handleKey;
+  });
+  useEffect(() => {
+    const onKey = (e) => keyHandler.current(e);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const step = steps[index];
   const Viz = VIZ[topic.viz];
-  const atEnd = index >= steps.length - 1;
   // If any step has aux data, reserve the row for every step so the stage doesn't jump.
   const hasAux = useMemo(() => steps.some((s) => s.aux?.length), [steps]);
 
@@ -66,7 +115,7 @@ export default function Player({ topic }) {
         <div className="scrollbar-thin overflow-x-auto">
           <div className="flex min-h-75 min-w-fit items-center justify-center px-4 py-8">
             <Suspense fallback={null}>
-              <Viz step={step} topic={topic} />
+              <Viz step={step} steps={steps} topic={topic} />
             </Suspense>
           </div>
         </div>
@@ -81,33 +130,37 @@ export default function Player({ topic }) {
       {/* min-h reserves two lines of text-sm/snug so the controls below
           don't jump when a step message wraps. */}
       <div className="flex min-h-15 items-center gap-3 bg-white/5 px-5 py-2.5">
-        <span className="shrink-0 rounded-md bg-white/10 px-2 py-0.5 font-mono text-xs text-neutral-400 tabular-nums">
+        <span
+          aria-label={`Step ${index + 1} of ${steps.length}`}
+          className="shrink-0 rounded-md bg-white/10 px-2 py-0.5 font-mono text-xs text-neutral-400 tabular-nums"
+        >
           {index + 1}/{steps.length}
         </span>
-        <AnimatePresence mode="wait" initial={false}>
-          <m.p
-            key={index}
-            initial={{ opacity: 0, transform: "translateY(3px)" }}
-            animate={{ opacity: 1, transform: "translateY(0px)" }}
-            exit={{
-              opacity: 0,
-              transition: { duration: 0.08, ease: "easeOut" },
-            }}
-            transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
-            className="text-sm leading-snug text-neutral-100"
-          >
-            {sup(step.message)}
-          </m.p>
-        </AnimatePresence>
+        {/* Announce step messages to screen readers when stepping manually;
+            during autoplay they would pile up, so the region goes quiet. */}
+        <div aria-live={playing ? "off" : "polite"} aria-atomic="true">
+          <AnimatePresence mode="wait" initial={false}>
+            <m.p
+              key={index}
+              initial={{ opacity: 0, transform: "translateY(3px)" }}
+              animate={{ opacity: 1, transform: "translateY(0px)" }}
+              exit={{
+                opacity: 0,
+                transition: { duration: 0.08, ease: "easeOut" },
+              }}
+              transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
+              className="text-sm leading-snug text-neutral-100"
+            >
+              {sup(step.message)}
+            </m.p>
+          </AnimatePresence>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2 px-4 py-3">
         <IconBtn
-          label="Jump to start"
-          onClick={() => {
-            setPlaying(false);
-            setIndex(0);
-          }}
+          label="Jump to start (Home)"
+          onClick={() => goTo(0)}
           disabled={index === 0}
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
@@ -115,11 +168,8 @@ export default function Player({ topic }) {
           </svg>
         </IconBtn>
         <IconBtn
-          label="Previous step"
-          onClick={() => {
-            setPlaying(false);
-            setIndex((i) => Math.max(0, i - 1));
-          }}
+          label="Previous step (←)"
+          onClick={() => goTo(index - 1)}
           disabled={index === 0}
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
@@ -129,10 +179,8 @@ export default function Player({ topic }) {
 
         <button
           type="button"
-          onClick={() => {
-            if (atEnd && !playing) setIndex(0);
-            setPlaying((p) => !p);
-          }}
+          onClick={togglePlay}
+          title="Play / pause (Space)"
           className="flex h-10 items-center gap-2 rounded-lg bg-white pr-4 pl-3.5 text-sm font-semibold text-neutral-950 transition-[background-color,scale] duration-150 hover:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-96"
         >
           <span className="relative flex size-3 items-center justify-center">
@@ -204,11 +252,8 @@ export default function Player({ topic }) {
         </button>
 
         <IconBtn
-          label="Next step"
-          onClick={() => {
-            setPlaying(false);
-            setIndex((i) => Math.min(steps.length - 1, i + 1));
-          }}
+          label="Next step (→)"
+          onClick={() => goTo(index + 1)}
           disabled={atEnd}
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
@@ -216,11 +261,8 @@ export default function Player({ topic }) {
           </svg>
         </IconBtn>
         <IconBtn
-          label="Jump to end"
-          onClick={() => {
-            setPlaying(false);
-            setIndex(steps.length - 1);
-          }}
+          label="Jump to end (End)"
+          onClick={() => goTo(last)}
           disabled={atEnd}
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
@@ -232,21 +274,25 @@ export default function Player({ topic }) {
           type="range"
           aria-label="Step position"
           min="0"
-          max={steps.length - 1}
+          max={last}
           value={index}
-          onChange={(e) => {
-            setPlaying(false);
-            setIndex(Number(e.target.value));
-          }}
+          aria-valuetext={`Step ${index + 1} of ${steps.length}`}
+          onChange={(e) => goTo(Number(e.target.value))}
           className="mx-2 min-w-24 flex-1"
         />
 
-        <div className="flex rounded-lg bg-white/5 p-0.5">
+        <div
+          role="group"
+          aria-label="Playback speed"
+          className="flex rounded-lg bg-white/5 p-0.5"
+        >
           {[0.5, 1, 2, 4].map((s) => (
             <button
               key={s}
               type="button"
               onClick={() => setSpeed(s)}
+              aria-pressed={speed === s}
+              aria-label={`${s}× speed`}
               data-active={speed === s || undefined}
               className="relative rounded-md px-3 py-2.5 font-mono text-xs text-neutral-500 tabular-nums transition-[color,scale] duration-150 ease-out before:absolute before:inset-x-0 before:-inset-y-1 hover:text-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-96 data-active:text-neutral-100"
             >

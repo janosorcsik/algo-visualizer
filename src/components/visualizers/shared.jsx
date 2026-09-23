@@ -12,7 +12,7 @@ export function AuxChips({ aux }) {
         >
           <span className="text-neutral-500">{sup(a.label)}</span>
           <span className="font-mono text-neutral-100 tabular-nums">
-            {a.value}
+            {sup(a.value)}
           </span>
         </div>
       ))}

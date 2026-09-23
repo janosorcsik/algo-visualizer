@@ -1,15 +1,10 @@
 import { m } from "framer-motion";
 import { SPRING, ptrColor } from "./motion.js";
 import { cn } from "../../lib/cn.js";
+import { LIST_NODE_STATE as NODE_STATE } from "./states.js";
 
 const NODE = 46;
 const ARROW_W = 34;
-
-const NODE_STATE = {
-  done: "bg-emerald-600/15 text-emerald-300 inset-ring-2 inset-ring-emerald-500/60",
-  curr: "bg-amber-400/15 text-amber-300 inset-ring-2 inset-ring-amber-400",
-  found: "bg-violet-600/20 text-violet-300 inset-ring-2 inset-ring-violet-500",
-};
 
 export default function LinkedListViz({ step }) {
   const { nodes, arrows = [], pointers = {}, states = {} } = step;
@@ -35,7 +30,9 @@ export default function LinkedListViz({ step }) {
         <div className="relative h-7" style={{ width: rowW }}>
           {Object.entries(byIndex).map(([idx, labels]) => (
             <m.div
-              key={labels.map((l) => l.label).join("·")}
+              // Keyed by the leading pointer so the chip glides (instead of
+              // remounting) when pointers meet or split apart.
+              key={labels[0].label}
               className="absolute top-0 flex flex-col items-center"
               initial={false}
               animate={{

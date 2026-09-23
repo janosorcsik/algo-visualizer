@@ -1,33 +1,18 @@
 import { AnimatePresence, m } from "framer-motion";
 import { SPRING } from "./motion.js";
 import { cn } from "../../lib/cn.js";
+import { sup } from "../../lib/sup.jsx";
+import { REGISTER_STATE as REG_STATE, BIT_STATE } from "./states.js";
 
 // Named "register" boxes whose values change step by step — for scalar
 // algorithms (GCD, fast exponentiation) where the state is a few variables,
 // not a collection.
-
-const REG_STATE = {
-  current: "bg-amber-400/10 inset-ring-2 inset-ring-amber-400",
-  active: "bg-blue-600/15 inset-ring-2 inset-ring-blue-500/60",
-  found: "bg-emerald-600/15 inset-ring-2 inset-ring-emerald-500",
-  done: "bg-emerald-600/10 inset-ring inset-ring-emerald-500/50",
-  discarded: "bg-white/5 opacity-40 inset-ring inset-ring-white/10",
-};
 
 const VALUE_STATE = {
   current: "text-amber-300",
   active: "text-blue-300",
   found: "text-emerald-300",
   done: "text-emerald-300",
-};
-
-const BIT_STATE = {
-  current: "bg-amber-400/15 text-amber-300 inset-ring-2 inset-ring-amber-400",
-  found:
-    "bg-emerald-600/25 text-emerald-200 inset-ring-2 inset-ring-emerald-500",
-  done: "bg-emerald-600/15 text-emerald-300 inset-ring inset-ring-emerald-500/50",
-  discarded:
-    "bg-white/5 text-neutral-600 opacity-50 inset-ring inset-ring-white/10",
 };
 
 export default function RegistersViz({ step }) {
@@ -38,7 +23,7 @@ export default function RegistersViz({ step }) {
       {bits && (
         <div className="flex flex-col items-center gap-1">
           <span className="text-xs text-neutral-500 lowercase">
-            {bits.label ?? "bits"}
+            {sup(bits.label ?? "bits")}
           </span>
           <div className="flex gap-1.5">
             {bits.values.map((b, i) => (
@@ -54,7 +39,7 @@ export default function RegistersViz({ step }) {
                 </div>
                 {bits.subs && (
                   <span className="font-mono text-xs text-neutral-500">
-                    {bits.subs[i]}
+                    {sup(bits.subs[i])}
                   </span>
                 )}
               </div>
@@ -98,7 +83,7 @@ export default function RegistersViz({ step }) {
             </div>
             {r.note && (
               <span className="font-mono text-xs text-neutral-500">
-                {r.note}
+                {sup(r.note)}
               </span>
             )}
           </div>
@@ -120,7 +105,7 @@ export default function RegistersViz({ step }) {
               transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
               className="font-mono text-sm text-neutral-300 tabular-nums"
             >
-              {equation}
+              {sup(equation)}
             </m.p>
           )}
         </AnimatePresence>

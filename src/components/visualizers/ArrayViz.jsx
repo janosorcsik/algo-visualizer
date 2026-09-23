@@ -1,19 +1,10 @@
 import { m } from "framer-motion";
 import { SPRING, ptrColor } from "./motion.js";
 import { cn } from "../../lib/cn.js";
+import { ARRAY_STATE as STATE_CLS } from "./states.js";
 
 const CELL = 44;
 const GAP = 6;
-
-const STATE_CLS = {
-  current: "bg-amber-400/15 text-amber-300 inset-ring-2 inset-ring-amber-400",
-  found:
-    "bg-emerald-600/20 text-emerald-300 inset-ring-2 inset-ring-emerald-500",
-  done: "bg-emerald-600/15 text-emerald-300 inset-ring inset-ring-emerald-500/50",
-  bad: "bg-rose-500/15 text-rose-300 inset-ring-2 inset-ring-rose-500",
-  discarded: "opacity-40 bg-white/5 text-neutral-500",
-  active: "bg-violet-600/20 text-violet-300 inset-ring-2 inset-ring-violet-500",
-};
 
 export default function ArrayViz({ step }) {
   const { values, pointers = {}, window: win, states = {} } = step;
@@ -33,7 +24,9 @@ export default function ArrayViz({ step }) {
         <div className="relative h-7" style={{ width: rowW }}>
           {Object.entries(byIndex).map(([idx, labels]) => (
             <m.div
-              key={labels.map((l) => l.label).join("·")}
+              // Keyed by the leading pointer so the chip glides (instead of
+              // remounting) when pointers meet or split apart.
+              key={labels[0].label}
               className="absolute top-0 flex flex-col items-center"
               initial={false}
               animate={{

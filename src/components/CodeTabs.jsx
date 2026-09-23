@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
 import { cn } from "../lib/cn.js";
 import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
@@ -18,14 +18,43 @@ const LANGS = [
 
 export default function CodeTabs({ code }) {
   const [lang, setLang] = useState("javascript");
+  const tabRefs = useRef({});
+
+  // WAI-ARIA tabs: arrow keys move between tabs (and select them).
+  const onKeyDown = (e) => {
+    const i = LANGS.findIndex((l) => l.id === lang);
+    let next = null;
+    if (e.key === "ArrowRight") next = (i + 1) % LANGS.length;
+    else if (e.key === "ArrowLeft")
+      next = (i - 1 + LANGS.length) % LANGS.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = LANGS.length - 1;
+    if (next == null) return;
+    e.preventDefault();
+    setLang(LANGS[next].id);
+    tabRefs.current[LANGS[next].id]?.focus();
+  };
 
   return (
     <div className="-mx-(--page-px) border-y border-white/10 lg:mx-0">
-      <div className="flex gap-1 border-b border-white/10 px-3 pt-2.5 pb-0">
+      <div
+        role="tablist"
+        aria-label="Implementation language"
+        onKeyDown={onKeyDown}
+        className="flex gap-1 border-b border-white/10 px-3 pt-2.5 pb-0"
+      >
         {LANGS.map((l) => (
           <button
             key={l.id}
+            ref={(el) => {
+              tabRefs.current[l.id] = el;
+            }}
             type="button"
+            role="tab"
+            id={`code-tab-${l.id}`}
+            aria-selected={lang === l.id}
+            aria-controls="code-panel"
+            tabIndex={lang === l.id ? 0 : -1}
             onClick={() => setLang(l.id)}
             className={cn(
               "relative rounded-t-lg px-3.5 py-2.5 text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white",
@@ -46,7 +75,13 @@ export default function CodeTabs({ code }) {
           </button>
         ))}
       </div>
-      <div className="scrollbar-thin overflow-x-auto">
+      <div
+        role="tabpanel"
+        id="code-panel"
+        aria-labelledby={`code-tab-${lang}`}
+        tabIndex={0}
+        className="scrollbar-thin overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
+      >
         <AnimatePresence mode="wait" initial={false}>
           <m.div
             key={lang}

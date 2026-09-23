@@ -1,16 +1,12 @@
+import { useMemo } from "react";
 import { AnimatePresence, m } from "framer-motion";
 import { SPRING } from "./motion.js";
 import { Legend } from "./shared.jsx";
+import {
+  GRAPH_NODE_FILL as NODE_FILL,
+  GRAPH_EDGE_STROKE as EDGE_STROKE,
+} from "./states.js";
 
-const NODE_FILL = {
-  current: "var(--color-amber-400)",
-  frontier:
-    "color-mix(in srgb, var(--color-violet-500) 30%, var(--color-neutral-950))",
-  visited:
-    "color-mix(in srgb, var(--color-blue-500) 30%, var(--color-neutral-950))",
-  done: "color-mix(in srgb, var(--color-emerald-500) 30%, var(--color-neutral-950))",
-  bad: "color-mix(in srgb, var(--color-rose-500) 32%, var(--color-neutral-950))",
-};
 const NODE_STROKE = {
   current: "var(--color-amber-400)",
   frontier: "var(--color-violet-500)",
@@ -18,18 +14,20 @@ const NODE_STROKE = {
   done: "var(--color-emerald-500)",
   bad: "var(--color-rose-500)",
 };
-const EDGE_STROKE = {
-  active: "var(--color-amber-400)",
-  used: "var(--color-blue-500)",
-  done: "var(--color-emerald-500)",
-  bad: "var(--color-rose-500)",
-};
-
 function edgeKey(a, b) {
   return `${a}-${b}`;
 }
 
-export default function GraphViz({ step, topic }) {
+const BASE_LEGEND = [
+  ["var(--color-neutral-700)", "unvisited"],
+  ["var(--color-amber-400)", "current"],
+  ["var(--color-violet-500)", "frontier"],
+  ["var(--color-blue-500)", "visited"],
+  ["var(--color-emerald-500)", "done"],
+];
+const BAD_LEGEND = ["var(--color-rose-500)", "rejected"];
+
+export default function GraphViz({ step, steps = [], topic }) {
   const graph = topic.graph;
   // Node radius: topics with long labels (e.g. backtracking trees) can bump
   // this via graph.r so multi-character ids stay comfortably inside circles.
@@ -45,6 +43,17 @@ export default function GraphViz({ step, topic }) {
   const hasSublabels =
     Object.keys(nodeLabels).length > 0 ||
     Object.values(graph.nodes).some((n) => n.sub != null);
+  // Only list "rejected" for topics that actually use it (so the legend
+  // stays the same for every step of a topic).
+  const usesBad = useMemo(
+    () =>
+      steps.some(
+        (s) =>
+          Object.values(s.nodeState ?? {}).includes("bad") ||
+          Object.values(s.edgeState ?? {}).includes("bad"),
+      ),
+    [steps],
+  );
 
   return (
     <div className="flex flex-col items-center gap-3">
@@ -92,11 +101,14 @@ export default function GraphViz({ step, topic }) {
             const y1 = na.y + (dy / len) * R;
             const x2 = nb.x - (dx / len) * pad;
             const y2 = nb.y - (dy / len) * pad;
+            // Fade edges into hidden nodes along with the nodes themselves.
+            const hidden =
+              nodeState[a] === "hidden" || nodeState[b] === "hidden";
             return (
               <m.g
                 key={edgeKey(a, b)}
                 initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
+                animate={{ opacity: hidden ? 0.15 : 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2, ease: "easeOut" }}
               >
@@ -194,15 +206,7 @@ export default function GraphViz({ step, topic }) {
         })}
       </svg>
 
-      <Legend
-        items={[
-          ["var(--color-neutral-700)", "unvisited"],
-          ["var(--color-amber-400)", "current"],
-          ["var(--color-violet-500)", "frontier"],
-          ["var(--color-blue-500)", "visited"],
-          ["var(--color-emerald-500)", "done"],
-        ]}
-      />
+      <Legend items={usesBad ? [...BASE_LEGEND, BAD_LEGEND] : BASE_LEGEND} />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { m } from "framer-motion";
 import { SPRING, ptrColor } from "./motion.js";
 import { cn } from "../../lib/cn.js";
+import { SORT_STATE as STATE_CLS } from "./states.js";
 
 // step = {
 //   items: [{ id, value }],          // id: stable key so swaps can animate
@@ -14,13 +15,6 @@ const GAP = 8;
 const MAX_H = 150;
 const MIN_H = 26;
 
-const STATE_CLS = {
-  compare: "bg-amber-400/15 inset-ring-2 inset-ring-amber-400",
-  swap: "bg-rose-500/15 inset-ring-2 inset-ring-rose-500",
-  pivot: "bg-violet-600/20 inset-ring-2 inset-ring-violet-500",
-  done: "bg-emerald-600/15 inset-ring inset-ring-emerald-500/50",
-  active: "bg-blue-600/20 inset-ring-2 inset-ring-blue-500",
-};
 const STATE_TEXT = {
   compare: "text-amber-300",
   swap: "text-rose-300",
@@ -48,7 +42,9 @@ export default function SortViz({ step }) {
         <div className="relative mb-2 h-6 w-full">
           {Object.entries(byIndex).map(([idx, labels]) => (
             <m.div
-              key={labels.map(([l]) => l).join("+")}
+              // Keyed by the leading pointer so the chip glides (instead of
+              // remounting) when pointers meet or split apart.
+              key={labels[0][0]}
               className="absolute top-0 flex w-10 justify-center gap-1"
               animate={{
                 transform: `translateX(${Number(idx) * (BAR_W + GAP)}px)`,

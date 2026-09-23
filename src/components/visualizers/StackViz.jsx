@@ -1,12 +1,7 @@
 import { AnimatePresence, m } from "framer-motion";
 import { SPRING } from "./motion.js";
 import { cn } from "../../lib/cn.js";
-
-const INPUT_STATE = {
-  done: "bg-emerald-600/15 text-emerald-300 inset-ring inset-ring-emerald-500/50",
-  current: "bg-amber-400/15 text-amber-300 inset-ring-2 inset-ring-amber-400",
-  bad: "bg-rose-500/15 text-rose-300 inset-ring-2 inset-ring-rose-500",
-};
+import { STACK_INPUT_STATE as INPUT_STATE } from "./states.js";
 
 // Stable keys even when values repeat: "(", "(#2", "(#3", …
 function keysOf(list) {

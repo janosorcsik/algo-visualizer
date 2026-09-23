@@ -2,12 +2,7 @@ import { m } from "framer-motion";
 import { SPRING } from "./motion.js";
 import { cn } from "../../lib/cn.js";
 import { Legend } from "./shared.jsx";
-
-const ITEM_STATE = {
-  active: "bg-amber-400/15 text-amber-300 inset-ring-2 inset-ring-amber-400",
-  compare: "bg-blue-600/20 text-blue-300 inset-ring-2 inset-ring-blue-500/60",
-  done: "bg-emerald-600/15 text-emerald-300 inset-ring inset-ring-emerald-500/50",
-};
+import { BUCKET_ITEM_STATE as ITEM_STATE } from "./states.js";
 
 // Shared layoutId per element id lets a chip "fly" between the input row,
 // its bucket, and the output row as it moves across sections.

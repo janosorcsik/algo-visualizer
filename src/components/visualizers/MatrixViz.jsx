@@ -2,21 +2,12 @@ import { m } from "framer-motion";
 import { SPRING } from "./motion.js";
 import { Legend } from "./shared.jsx";
 import { cn } from "../../lib/cn.js";
+import { MATRIX_STATE as STATE_CLS } from "./states.js";
 
 // Binary mode (0 = water, 1 = land) – flood fill style topics.
 const BINARY_BASE = {
   0: "bg-sky-400/15 text-sky-300",
   1: "bg-emerald-600/20 text-emerald-300 inset-ring inset-ring-emerald-500/35",
-};
-
-const STATE_CLS = {
-  visited: "bg-blue-600/20 text-blue-300 inset-ring inset-ring-blue-500/45",
-  frontier:
-    "bg-violet-600/20 text-violet-300 inset-ring-2 inset-ring-violet-500",
-  current: "bg-amber-400/20 text-amber-300 inset-ring-2 inset-ring-amber-400",
-  path: "bg-emerald-600/30 text-emerald-300 inset-ring-2 inset-ring-emerald-500",
-  done: "bg-emerald-600/15 text-emerald-300 inset-ring inset-ring-emerald-500/40",
-  bad: "bg-rose-500/15 text-rose-300 inset-ring-2 inset-ring-rose-500",
 };
 
 export default function MatrixViz({ step, topic }) {
@@ -39,7 +30,7 @@ export default function MatrixViz({ step, topic }) {
                   key={c}
                   className={cn(
                     "flex size-10.5 items-center justify-center rounded-md font-mono text-xs tabular-nums transition-colors duration-200",
-                    st ? (STATE_CLS[st.split(" ").pop()] ?? base) : base,
+                    st ? (STATE_CLS[st] ?? base) : base,
                   )}
                   initial={false}
                   animate={{

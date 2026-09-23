@@ -1,18 +1,28 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
 import { topicsMeta, topicLoaders, groups } from "./data/topics/index.js";
 import TopicView from "./components/TopicView.jsx";
 import CommandPalette from "./components/CommandPalette.jsx";
+import ErrorBoundary from "./components/ErrorBoundary.jsx";
+import { useModal } from "./lib/useModal.js";
+
+// The active topic lives in the URL hash (#/dijkstra) so it survives a
+// reload, can be shared, and works with the browser's back button.
+const topicHref = (id) => `#/${id}`;
+function idFromHash() {
+  const id = decodeURIComponent(window.location.hash.replace(/^#\/?/, ""));
+  return topicLoaders[id] ? id : topicsMeta[0].id;
+}
 
 function TopicButton({ topic, isActive, onSelect, pillId, activeId }) {
   return (
     <li>
-      <button
-        type="button"
-        onClick={() => onSelect(topic.id)}
-        aria-current={isActive ? "true" : undefined}
+      <a
+        href={topicHref(topic.id)}
+        onClick={() => onSelect?.(topic.id)}
+        aria-current={isActive ? "page" : undefined}
         data-active={isActive || undefined}
-        className="relative w-full rounded-lg px-3 py-2 text-left text-sm text-neutral-400 transition-[color,background-color,scale] duration-150 ease-out hover:text-neutral-100 not-data-active:hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-96 data-active:font-medium data-active:text-neutral-100"
+        className="relative block w-full rounded-lg px-3 py-2 text-left text-sm text-neutral-400 transition-[color,background-color,scale] duration-150 ease-out hover:text-neutral-100 not-data-active:hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-96 data-active:font-medium data-active:text-neutral-100"
       >
         {isActive && (
           <m.span
@@ -23,12 +33,12 @@ function TopicButton({ topic, isActive, onSelect, pillId, activeId }) {
           />
         )}
         <span className="relative">{topic.title}</span>
-      </button>
+      </a>
     </li>
   );
 }
 
-function Sidebar({ activeId, onSelect, pillId, onSearch }) {
+function Sidebar({ activeId, onSelect = undefined, pillId, onSearch }) {
   return (
     <>
       <header className="px-3">
@@ -94,11 +104,57 @@ function Sidebar({ activeId, onSelect, pillId, onSearch }) {
   );
 }
 
+function ErrorNotice({ message, onRetry = undefined }) {
+  return (
+    <div
+      role="alert"
+      className="flex min-h-96 flex-col items-center justify-center gap-4 text-center"
+    >
+      <p className="max-w-sm text-sm text-pretty text-neutral-400">{message}</p>
+      <div className="flex gap-2">
+        {onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-neutral-950 transition-[background-color,scale] duration-150 hover:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-96"
+          >
+            Try again
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="rounded-lg bg-white/5 px-4 py-2 text-sm text-neutral-300 inset-ring inset-ring-white/10 transition-[color,background-color,scale] duration-150 hover:text-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-96"
+        >
+          Reload page
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
-  const [activeId, setActiveId] = useState(topicsMeta[0].id);
+  const [activeId, setActiveId] = useState(idFromHash);
   const [activeTopic, setActiveTopic] = useState(null);
+  const [loadError, setLoadError] = useState(null);
+  const [retry, setRetry] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const drawerRef = useRef(null);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  useModal(menuOpen, drawerRef, closeMenu);
+
+  // The hash is the source of truth: links and the palette write to it, and
+  // this listener (also fired by back/forward) updates the state.
+  useEffect(() => {
+    const onHash = () => setActiveId(idFromHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  const selectTopic = useCallback((id) => {
+    window.location.hash = topicHref(id);
+  }, []);
 
   // Global Cmd+K / Ctrl+K shortcut for the command palette.
   useEffect(() => {
@@ -114,13 +170,21 @@ export default function App() {
 
   // Load the full topic data on demand whenever the active id changes.
   useEffect(() => {
+    // A slower, older load must not overwrite the topic picked after it.
     let cancelled = false;
     setActiveTopic(null); // clear while loading
-    topicLoaders[activeId]().then((m) => {
-      if (!cancelled) setActiveTopic(m.default);
-    });
-    return () => { cancelled = true; };
-  }, [activeId]);
+    setLoadError(null);
+    topicLoaders[activeId]()
+      .then((m) => {
+        if (!cancelled) setActiveTopic(m.default);
+      })
+      .catch((error) => {
+        if (!cancelled) setLoadError(error);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeId, retry]);
 
   // Update document title and scroll position immediately from metadata —
   // no need to wait for the full topic load.
@@ -130,15 +194,6 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [activeId]);
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKey = (e) => {
-      if (e.key === "Escape") setMenuOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [menuOpen]);
-
   return (
     <div className="min-h-dvh lg:flex">
       <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-white/10 bg-neutral-950/90 px-3 py-2 backdrop-blur lg:hidden">
@@ -147,6 +202,7 @@ export default function App() {
           onClick={() => setMenuOpen(true)}
           aria-label="Open menu"
           aria-expanded={menuOpen}
+          aria-controls="nav-drawer"
           className="flex size-10 items-center justify-center rounded-lg text-neutral-400 transition-[color,background-color,scale] duration-150 ease-out hover:bg-white/5 hover:text-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-96"
         >
           <svg
@@ -165,7 +221,6 @@ export default function App() {
       <aside className="hidden scrollbar-thin border-r border-white/10 px-3 py-5 lg:sticky lg:top-0 lg:block lg:h-dvh lg:w-72 lg:shrink-0 lg:overflow-y-auto">
         <Sidebar
           activeId={activeId}
-          onSelect={setActiveId}
           pillId="nav-active"
           onSearch={() => setPaletteOpen(true)}
         />
@@ -184,6 +239,8 @@ export default function App() {
             />
             <m.aside
               key="drawer"
+              ref={drawerRef}
+              id="nav-drawer"
               role="dialog"
               aria-modal="true"
               aria-label="Navigation"
@@ -195,10 +252,7 @@ export default function App() {
             >
               <Sidebar
                 activeId={activeId}
-                onSelect={(id) => {
-                  setActiveId(id);
-                  setMenuOpen(false);
-                }}
+                onSelect={closeMenu}
                 pillId="nav-active-drawer"
                 onSearch={() => {
                   setMenuOpen(false);
@@ -213,13 +267,25 @@ export default function App() {
       <CommandPalette
         open={paletteOpen}
         topics={topicsMeta}
-        onSelect={setActiveId}
+        onSelect={selectTopic}
         onClose={() => setPaletteOpen(false)}
       />
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-(--page-px) py-12 [--page-px:--spacing(4)] lg:[--page-px:--spacing(10)]">
-        {activeTopic ? (
-          <TopicView key={activeId} topic={activeTopic} />
+        {loadError ? (
+          <ErrorNotice
+            message="This topic failed to load. Check your connection, or reload the page if the app was just updated."
+            onRetry={() => setRetry((n) => n + 1)}
+          />
+        ) : activeTopic ? (
+          <ErrorBoundary
+            key={activeId}
+            fallback={() => (
+              <ErrorNotice message="Something went wrong while showing this topic." />
+            )}
+          >
+            <TopicView topic={activeTopic} />
+          </ErrorBoundary>
         ) : (
           // Reserve height while the topic module loads to avoid layout shift.
           <div className="min-h-96" />

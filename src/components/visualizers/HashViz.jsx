@@ -2,6 +2,7 @@ import { AnimatePresence, m } from "framer-motion";
 import { SPRING } from "./motion.js";
 import { Legend } from "./shared.jsx";
 import { cn } from "../../lib/cn.js";
+import { HASH_CHIP_STATE as CHIP_STATE } from "./states.js";
 
 // topic.buckets = number of buckets (default: 5)
 // step = {
@@ -11,13 +12,6 @@ import { cn } from "../../lib/cn.js";
 //   hashLine: 'hash(12) = 12 % 5 = 2' // optional formula
 //   message,
 // }
-
-const CHIP_STATE = {
-  active: "bg-blue-600/20 text-blue-300 inset-ring-2 inset-ring-blue-500",
-  current: "bg-amber-400/15 text-amber-300 inset-ring-2 inset-ring-amber-400",
-  bad: "bg-rose-500/15 text-rose-300 inset-ring-2 inset-ring-rose-500",
-  done: "bg-emerald-600/15 text-emerald-300 inset-ring inset-ring-emerald-500/50",
-};
 
 export default function HashViz({ step, topic }) {
   const count = topic.buckets ?? 5;
