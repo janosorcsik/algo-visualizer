@@ -1,0 +1,127 @@
+// @vitest-environment jsdom
+import { afterEach, beforeAll, describe, expect, test } from "vitest";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import App from "./App.jsx";
+
+beforeAll(() => {
+  window.scrollTo = () => {};
+  Element.prototype.scrollIntoView = () => {};
+  window.matchMedia ??= (query) =>
+    /** @type {any} */ ({
+      matches: false,
+      media: query,
+      addEventListener() {},
+      removeEventListener() {},
+      addListener() {},
+      removeListener() {},
+    });
+});
+
+afterEach(() => {
+  cleanup();
+  window.location.hash = "";
+});
+
+const heading = (name) => screen.findByRole("heading", { level: 2, name });
+
+describe("routing", () => {
+  test("opens the topic named in the URL hash", async () => {
+    window.location.hash = "#/bfs";
+    render(<App />);
+    expect(await heading("BFS – Breadth-First Search")).toBeTruthy();
+  });
+
+  test("falls back to the first topic for an unknown hash", async () => {
+    window.location.hash = "#/does-not-exist";
+    render(<App />);
+    expect(await heading("Sliding Window (Fixed)")).toBeTruthy();
+  });
+
+  test("follows hash changes (links, back/forward)", async () => {
+    render(<App />);
+    await heading("Sliding Window (Fixed)");
+    await act(async () => {
+      window.location.hash = "#/dijkstra";
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+    expect(await heading("Dijkstra Shortest Path")).toBeTruthy();
+  });
+});
+
+describe("command palette", () => {
+  test("resets the highlight when the query changes", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await heading("Sliding Window (Fixed)");
+
+    await user.keyboard("{Control>}k{/Control}");
+    const input = await screen.findByRole("combobox");
+    await user.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}");
+    await user.type(input, "sort");
+
+    const options = within(screen.getByRole("listbox")).getAllByRole("option");
+    expect(options[0].getAttribute("aria-selected")).toBe("true");
+    expect(input.getAttribute("aria-activedescendant")).toBe(options[0].id);
+
+    await user.keyboard("{Enter}");
+    expect(window.location.hash).toBe("#/bubble-sort");
+    expect(await heading("Bubble Sort")).toBeTruthy();
+  });
+});
+
+describe("navigation drawer", () => {
+  test("traps focus, locks scroll and restores focus on Escape", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await heading("Sliding Window (Fixed)");
+
+    const menuButton = screen.getByRole("button", { name: "Open menu" });
+    await user.click(menuButton);
+    const drawer = await screen.findByRole("dialog", { name: "Navigation" });
+    expect(drawer.contains(document.activeElement)).toBe(true);
+    expect(document.body.style.overflow).toBe("hidden");
+
+    await user.keyboard("{Shift>}{Tab}{/Shift}");
+    expect(drawer.contains(document.activeElement)).toBe(true);
+
+    await user.keyboard("{Escape}");
+    expect(document.activeElement).toBe(menuButton);
+    expect(document.body.style.overflow).toBe("");
+  });
+});
+
+describe("player", () => {
+  test("keyboard shortcuts step through the animation", async () => {
+    const user = userEvent.setup();
+    window.location.hash = "#/stack-parentheses";
+    render(<App />);
+    await heading("Stack – Parentheses Matching");
+
+    const counter = () => screen.getByLabelText(/^Step \d+ of \d+$/);
+    expect(counter().textContent).toMatch(/^1\//);
+    await user.keyboard("{ArrowRight}{ArrowRight}");
+    expect(counter().textContent).toMatch(/^3\//);
+    await user.keyboard("{ArrowLeft}");
+    expect(counter().textContent).toMatch(/^2\//);
+    await user.keyboard("{End}");
+    const [current, total] = counter().textContent.split("/");
+    expect(current).toBe(total);
+    await user.keyboard("{Home}");
+    expect(counter().textContent).toMatch(/^1\//);
+  });
+
+  test("speed buttons expose their pressed state", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await heading("Sliding Window (Fixed)");
+    const fast = screen.getByRole("button", { name: "2× speed" });
+    await user.click(fast);
+    expect(fast.getAttribute("aria-pressed")).toBe("true");
+    expect(
+      screen
+        .getByRole("button", { name: "1× speed" })
+        .getAttribute("aria-pressed"),
+    ).toBe("false");
+  });
+});

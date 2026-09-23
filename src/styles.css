@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Mona Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Mona Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, monospace;
 
   /* Type scale with computed line-heights on the 4px grid (Compass). */
   --text-sm: 0.875rem;
@@ -28,6 +28,13 @@ sup {
   vertical-align: baseline;
   position: relative;
   top: -0.45em;
+}
+sub {
+  font-size: 0.65em;
+  line-height: 0;
+  vertical-align: baseline;
+  position: relative;
+  bottom: -0.2em;
 }
 
 /* The × glyph is drawn small in Mona Sans — its arm tips end level with the
