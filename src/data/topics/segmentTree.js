@@ -66,7 +66,7 @@ function generateSteps() {
 
   snap({
     message:
-      "Segment tree over [2, 4, 1, 7]: every node stores the SUM of an array range (its orange label). Leaves cover single elements, the root covers everything.",
+      "Segment tree over [2, 4, 1, 7]: every node stores the SUM of an array range (its orange label). Leaves cover single elements, and the root covers everything.",
   });
 
   // Build: fill the leaves first.
@@ -97,7 +97,7 @@ function generateSteps() {
     states: { 0: "current", 1: "frontier", 2: "frontier" },
     edges: { "0-1": "active", "0-2": "active" },
     message:
-      "Root [0,3] = 6 + 8 = 14 — the sum of the whole array. Build done in O(n).",
+      "Root [0,3] = 6 + 8 = 14, the sum of the whole array. Build done in O(n).",
   });
 
   // Query: sum(1, 3) = 4 + 1 + 7 = 12.
@@ -115,7 +115,7 @@ function generateSteps() {
       { label: "sum so far", value: 0 },
     ],
     message:
-      "Left child [0,1]: partial overlap with [1,3] again — descend further.",
+      "Left child [0,1]: partial overlap with [1,3] again, so descend further.",
   });
   snap({
     states: { 0: "frontier", 1: "frontier", 3: "bad", 4: "done" },
@@ -153,24 +153,18 @@ export default {
   category: "Trees",
   title: "Segment Tree",
   subtitle:
-    "Range queries in O(log n) — every node stores an aggregate of a range",
-  badges: ["Range queries", "O(log n) query & update"],
+    "Range queries in O(log n), with every node storing an aggregate of a range",
   complexity: [
     { operation: "Build", time: "O(n)", space: "O(n)" },
     { operation: "Range query", time: "O(log n)", space: "O(1)" },
     { operation: "Point update", time: "O(log n)", space: "O(1)" },
   ],
-  patterns: [
-    "Range Query",
-    "Divide & Conquer",
-    "Binary Indexed Tree alternative",
-  ],
   viz: "graph",
   graph: GRAPH,
   description: [
     "A <b>segment tree</b> stores an aggregate (sum, min, max, …) for <i>ranges</i> of an array: leaves cover single elements, and every internal node covers the union of its children's ranges.",
-    "A range query descends from the root with three cases: the node's range is <b>fully inside</b> the query → take its stored value and stop; <b>disjoint</b> → contribute nothing; <b>partial overlap</b> → recurse into both children. Any query decomposes into at most <code>O(log n)</code> node values.",
-    "A <b>point update</b> changes one leaf and recomputes the O(log n) ancestors on the path to the root. This makes the segment tree ideal when <i>both</i> updates and range queries must be fast — a plain prefix-sum array answers queries in O(1) but needs O(n) per update. The code below uses the <b>iterative (bottom-up) implementation</b>: leaves live at indices [n, 2n) of a flat array, which halves the constant factor and avoids recursion overhead.",
+    "A range query descends from the root with three cases: the node's range is <b>fully inside</b> the query → take its stored value and stop; disjoint → contribute nothing; partial overlap → recurse into both children. Any query decomposes into at most <code>O(log n)</code> node values.",
+    "A <b>point update</b> changes one leaf and recomputes the O(log n) ancestors on the path to the root. This makes the segment tree ideal when <i>both</i> updates and range queries must be fast. A plain prefix-sum array answers queries in O(1) but needs O(n) per update. The code below uses the iterative (bottom-up) implementation: leaves live at indices [n, 2n) of a flat array, which halves the constant factor and avoids recursion overhead.",
   ],
   code: {
     javascript: `

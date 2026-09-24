@@ -24,7 +24,7 @@ function generateSteps() {
         pointers: { i },
         states: { ...doneUpTo(i), [i]: "bad" },
         aux: [{ label: "farthest reachable", value: farthest }],
-        message: `i = ${i} > ${farthest}: this index is unreachable — the path is broken.`,
+        message: `i = ${i} > ${farthest}: this index is unreachable. The path is broken.`,
       });
       return steps;
     }
@@ -47,7 +47,7 @@ function generateSteps() {
         aux: [{ label: "farthest reachable", value: farthest }],
         message:
           farthest >= n - 1
-            ? `New record: ${farthest} — that reaches the last index (${n - 1})!`
+            ? `New record: ${farthest}. That reaches the last index (${n - 1})!`
             : `New record: farthest reachable = ${farthest}.`,
       });
     } else {
@@ -77,15 +77,13 @@ function generateSteps() {
 export default {
   id: "greedy-jump",
   category: "Array Patterns",
-  title: "Greedy — Jump Game",
+  title: "Greedy: Jump Game",
   subtitle: "Greedy strategy – can we reach the last index?",
-  badges: ["Greedy", "O(n) in one pass"],
   complexity: [
     { operation: "Reachability (Jump Game I)", time: "O(n)", space: "O(1)" },
     { operation: "Minimum jumps (Jump Game II)", time: "O(n)", space: "O(1)" },
     { operation: "Naive DP", time: "O(n²)", space: "O(n)" },
   ],
-  patterns: ["Greedy", "Reachability"],
   viz: "array",
   description: [
     "The <b>greedy</b> strategy makes the locally best choice at every step; for problems with the <i>greedy-choice property</i> (like this one), that choice is provably optimal globally as well. For Jump Game it is enough to track a single value: the <code>farthest reachable</code> index.",

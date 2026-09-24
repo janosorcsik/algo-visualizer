@@ -111,8 +111,7 @@ export default {
   id: "union-find",
   category: "Graphs",
   title: "Union-Find (DSU)",
-  subtitle: "Disjoint sets – find with path compression, union by rank",
-  badges: ["Disjoint sets", "Path compression", "Union by rank"],
+  subtitle: "Disjoint sets: find with path compression, union by rank",
   complexity: [
     {
       operation: "Find (with path compression)",
@@ -122,13 +121,12 @@ export default {
     { operation: "Union (by rank)", time: "O(α(n)) ≈ O(1)", space: "O(1)" },
     { operation: "Space (n elements)", time: "—", space: "O(n)" },
   ],
-  patterns: ["Dynamic Connectivity", "Cycle Detection", "Kruskal MST"],
   viz: "graph",
   graph: GRAPH,
   description: [
-    "<b>Union-Find</b> (Disjoint Set Union) manages disjoint sets with two operations: <code>find(x)</code> tells which set <code>x</code> belongs to (returns the <b>root</b> of its tree), and <code>union(x, y)</code> merges the two sets. The foundation is a <b>parent array</b>: every node points to its parent, the root points to itself.",
-    "Two optimizations make it nearly constant: <b>path compression</b> (during find, every visited node is attached directly to the root) and <b>union by rank</b> (always attach the shallower tree under the taller one). Together, the amortized cost per operation is practically <b>constant</b>.",
-    "Typical uses: <b>counting components</b> (every successful union decrements the count by one), <b>cycle detection</b> in an undirected graph (if both roots are the same before union, the edge would close a cycle), and Kruskal’s minimum spanning tree.",
+    "<b>Union-Find</b> (Disjoint Set Union) manages disjoint sets with two operations: <code>find(x)</code> tells which set <code>x</code> belongs to (returns the root of its tree), and <code>union(x, y)</code> merges the two sets. The foundation is a parent array: every node points to its parent, and the root points to itself.",
+    "Two optimizations help: <b>path compression</b> (during find, every visited node is attached directly to the root) and union by rank (always attach the shallower tree under the taller one). Together, they make the amortized cost per operation practically constant.",
+    "Typical uses: <b>counting components</b> (every successful union decrements the count by one), cycle detection in an undirected graph (if both roots are the same before union, the edge would close a cycle), and Kruskal's minimum spanning tree.",
   ],
   code: {
     javascript: `

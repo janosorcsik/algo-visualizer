@@ -34,7 +34,7 @@ function generateSteps() {
         st[j] = "swap";
         st[j + 1] = "swap";
         steps.push(
-          snap(a, st, `${a[j + 1].value} > ${a[j].value} — swap!`, {
+          snap(a, st, `${a[j + 1].value} > ${a[j].value}: swap!`, {
             pointers: { j },
             aux,
           }),
@@ -46,7 +46,7 @@ function generateSteps() {
           snap(
             a,
             st,
-            `${a[j].value} ≤ ${a[j + 1].value} — order is correct, no swap.`,
+            `${a[j].value} ≤ ${a[j + 1].value}: order is correct, no swap.`,
             {
               pointers: { j },
               aux,
@@ -61,7 +61,11 @@ function generateSteps() {
 
   const allDone = Object.fromEntries(a.map((_, i) => [i, "done"]));
   steps.push(
-    snap(a, allDone, "Done! A full pass with no swaps — the array is sorted."),
+    snap(
+      a,
+      allDone,
+      "Done! A full pass with no swaps means the array is sorted.",
+    ),
   );
   return steps;
 }
@@ -72,19 +76,17 @@ export default {
   title: "Bubble Sort",
   subtitle:
     "Simple comparison sort: swaps adjacent out-of-order pairs until the array is sorted",
-  badges: ["Sorting", "Stable", "In-place"],
   complexity: [
     { operation: "Best case (sorted)", time: "O(n)", space: "O(1)" },
     { operation: "Average case", time: "O(n²)", space: "O(1)" },
     { operation: "Worst case (reversed)", time: "O(n²)", space: "O(1)" },
   ],
-  patterns: ["Comparison Sort", "In-place Swap"],
   viz: "sort",
   description: [
-    '<b>Bubble sort</b> makes up to n−1 passes over the array. In each pass it compares every adjacent pair and swaps them if they are out of order. After <i>k</i> passes the <i>k</i> largest elements are already in their final positions at the end of the array — as if they "bubbled up".',
-    "The <b>early exit</b> optimization detects when no swap occurred during a pass — at that point the array is already sorted. This makes bubble sort <code>O(n)</code> on nearly-sorted input, so it can still be useful for small or nearly-sorted arrays.",
-    "In the worst case (reverse-sorted input) it performs <code>n(n−1)/2</code> comparisons and swaps — that is <code>O(n²)</code>. It sorts <b>in-place</b> and is <b>stable</b>: equal elements preserve their original relative order.",
-    "Bubble sort is taught primarily for its simplicity, as a first step toward understanding comparison sorts. In production code prefer merge sort or the language’s built-in sort (e.g., Timsort in JavaScript, Python, and Java).",
+    '<b>Bubble sort</b> makes up to n−1 passes over the array. In each pass it compares every adjacent pair and swaps them if they are out of order. After <i>k</i> passes the <i>k</i> largest elements are already in their final positions at the end of the array, as if they "bubbled up".',
+    "The <b>early exit</b> optimization detects a pass with no swaps. At that point the array is already sorted. This makes bubble sort <code>O(n)</code> on nearly-sorted input, so it can still be useful for small or nearly-sorted arrays.",
+    "In the worst case (reverse-sorted input) it performs <code>n(n−1)/2</code> comparisons and swaps, which is <code>O(n²)</code>. It sorts <b>in-place</b> and is stable: equal elements preserve their original relative order.",
+    "Bubble sort is taught mainly for its simplicity, as a first step toward understanding comparison sorts. In production code, prefer merge sort or the language's built-in sort (e.g., Timsort in JavaScript, Python, and Java).",
   ],
   code: {
     javascript: `

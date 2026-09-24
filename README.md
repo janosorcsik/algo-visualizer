@@ -55,9 +55,7 @@ Topics, visualizers, the code highlighter and the animation engine are all loade
      category: "Graphs", // must exist in CATEGORY_GROUPS in index.js
      title: "My Topic",
      subtitle: "One-line summary",
-     badges: ["O(n)"],
      complexity: [{ operation: "Traversal", time: "O(n)", space: "O(1)" }],
-     patterns: ["…"],
      viz: "array", // array | sort | matrix | graph | stack | linkedlist | intervals | hash | bucket | registers
      description: ["HTML paragraph with <b>bold</b> and <code>code</code>."],
      code: { javascript: `…`, csharp: `…`, go: `…` },

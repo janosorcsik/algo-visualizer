@@ -22,7 +22,7 @@ function TopicButton({ topic, isActive, onSelect, pillId, activeId }) {
         onClick={() => onSelect?.(topic.id)}
         aria-current={isActive ? "page" : undefined}
         data-active={isActive || undefined}
-        className="relative block w-full rounded-lg px-3 py-2 text-left text-sm text-foreground-muted transition-[color,background-color,scale] duration-150 ease-out hover:text-foreground not-data-active:hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-96 data-active:font-medium data-active:text-foreground"
+        className="relative block w-full rounded-lg px-3 py-2 text-left text-sm text-foreground-muted transition-[color,background-color,scale] duration-150 ease-out hover:text-foreground not-data-active:hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground data-active:font-medium data-active:text-foreground motion-safe:active:scale-96"
       >
         {isActive && (
           <m.span
@@ -32,7 +32,9 @@ function TopicButton({ topic, isActive, onSelect, pillId, activeId }) {
             transition={{ type: "spring", duration: 0.35, bounce: 0 }}
           />
         )}
-        <span className="relative">{topic.title}</span>
+        <span className="relative block truncate" title={topic.title}>
+          {topic.title}
+        </span>
       </a>
     </li>
   );
@@ -53,7 +55,7 @@ function Sidebar({ activeId, onSelect = undefined, pillId, onSearch }) {
       <button
         type="button"
         onClick={onSearch}
-        className="mt-4 flex w-full items-center gap-2 rounded-lg bg-white/5 px-3 py-2 text-left text-sm text-foreground-subtle inset-ring inset-ring-white/10 transition-[color,background-color] duration-150 ease-out hover:text-foreground-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="mt-4 flex w-full items-center gap-2 rounded-lg bg-white/5 px-3 py-2 text-left text-sm text-foreground-subtle inset-ring inset-ring-white/10 transition-[color,background-color] duration-150 ease-out hover:text-foreground-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground active:bg-white/10"
       >
         <svg
           viewBox="0 0 16 16"
@@ -63,7 +65,7 @@ function Sidebar({ activeId, onSelect = undefined, pillId, onSearch }) {
           <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a.007.007 0 0 1-.017.016ZM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0Z" />
         </svg>
         <span className="flex-1">Search…</span>
-        <kbd className="rounded border border-white/10 px-1.5 py-0.5 font-mono text-[11px]">
+        <kbd className="rounded border border-white/10 px-1.5 py-0.5 text-[11px]">
           ⌘K
         </kbd>
       </button>
@@ -71,7 +73,7 @@ function Sidebar({ activeId, onSelect = undefined, pillId, onSearch }) {
       <nav className="mt-5">
         {groups.map((g, gi) => (
           <section key={g.group} className={gi > 0 ? "mt-10" : ""}>
-            <h2 className="px-3 pb-2 text-xs font-semibold tracking-wider text-foreground-faded uppercase">
+            <h2 className="px-3 pb-2 text-sm font-semibold text-foreground">
               {g.group}
             </h2>
             {g.categories.map((c) => (
@@ -110,13 +112,15 @@ function ErrorNotice({ message, onRetry = undefined }) {
       role="alert"
       className="flex min-h-96 flex-col items-center justify-center gap-4 text-center"
     >
-      <p className="max-w-sm text-sm text-pretty text-foreground-muted">{message}</p>
+      <p className="max-w-sm text-sm text-pretty text-foreground-muted">
+        {message}
+      </p>
       <div className="flex gap-2">
         {onRetry && (
           <button
             type="button"
             onClick={onRetry}
-            className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-foreground-inverted transition-[background-color,scale] duration-150 hover:bg-foreground-inverted-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-96"
+            className="rounded-lg bg-foreground px-4 py-2 text-sm font-semibold text-foreground-inverted transition-[background-color,scale] duration-150 hover:bg-foreground-inverted-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground motion-safe:active:scale-96"
           >
             Try again
           </button>
@@ -124,7 +128,7 @@ function ErrorNotice({ message, onRetry = undefined }) {
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="rounded-lg bg-white/5 px-4 py-2 text-sm text-foreground-secondary inset-ring inset-ring-white/10 transition-[color,background-color,scale] duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-96"
+          className="rounded-lg bg-white/5 px-4 py-2 text-sm text-foreground-secondary inset-ring inset-ring-white/10 transition-[color,background-color,scale] duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground motion-safe:active:scale-96"
         >
           Reload page
         </button>
@@ -211,7 +215,7 @@ export default function App() {
           aria-label="Open menu"
           aria-expanded={menuOpen}
           aria-controls="nav-drawer"
-          className="flex size-10 items-center justify-center rounded-lg text-foreground-muted transition-[color,background-color,scale] duration-150 ease-out hover:bg-white/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-96"
+          className="flex size-10 items-center justify-center rounded-lg text-foreground-muted transition-[color,background-color,scale] duration-150 ease-out hover:bg-white/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground motion-safe:active:scale-96"
         >
           <svg
             viewBox="0 0 16 16"

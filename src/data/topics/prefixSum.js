@@ -19,7 +19,7 @@ function generateSteps() {
     states: { 0: "current" },
     aux: [{ label: "nums", value: `[${NUMS.join(",")}]` }],
     message:
-      "prefix[0] = 0 — the empty prefix sums to zero. Everything builds from here.",
+      "prefix[0] = 0: the empty prefix sums to zero. Everything builds from here.",
   });
 
   for (let i = 1; i <= n; i++) {
@@ -70,7 +70,7 @@ function generateSteps() {
       },
       { label: "result", value: answer },
     ],
-    message: `Done! sum(${lo}..${hi}) = ${prefix[hi + 1]} − ${prefix[lo]} = ${answer} — no loop needed, just O(1) time.`,
+    message: `Done! sum(${lo}..${hi}) = ${prefix[hi + 1]} − ${prefix[lo]} = ${answer}. No loop needed, just O(1) time.`,
   });
 
   return steps;
@@ -80,19 +80,17 @@ export default {
   id: "prefix-sum",
   category: "Array Patterns",
   title: "Prefix Sum",
-  subtitle: "Prefix Sums – range sum queries in O(1) time",
-  badges: ["O(n) preprocessing", "O(1) query"],
+  subtitle: "Prefix Sums: range sum queries in O(1) time",
   complexity: [
     { operation: "Build prefix array", time: "O(n)", space: "O(n)" },
     { operation: "Range sum query", time: "O(1)", space: "O(1)" },
     { operation: "Subarray sum equals k count", time: "O(n)", space: "O(n)" },
   ],
-  patterns: ["Range Query", "Running Sum + Hash Map", "2D Prefix Sum"],
   viz: "array",
   description: [
     "The <b>prefix sum</b> array element <code>prefix[i]</code> stores the sum of the first <code>i</code> numbers: <code>prefix[i] = prefix[i-1] + nums[i-1]</code>, where <code>prefix[0] = 0</code>. It can be built in a single O(n) pass.",
     "Any <code>[lo..hi]</code> range sum can then be retrieved in <b>O(1)</b> time: <code>sum(lo..hi) = prefix[hi+1] − prefix[lo]</code>. The difference of two prefix values leaves exactly the middle portion.",
-    '<b>When to use?</b> When many range sum queries come against the same array, or when the problem is "how many subarrays sum to exactly K" — in the latter case, counting prefix values in a hash map (problem 560) gives an O(n) solution.',
+    '<b>When to use?</b> When many range sum queries come against the same array, or when the problem is "how many subarrays sum to exactly K". In the latter case, counting prefix values in a hash map (problem 560) gives an O(n) solution.',
   ],
   code: {
     javascript: `

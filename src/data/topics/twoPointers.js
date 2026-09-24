@@ -73,8 +73,7 @@ export default {
   id: "two-pointers",
   category: "Array Patterns",
   title: "Two Pointers",
-  subtitle: "Two Pointers – Two Sum in a sorted array",
-  badges: ["Inward-moving pointers", "Sorted input"],
+  subtitle: "Two Pointers: Two Sum in a sorted array",
   complexity: [
     { operation: "Pair sum (sorted array)", time: "O(n)", space: "O(1)" },
     { operation: "Container with most water", time: "O(n)", space: "O(1)" },
@@ -84,11 +83,10 @@ export default {
       space: "O(1)",
     },
   ],
-  patterns: ["Opposite Ends", "Fast & Slow Pointers", "Pair/Triple Sum"],
   viz: "array",
   description: [
-    "The <b>two pointers</b> technique uses two indices that typically move <b>inward</b> from both ends of the array. In a sorted array, after each comparison we can definitively rule out one pointer’s current element: if the sum is too small, the left element cannot form a valid pair with anything (everything to the right of the right pointer is already eliminated); if too large, the right element is eliminated.",
-    "This way the search space shrinks with each step, and we find the answer in <b>O(n)</b> time with <b>O(1)</b> extra space — no hash map needed.",
+    "The <b>two pointers</b> technique uses two indices that typically move inward from both ends of the array. In a sorted array, after each comparison we can definitively rule out one pointer's current element: if the sum is too small, the left element cannot form a valid pair with anything (everything to the right of the right pointer is already eliminated); if too large, the right element is eliminated.",
+    "This way the search space shrinks with each step, and we find the answer in <b>O(n)</b> time with O(1) extra space. No hash map needed.",
     "<b>When to use?</b> Searching for pairs/triples in a sorted array, palindrome checking, container problems, in-place array manipulation.",
   ],
   code: {

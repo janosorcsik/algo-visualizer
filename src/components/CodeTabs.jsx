@@ -57,7 +57,7 @@ export default function CodeTabs({ code }) {
             tabIndex={lang === l.id ? 0 : -1}
             onClick={() => setLang(l.id)}
             className={cn(
-              "relative rounded-t-lg px-3.5 py-2.5 text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white",
+              "relative rounded-t-lg px-3.5 py-2.5 text-sm transition-[color,background-color] duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground active:bg-white/5",
               lang === l.id
                 ? "font-medium text-foreground"
                 : "text-foreground-subtle hover:text-foreground",
@@ -68,7 +68,7 @@ export default function CodeTabs({ code }) {
               <m.span
                 layoutId="code-tab"
                 layoutDependency={lang}
-                className="absolute inset-x-1 -bottom-px h-0.5 rounded-full bg-white"
+                className="absolute inset-x-1 -bottom-px h-0.5 rounded-full bg-foreground"
                 transition={{ type: "spring", duration: 0.3, bounce: 0 }}
               />
             )}
@@ -80,7 +80,7 @@ export default function CodeTabs({ code }) {
         id="code-panel"
         aria-labelledby={`code-tab-${lang}`}
         tabIndex={0}
-        className="scrollbar-thin overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
+        className="scrollbar-thin overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground"
       >
         <AnimatePresence mode="wait" initial={false}>
           <m.div

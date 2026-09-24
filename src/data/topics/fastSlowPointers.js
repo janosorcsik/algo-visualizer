@@ -51,19 +51,17 @@ export default {
   id: "fast-slow-pointers",
   category: "Linked Lists",
   title: "Fast & Slow Pointers",
-  subtitle: "Middle of the Linked List – finding the middle in a single pass",
-  badges: ["slow +1 / fast +2", "Floyd’s Cycle Detection"],
+  subtitle: "Middle of the Linked List: finding the middle in a single pass",
   complexity: [
     { operation: "Cycle detection", time: "O(n)", space: "O(1)" },
     { operation: "Cycle start", time: "O(n)", space: "O(1)" },
     { operation: "Find middle element", time: "O(n)", space: "O(1)" },
   ],
-  patterns: ["Fast & Slow Pointers", "Floyd’s Cycle Detection"],
   viz: "linkedlist",
   description: [
-    "The <b>fast/slow pointer</b> technique runs two pointers over the same list at different speeds: <code>slow</code> moves one step and <code>fast</code> moves two steps per round. By the time <code>fast</code> reaches the end of the list, <code>slow</code> is exactly at the <b>middle</b> — without counting the length or making a second pass.",
-    'The other main use case is <b>cycle detection (Floyd, "tortoise and hare")</b>: if the list has a loop, the fast pointer never reaches the end but instead <b>catches up</b> to the slow one. If they meet → there is a cycle; if <code>fast</code> reaches <code>null</code> → there is none.',
-    'Why are they guaranteed to meet? Inside the cycle, <code>fast</code> reduces the distance between them by <b>1 per round</b> (2 − 1 = 1), so it cannot "jump over" <code>slow</code>. Bonus (LC 142): after they meet, two pointers started from the head and the meeting point will converge exactly at the <b>start of the cycle</b>.',
+    "The <b>fast/slow pointer</b> technique runs two pointers over the same list at different speeds: <code>slow</code> moves one step and <code>fast</code> moves two steps per round. By the time <code>fast</code> reaches the end of the list, <code>slow</code> is exactly at the middle, without counting the length or making a second pass.",
+    'The other main use case is <b>cycle detection (Floyd, "tortoise and hare")</b>: if the list has a loop, the fast pointer never reaches the end but instead catches up to the slow one. If they meet → there is a cycle; if <code>fast</code> reaches <code>null</code> → there is none.',
+    'Why are they guaranteed to meet? Inside the cycle, <code>fast</code> reduces the distance between them by <b>1 per round</b> (2 − 1 = 1), so it cannot "jump over" <code>slow</code>. Bonus (LC 142): after they meet, two pointers started from the head and the meeting point will converge exactly at the start of the cycle.',
   ],
   code: {
     javascript: `

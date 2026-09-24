@@ -27,26 +27,26 @@ function generateSteps() {
     "Bucket Sort: scatter elements into range buckets, sort each bucket, then gather.",
   );
 
-  // Phase 1 — scatter: each element drops into the bucket for its range.
+  // Phase 1, scatter: each element drops into the bucket for its range.
   for (const it of items) {
     const b = Math.floor(it.value / WIDTH);
     input[input.findIndex((x) => x && x.id === it.id)] = null;
     buckets[b].items.push({ ...it });
     snap(
-      `${it.value} goes to bucket ${RANGES[b]} — its index is ⌊${it.value}/${WIDTH}⌋ = ${b}.`,
+      `${it.value} goes to bucket ${RANGES[b]}: its index is ⌊${it.value}/${WIDTH}⌋ = ${b}.`,
       { [it.id]: "active" },
       `b${b}`,
       [{ label: "bucket index", value: `⌊${it.value}/${WIDTH}⌋ = ${b}` }],
     );
   }
 
-  // Phase 2 — sort each non-trivial bucket with insertion sort.
+  // Phase 2: sort each non-trivial bucket with insertion sort.
   for (const b of buckets) {
     const arr = b.items;
     if (arr.length === 0) continue;
     if (arr.length === 1) {
       snap(
-        `Bucket ${b.range} holds a single element — already sorted.`,
+        `Bucket ${b.range} holds a single element, so it is already sorted.`,
         { [arr[0].id]: "compare" },
         b.id,
       );
@@ -77,7 +77,7 @@ function generateSteps() {
     }
   }
 
-  // Phase 3 — gather: concatenate buckets left to right.
+  // Phase 3, gather: concatenate buckets left to right.
   const doneStates = {};
   let out = 0;
   for (const b of buckets) {
@@ -88,7 +88,7 @@ function generateSteps() {
     }
     b.items = [];
     snap(
-      `Bucket ${b.range} is emptied into the output — buckets are read in order, so the result stays sorted.`,
+      `Bucket ${b.range} is emptied into the output. Buckets are read in order, so the result stays sorted.`,
       doneStates,
       b.id,
     );
@@ -107,7 +107,6 @@ export default {
   title: "Bucket Sort",
   subtitle:
     "Distributes elements into value-range buckets, sorts each bucket individually, then concatenates them in order",
-  badges: ["Sorting", "Distribution Sort", "Linear Average Case"],
   complexity: [
     {
       operation: "Best case (uniform spread)",
@@ -117,13 +116,12 @@ export default {
     { operation: "Average case", time: "O(n + k)", space: "O(n + k)" },
     { operation: "Worst case (one bucket)", time: "O(n²)", space: "O(n + k)" },
   ],
-  patterns: ["Distribution Sort", "Scatter–Gather"],
   viz: "bucket",
   description: [
-    "<b>Bucket sort</b> is a <i>distribution sort</i>: instead of comparing elements against each other, it uses their <b>values</b> to decide where they belong. The value range is split into <code>k</code> equal-width buckets, and each element drops into the bucket covering its range — here <code>index = ⌊value / width⌋</code>.",
-    "Each bucket is then sorted on its own, typically with <b>insertion sort</b>, since buckets are small and insertion sort is fast on short, nearly-sorted lists. Finally the buckets are <b>concatenated left to right</b>: because every element in bucket <i>i</i> is smaller than every element in bucket <i>i+1</i>, the result is already sorted.",
-    "When the input is <b>uniformly distributed</b>, each bucket receives about <code>n/k</code> elements and the total runtime is <code>O(n + k)</code> — beating the <code>O(n log n)</code> lower bound of comparison sorts. The catch: if all elements land in <b>one bucket</b> (skewed data), it degrades to the inner sort's worst case, <code>O(n²)</code>.",
-    "Bucket sort shines on <b>floats in [0, 1)</b>, uniformly spread integers, and problems like <i>Maximum Gap</i> where bucketing by range gives a linear-time answer. Its cousins are <b>counting sort</b> (one bucket per value) and <b>radix sort</b> (bucketing digit by digit).",
+    "<b>Bucket sort</b> is a <i>distribution sort</i>: instead of comparing elements against each other, it uses their values to decide where they belong. The value range is split into <code>k</code> equal-width buckets, and each element drops into the bucket covering its range. Here, <code>index = ⌊value / width⌋</code>.",
+    "Each bucket is then sorted on its own, typically with <b>insertion sort</b>, since buckets are small and insertion sort is fast on short, nearly-sorted lists. Finally, the buckets are concatenated left to right. Because every element in bucket <i>i</i> is smaller than every element in bucket <i>i+1</i>, the result is already sorted.",
+    "When the input is <b>uniformly distributed</b>, each bucket receives about <code>n/k</code> elements and the total runtime is <code>O(n + k)</code>, beating the <code>O(n log n)</code> lower bound of comparison sorts. The catch: if all elements land in one bucket (skewed data), it degrades to the inner sort's worst case, <code>O(n²)</code>.",
+    "Bucket sort works well on <b>floats in [0, 1)</b>, uniformly spread integers, and problems like <i>Maximum Gap</i> where bucketing by range gives a linear-time answer. Its cousins are counting sort (one bucket per value) and radix sort (bucketing digit by digit).",
   ],
   code: {
     javascript: `

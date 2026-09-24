@@ -115,7 +115,7 @@ function generateSteps() {
       large.sort((a, b) => a - b);
       snap({
         current: `R${large.indexOf(moved)}`,
-        message: `Rebalance: the small half has 2 more elements — move its max (${moved}) over to the large half. Median: ${median()}.`,
+        message: `Rebalance: the small half has 2 more elements, so move its max (${moved}) over to the large half. Median: ${median()}.`,
       });
     } else if (large.length > small.length + 1) {
       const moved = large.shift();
@@ -123,17 +123,17 @@ function generateSteps() {
       small.sort((a, b) => b - a);
       snap({
         current: `L${small.indexOf(moved)}`,
-        message: `Rebalance: the large half has 2 more elements — move its min (${moved}) over to the small half. Median: ${median()}.`,
+        message: `Rebalance: the large half has 2 more elements, so move its min (${moved}) over to the small half. Median: ${median()}.`,
       });
     } else {
       snap({
-        message: `Sizes are balanced (${small.length} vs ${large.length}) — the median is ${median()}, read straight from the root${small.length === large.length ? "s" : ""}.`,
+        message: `Sizes are balanced (${small.length} vs ${large.length}). The median is ${median()}, read straight from the root${small.length === large.length ? "s" : ""}.`,
       });
     }
   }
 
   snap({
-    message: `Done! After inserting [${INSERTS.join(", ")}] the median is ${median()} — every insert cost only O(log n), every median read O(1).`,
+    message: `Done! After inserting [${INSERTS.join(", ")}] the median is ${median()}. Every insert cost only O(log n), every median read O(1).`,
   });
 
   return steps;
@@ -144,19 +144,17 @@ export default {
   category: "Trees",
   title: "Two Heaps (Median)",
   subtitle:
-    "Median of a data stream — a max-heap and a min-heap balanced in tandem",
-  badges: ["O(1) median", "Streaming"],
+    "Median of a data stream using a max-heap and a min-heap balanced in tandem",
   complexity: [
     { operation: "Insert (addNum)", time: "O(log n)", space: "O(1)" },
     { operation: "Find median", time: "O(1)", space: "O(1)" },
     { operation: "Naive (sort per query)", time: "O(n log n)", space: "O(n)" },
   ],
-  patterns: ["Two Heaps", "Streaming Median", "Top-K Elements"],
   viz: "graph",
   graph: GRAPH,
   description: [
-    "The <b>two heaps</b> pattern splits a stream into two halves: a <b>max-heap</b> stores the smaller half (its root is the largest of the small values) and a <b>min-heap</b> stores the larger half (its root is the smallest of the large values).",
-    "The invariants: every element of the small half ≤ every element of the large half, and the sizes differ by <b>at most 1</b>. If an insert breaks the size balance, the root of the bigger heap migrates to the other — one O(log n) move.",
+    "The <b>two heaps</b> pattern splits a stream into two halves: a max-heap stores the smaller half (its root is the largest of the small values) and a min-heap stores the larger half (its root is the smallest of the large values).",
+    "The invariants: every element of the small half ≤ every element of the large half, and the sizes differ by <b>at most 1</b>. If an insert breaks the size balance, the root of the bigger heap migrates to the other in a single O(log n) move.",
     "With these invariants the <b>median</b> is always available in O(1): the root of the bigger heap (odd count) or the average of the two roots (even count). The same pattern solves sliding-window medians and IPO-style scheduling problems.",
   ],
   code: {

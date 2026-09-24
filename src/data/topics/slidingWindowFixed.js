@@ -68,7 +68,7 @@ function generateSteps() {
         },
         { label: "max sum", value: best },
       ],
-      message: `Slide: a[${left - 1}] = ${out} leaves, a[${right}] = ${inn} enters. New sum: ${sum} — no recomputation of the whole window!`,
+      message: `Slide: a[${left - 1}] = ${out} leaves, a[${right}] = ${inn} enters. New sum: ${sum}, with no recomputation of the whole window!`,
     });
 
     if (sum > best) {
@@ -108,10 +108,8 @@ export default {
   id: "sliding-window-fixed",
   category: "Array Patterns",
   title: "Sliding Window (Fixed)",
-  subtitle: "Fixed-size sliding window – maximum sum subarray of length k",
-  badges: ["O(n) in one pass", "Fixed-size window"],
+  subtitle: "Fixed-size sliding window: maximum sum subarray of length k",
   complexity: [
-    { operation: "Slide (per step)", time: "O(1)", space: "O(1)" },
     { operation: "Whole array", time: "O(n)", space: "O(1)" },
     {
       operation: "Naive (recompute each window)",
@@ -119,11 +117,10 @@ export default {
       space: "O(1)",
     },
   ],
-  patterns: ["Fixed Window", "Subarray Sum", "Running Aggregate"],
   viz: "array",
   description: [
-    "The <b>fixed-size sliding window</b> keeps a window of constant length <code>k</code> and moves it one step at a time. The key insight: when the window slides, only <i>two</i> elements change — one leaves on the left, one enters on the right.",
-    "Instead of recomputing the whole window sum (<code>O(k)</code> per position), we update it in <b>O(1)</b>: <code>sum = sum − a[left−1] + a[right]</code>. The total runtime drops from O(n·k) to <b>O(n)</b>.",
+    "The <b>fixed-size sliding window</b> keeps a window of constant length <code>k</code> and moves it one step at a time. When the window slides, only <i>two</i> elements change: one leaves on the left, one enters on the right.",
+    "Instead of recomputing the whole window sum (<code>O(k)</code> per position), we update it in <b>O(1)</b>: <code>sum = sum − a[left−1] + a[right]</code>. The total runtime drops from O(n·k) to O(n).",
     "<b>When to use?</b> Whenever the problem fixes the window length: maximum/minimum sum or average of a length-k subarray, counting length-k substrings with a property, etc. If the window length is <i>not</i> fixed, use the variable-size variant instead.",
   ],
   code: {

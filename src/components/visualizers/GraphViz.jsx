@@ -1,31 +1,24 @@
 import { useMemo } from "react";
 import { AnimatePresence, m } from "framer-motion";
-import { SPRING } from "./motion.js";
 import { Legend } from "./shared.jsx";
 import {
   GRAPH_NODE_FILL as NODE_FILL,
+  GRAPH_NODE_STROKE as NODE_STROKE,
   GRAPH_EDGE_STROKE as EDGE_STROKE,
 } from "./states.js";
 
-const NODE_STROKE = {
-  current: "var(--color-amber-400)",
-  frontier: "var(--color-violet-500)",
-  visited: "var(--color-blue-500)",
-  done: "var(--color-emerald-500)",
-  bad: "var(--color-rose-500)",
-};
 function edgeKey(a, b) {
   return `${a}-${b}`;
 }
 
 const BASE_LEGEND = [
-  ["var(--color-neutral-700)", "unvisited"],
+  ["var(--color-neutral-800)", "unvisited"],
   ["var(--color-amber-400)", "current"],
-  ["var(--color-violet-500)", "frontier"],
-  ["var(--color-blue-500)", "visited"],
-  ["var(--color-emerald-500)", "done"],
+  ["var(--color-neutral-300)", "frontier"],
+  ["var(--color-neutral-600)", "visited"],
+  ["var(--color-emerald-400)", "done"],
 ];
-const BAD_LEGEND = ["var(--color-rose-500)", "rejected"];
+const BAD_LEGEND = ["var(--color-rose-400)", "rejected"];
 
 export default function GraphViz({ step, steps = [], topic }) {
   const graph = topic.graph;
@@ -60,6 +53,8 @@ export default function GraphViz({ step, steps = [], topic }) {
       {/* Render 1:1 with the viewBox (capped by the container) so wider
           layouts don't scale the text down below its intended size. */}
       <svg
+        role="img"
+        aria-label="Graph for the current step, described in the step message below"
         viewBox={`0 0 ${graph.width ?? 560} ${graph.height ?? 320}`}
         width={graph.width ?? 560}
         height={graph.height ?? 320}
@@ -141,8 +136,8 @@ export default function GraphViz({ step, steps = [], topic }) {
                       x={(x1 + x2) / 2}
                       y={(y1 + y2) / 2 + 4}
                       textAnchor="middle"
-                      className="font-mono text-xs"
-                      fill={st ? stroke : "var(--color-neutral-500)"}
+                      className="text-xs tabular-nums"
+                      fill={st ? stroke : "var(--color-foreground-subtle)"}
                     >
                       {w}
                     </text>
@@ -163,15 +158,11 @@ export default function GraphViz({ step, steps = [], topic }) {
               animate={{ opacity: st === "hidden" ? 0.15 : 1 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
             >
-              {/* The circle stays put at (n.x, n.y); highlighting only
-                  changes its color and radius — no transforms, so there is
-                  no SVG transform-origin ambiguity. */}
-              <m.circle
+              {/* Highlighting only changes color; the circle keeps its size. */}
+              <circle
                 cx={n.x}
                 cy={n.y}
-                initial={false}
-                animate={{ r: st === "current" ? R * 1.15 : R }}
-                transition={SPRING}
+                r={R}
                 fill={NODE_FILL[st] ?? "var(--color-neutral-900)"}
                 stroke={NODE_STROKE[st] ?? "var(--color-neutral-700)"}
                 strokeWidth={st ? 2.5 : 1.5}
@@ -186,7 +177,7 @@ export default function GraphViz({ step, steps = [], topic }) {
                     ? "var(--color-neutral-950)"
                     : "var(--color-neutral-300)"
                 }
-                className="pointer-events-none font-mono text-base font-semibold transition-[fill] duration-200"
+                className="pointer-events-none text-base font-semibold tabular-nums transition-[fill] duration-200"
               >
                 {nodeValues[id] ?? n.label ?? id}
               </text>
@@ -195,8 +186,8 @@ export default function GraphViz({ step, steps = [], topic }) {
                   x={n.x}
                   y={n.y + R + 16}
                   textAnchor="middle"
-                  className="font-mono text-sm"
-                  fill="var(--color-orange-400)"
+                  className="text-sm tabular-nums"
+                  fill="var(--color-neutral-400)"
                 >
                   {sub}
                 </text>

@@ -36,7 +36,7 @@ function generateSteps() {
         pointers: { mid },
         states: { [mid]: "found" },
         aux: [{ label: "result", value: `index ${mid}` }],
-        message: `Found! a[${mid}] = ${TARGET}. The search required ${steps.filter((s) => s.pointers?.mid !== undefined).length} comparisons.`,
+        message: `Found! a[${mid}] = ${TARGET}. The search took ${steps.filter((s) => s.pointers?.mid !== undefined).length} comparisons.`,
       });
       return steps;
     }
@@ -71,7 +71,7 @@ function generateSteps() {
   steps.push({
     values: a,
     pointers: {},
-    message: "Search space exhausted — the value is not in the array.",
+    message: "Search space exhausted. The value is not in the array.",
   });
   return steps;
 }
@@ -81,7 +81,6 @@ export default {
   category: "Array Patterns",
   title: "Binary Search",
   subtitle: "Binary Search – halving search in a sorted array",
-  badges: ["Halving", "O(log n)"],
   complexity: [
     { operation: "Search", time: "O(log n)", space: "O(1)" },
     { operation: "Lower / upper bound", time: "O(log n)", space: "O(1)" },
@@ -91,16 +90,11 @@ export default {
       space: "O(1)",
     },
   ],
-  patterns: [
-    "Classic Binary Search",
-    "Lower/Upper Bound",
-    "Binary Search on Answer",
-  ],
   viz: "array",
   description: [
-    "At each step, <b>binary search</b> halves the search space: it compares the middle element (<code>mid</code>) with the target and discards half the array. This means even 1,000,000 elements require only ~20 comparisons.",
+    "At each step, <b>binary search</b> halves the search space: it compares the middle element (<code>mid</code>) with the target and discards half the array. So even 1,000,000 elements need only ~20 comparisons.",
     "Classic pitfalls: <code>lo &lt;= hi</code> vs. <code>lo &lt; hi</code> loop condition, <code>mid</code> overflow (<code>lo + (hi-lo)/2</code> is the safe form in C#/Go), and boundary updates (<code>mid ± 1</code>).",
-    '<b>Beyond sorted arrays:</b> binary search works on any <i>monotonic</i> decision function — this is the "guess &amp; check" pattern (e.g. Koko Eating Bananas: what speed is sufficient?). If the upper bound is unknown, <i>exponential search</i> (repeated doubling) can find it.',
+    '<b>Beyond sorted arrays:</b> binary search works on any <i>monotonic</i> decision function. This is the "guess &amp; check" pattern (e.g. Koko Eating Bananas: what speed is enough?). If the upper bound is unknown, <i>exponential search</i> (repeated doubling) can find it.',
   ],
   code: {
     javascript: `

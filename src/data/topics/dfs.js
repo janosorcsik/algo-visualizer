@@ -40,7 +40,7 @@ function generateSteps() {
         nodeState[node] = "frontier";
         visit(nb, node);
         nodeState[node] = "current";
-        snap(`Back at node ${node} — continuing with its remaining neighbors.`);
+        snap(`Back at node ${node}, continuing with its remaining neighbors.`);
       }
     }
 
@@ -57,20 +57,18 @@ function generateSteps() {
 export default {
   id: "dfs",
   category: "Graphs",
-  title: "DFS – Depth-First Search",
-  subtitle: "Depth-First Search with recursion – go as deep as possible",
-  badges: ["Recursion / stack", "Basis of backtracking"],
+  title: "DFS: Depth-First Search",
+  subtitle: "Depth-First Search with recursion: go as deep as possible",
   complexity: [
     { operation: "Traversal", time: "O(V + E)", space: "O(V)" },
     { operation: "Cycle detection", time: "O(V + E)", space: "O(V)" },
     { operation: "Connected components", time: "O(V + E)", space: "O(V)" },
   ],
-  patterns: ["Connected Components", "Cycle Detection", "Path Existence"],
   viz: "graph",
   description: [
-    "DFS goes <b>as deep as possible</b> along a branch, only backtracking when it hits a dead end. Its natural implementation uses <b>recursion</b> (the call stack holds the path), but it can also be written with an explicit stack.",
-    "Its total cost is the same as BFS — <b>O(V+E)</b> — but it is suited to different tasks: connected components, cycle detection, topological sorting, and all <i>backtracking</i> problems (permutations, constrained path finding).",
-    '<b>Tip:</b> the "modify → recurse → undo" pattern is essential: whatever you change before the recursive call, symmetrically undo it afterwards. By storing predecessor nodes, the path can be reconstructed here too (though it is not necessarily the shortest!).',
+    "DFS goes <b>as deep as possible</b> along a branch, only backtracking when it hits a dead end. Its natural implementation uses recursion (the call stack holds the path), but it can also be written with an explicit stack.",
+    "Its total cost is the same as BFS, <b>O(V+E)</b>, but it is suited to different tasks: connected components, cycle detection, topological sorting, and all <i>backtracking</i> problems (permutations, constrained path finding).",
+    '<b>Tip:</b> the "modify → recurse → undo" pattern is essential: whatever you change before the recursive call, symmetrically undo it afterward. By storing predecessor nodes, the path can be reconstructed here too (though it is not necessarily the shortest!).',
   ],
   code: {
     javascript: `

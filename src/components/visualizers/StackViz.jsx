@@ -22,13 +22,13 @@ export default function StackViz({ step }) {
     <div className="flex flex-col items-center gap-5">
       {input.length > 0 && (
         <div className="flex flex-col items-center gap-1">
-          <span className="text-xs text-neutral-500 lowercase">input</span>
+          <span className="text-xs text-foreground-subtle">Input</span>
           <div className="flex gap-1.5">
             {input.map((ch, i) => (
               <div
                 key={inputKeys[i]}
                 className={cn(
-                  "flex size-10 items-center justify-center rounded-lg font-mono text-sm tabular-nums transition-colors duration-200",
+                  "flex size-10 items-center justify-center rounded-lg text-sm tabular-nums transition-colors duration-200",
                   INPUT_STATE[states[i]] ??
                     (pos === i
                       ? INPUT_STATE.current
@@ -61,9 +61,9 @@ export default function StackViz({ step }) {
                 }}
                 transition={SPRING}
                 className={cn(
-                  "flex h-9 items-center justify-center rounded-lg font-mono text-sm tabular-nums",
+                  "flex h-9 items-center justify-center rounded-lg text-sm tabular-nums",
                   i === stack.length - 1
-                    ? "bg-blue-600/20 text-blue-300 inset-ring-2 inset-ring-blue-500/60"
+                    ? "bg-white/15 text-neutral-100 inset-ring inset-ring-white/30"
                     : "bg-white/5 text-neutral-300 inset-ring inset-ring-white/10",
                 )}
               >
@@ -73,8 +73,8 @@ export default function StackViz({ step }) {
           </AnimatePresence>
         </div>
         <div className="mt-1 h-1 w-40 rounded-full bg-white/10" />
-        <span className="mt-1.5 text-xs text-neutral-500 lowercase">
-          stack {stack.length > 0 && `(${stack.length})`}
+        <span className="mt-1.5 text-xs text-foreground-subtle">
+          Stack {stack.length > 0 && `(${stack.length})`}
         </span>
       </div>
     </div>

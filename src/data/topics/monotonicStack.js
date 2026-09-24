@@ -59,22 +59,15 @@ export default {
   id: "monotonic-stack",
   category: "Stack Patterns",
   title: "Monotonic Stack",
-  subtitle: "Daily Temperatures – finding the next greater element",
-  badges: ["Next Greater Element", "Each element max 1× push/pop"],
+  subtitle: "Daily Temperatures: finding the next greater element",
   complexity: [
-    {
-      operation: "Single pass (max 1 push/pop per element)",
-      time: "O(n)",
-      space: "O(n)",
-    },
     { operation: "Next greater element", time: "O(n)", space: "O(n)" },
     { operation: "Naive pairwise search", time: "O(n²)", space: "O(1)" },
   ],
-  patterns: ["Monotonic Stack", "Next Greater Element"],
   viz: "stack",
   description: [
-    'A <b>monotonic stack</b> is a stack whose elements are always sorted (here: <b>decreasing</b> temperatures). If a new element would violate the ordering, we <code>pop</code> until order is restored — and at each pop, <i>the new element</i> is exactly the "next greater" of the popped element.',
-    "We store <b>indices</b> in the stack because the answer requires a distance: <code>answer[j] = i − j</code>. Since each index enters and leaves at most once, the runtime is <b>O(n)</b> — despite the inner while loop.",
+    'A <b>monotonic stack</b> is a stack whose elements are always sorted (here: decreasing temperatures). If a new element would violate the ordering, we <code>pop</code> until order is restored. At each pop, <i>the new element</i> is exactly the "next greater" of the popped element.',
+    "We store <b>indices</b> in the stack because the answer needs a distance: <code>answer[j] = i − j</code>. Since each index enters and leaves at most once, the runtime is O(n) despite the inner while loop.",
     '<b>When to use?</b> For "next/previous greater or smaller element" problems: largest rectangle in histogram (84), trapping rain water (42), online stock span (901). With an increasing stack you get the "next smaller" instead.',
   ],
   code: {

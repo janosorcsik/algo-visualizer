@@ -87,7 +87,7 @@ function generateSteps() {
   };
 
   snap(
-    "Prim's algorithm grows the MST from a single node. Start from A — every edge crossing the tree boundary is a frontier edge.",
+    "Prim's algorithm grows the MST from a single node. Start from A. Every edge crossing the tree boundary is a frontier edge.",
   );
 
   inTree.add("A");
@@ -102,7 +102,7 @@ function generateSteps() {
     const newNode = inTree.has(a) ? b : a;
 
     snap(
-      `Cheapest frontier edge: ${a}–${b} (weight ${w}). It connects ${newNode} to the tree — accept it.`,
+      `Cheapest frontier edge: ${a}–${b} (weight ${w}). It connects ${newNode} to the tree, so accept it.`,
       newNode,
       `${a}-${b}`,
     );
@@ -112,7 +112,7 @@ function generateSteps() {
     weight += w;
 
     snap(
-      `${newNode} joins the tree (MST weight so far: ${weight}). The frontier is recomputed — edges now inside the tree are discarded.`,
+      `${newNode} joins the tree (MST weight so far: ${weight}). The frontier is recomputed, and edges now inside the tree are discarded.`,
       newNode,
     );
   }
@@ -132,7 +132,7 @@ function generateSteps() {
         value: `${treeEdges.length} / ${Object.keys(GRAPH.nodes).length - 1}`,
       },
     ],
-    message: `Done! The MST has ${treeEdges.length} edges with total weight ${weight} — the same tree Kruskal finds, built node by node instead of edge by edge.`,
+    message: `Done! The MST has ${treeEdges.length} edges with total weight ${weight}: the same tree Kruskal finds, built node by node instead of edge by edge.`,
   });
 
   return steps;
@@ -144,23 +144,16 @@ export default {
   title: "Minimum Spanning Tree (Prim)",
   subtitle:
     "Grow the MST from one node, always taking the cheapest frontier edge",
-  badges: ["Greedy", "Priority queue", "Node-by-node"],
   complexity: [
     { operation: "With binary heap", time: "O(E log V)", space: "O(V + E)" },
     { operation: "With adjacency matrix", time: "O(V²)", space: "O(V)" },
-    {
-      operation: "Extract-min / decrease-key",
-      time: "O(log V)",
-      space: "O(1)",
-    },
   ],
-  patterns: ["Minimum Spanning Tree", "Greedy on Nodes", "Priority Queue"],
   viz: "graph",
   graph: GRAPH,
   description: [
-    "<b>Prim's algorithm</b> builds the minimum spanning tree by <i>growing a single tree</i>: start from any node, and repeatedly add the <b>cheapest edge</b> that connects a tree node to a non-tree node (a <i>frontier edge</i>).",
-    "Contrast with <b>Kruskal</b>: Kruskal sorts all edges globally and merges forests with union-find; Prim keeps one connected tree and uses a <b>priority queue</b> of frontier edges. Both are greedy and both are correct by the <i>cut property</i>: the cheapest edge crossing any cut belongs to some MST.",
-    "With a binary heap Prim runs in <code>O(E log V)</code>. On <b>dense</b> graphs the simple O(V²) array version is often faster in practice — Kruskal tends to win on <b>sparse</b> graphs.",
+    "<b>Prim's algorithm</b> builds the minimum spanning tree by <i>growing a single tree</i>: start from any node, and repeatedly add the cheapest edge that connects a tree node to a non-tree node (a <i>frontier edge</i>).",
+    "Contrast with <b>Kruskal</b>: Kruskal sorts all edges globally and merges forests with union-find; Prim keeps one connected tree and uses a priority queue of frontier edges. Both are greedy and both are correct by the <i>cut property</i>: the cheapest edge crossing any cut belongs to some MST.",
+    "With a binary heap Prim runs in <code>O(E log V)</code>. On <b>dense</b> graphs the simple O(V²) array version is often faster in practice, while Kruskal tends to win on sparse graphs.",
   ],
   code: {
     javascript: `

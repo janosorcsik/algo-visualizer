@@ -1,5 +1,5 @@
 import { m } from "framer-motion";
-import { SPRING, ptrColor } from "./motion.js";
+import { SPRING } from "./motion.js";
 import { cn } from "../../lib/cn.js";
 import { ARRAY_STATE as STATE_CLS } from "./states.js";
 
@@ -13,9 +13,9 @@ export default function ArrayViz({ step }) {
 
   // Group pointer labels that share an index so they don't overlap.
   const byIndex = {};
-  Object.entries(pointers).forEach(([label, idx], i) => {
+  Object.entries(pointers).forEach(([label, idx]) => {
     if (idx == null || idx < 0) return;
-    (byIndex[idx] ??= []).push({ label, color: ptrColor(label, i) });
+    (byIndex[idx] ??= []).push(label);
   });
 
   return (
@@ -26,7 +26,7 @@ export default function ArrayViz({ step }) {
             <m.div
               // Keyed by the leading pointer so the chip glides (instead of
               // remounting) when pointers meet or split apart.
-              key={labels[0].label}
+              key={labels[0]}
               className="absolute top-0 flex flex-col items-center"
               initial={false}
               animate={{
@@ -34,17 +34,17 @@ export default function ArrayViz({ step }) {
               }}
               transition={SPRING}
             >
-              <span
-                className="rounded-md px-1.5 font-mono text-xs leading-4 font-semibold"
-                style={{
-                  background: labels[0].color.bg,
-                  color: labels[0].color.text,
-                }}
-              >
-                {labels.map((l) => l.label).join("·")}
+              <span className="rounded-md bg-neutral-800 px-1.5 text-xs leading-4 font-semibold text-neutral-100">
+                {labels.join("·")}
               </span>
-              <svg width="10" height="5" viewBox="0 0 10 5" className="mt-px">
-                <path d="M0 0h10L5 5Z" fill={labels[0].color.arrow} />
+              <svg
+                aria-hidden="true"
+                width="10"
+                height="5"
+                viewBox="0 0 10 5"
+                className="mt-px fill-neutral-500"
+              >
+                <path d="M0 0h10L5 5Z" />
               </svg>
             </m.div>
           ))}
@@ -54,7 +54,7 @@ export default function ArrayViz({ step }) {
           {win && (
             <m.div
               layout
-              className="absolute -inset-y-1 rounded-xl bg-blue-600/15 inset-ring-2 inset-ring-blue-500/50"
+              className="absolute -inset-y-1 rounded-xl bg-white/5 inset-ring-2 inset-ring-white/25"
               transition={SPRING}
               style={{
                 left: win[0] * (CELL + GAP) - 4,
@@ -66,7 +66,7 @@ export default function ArrayViz({ step }) {
             <div
               key={i}
               className={cn(
-                "relative z-10 flex size-11 items-center justify-center rounded-lg font-mono text-sm tabular-nums transition-colors duration-200",
+                "relative z-10 flex size-11 items-center justify-center rounded-lg text-sm tabular-nums transition-colors duration-200",
                 STATE_CLS[states[i]] ??
                   "bg-white/5 text-neutral-300 inset-ring inset-ring-white/10",
               )}
@@ -80,7 +80,7 @@ export default function ArrayViz({ step }) {
           {Array.from({ length: n }, (_, i) => (
             <span
               key={i}
-              className="w-11 text-center font-mono text-xs text-neutral-500 tabular-nums"
+              className="w-11 text-center text-xs text-foreground-subtle tabular-nums"
             >
               {i}
             </span>

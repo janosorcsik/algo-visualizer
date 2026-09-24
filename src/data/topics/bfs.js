@@ -36,7 +36,7 @@ function generateSteps() {
     const node = queue.shift();
     nodeState[node] = "current";
     snap(
-      `Dequeue from front: ${node} (distance: ${dist[node]}). Checking its neighbors.`,
+      `Dequeue from the front: ${node} (distance: ${dist[node]}). Checking its neighbors.`,
     );
 
     const discovered = [];
@@ -51,10 +51,10 @@ function generateSteps() {
     }
     if (discovered.length > 0) {
       snap(
-        `New neighbors added to queue: ${discovered.join(", ")} (distance: ${dist[node] + 1}).`,
+        `New neighbors added to the queue: ${discovered.join(", ")} (distance: ${dist[node] + 1}).`,
       );
     } else {
-      snap(`All neighbors of ${node} are already known, no new discoveries.`);
+      snap(`All neighbors of ${node} are already known. No new discoveries.`);
     }
 
     nodeState[node] = "visited";
@@ -70,9 +70,8 @@ function generateSteps() {
 export default {
   id: "bfs",
   category: "Graphs",
-  title: "BFS – Breadth-First Search",
-  subtitle: "Breadth-First Search with a queue – shortest paths",
-  badges: ["Queue (FIFO)", "Shortest path in unweighted graph"],
+  title: "BFS: Breadth-First Search",
+  subtitle: "Breadth-First Search with a queue for shortest paths",
   complexity: [
     { operation: "Traversal", time: "O(V + E)", space: "O(V)" },
     {
@@ -82,12 +81,11 @@ export default {
     },
     { operation: "Grid BFS (R×C)", time: "O(R × C)", space: "O(R × C)" },
   ],
-  patterns: ["Shortest Path", "Level-Order", "Multi-Source BFS"],
   viz: "graph",
   description: [
     "BFS explores the graph layer by layer: first the neighbors at distance 1 from the starting node, then those at distance 2, and so on. It uses a <b>queue (FIFO)</b>: it always processes the earliest-discovered node.",
-    "Key property: in an unweighted graph, BFS <b>guarantees the shortest path</b>. Visited nodes must be marked (visited set), otherwise we risk infinite loops.",
-    "<b>Useful variants:</b> <i>multi-source BFS</i> (multiple starting nodes in the queue at once — e.g. Rotting Oranges), <i>path reconstruction</i> (store each node’s predecessor, then trace back the chain), and grid BFS (matrix cells are nodes, neighbors are the 4 directions).",
+    "In an unweighted graph, BFS <b>guarantees the shortest path</b>. Visited nodes must be marked (visited set); otherwise we risk infinite loops.",
+    "<b>Useful variants:</b> <i>multi-source BFS</i> (multiple starting nodes in the queue at once, e.g. Rotting Oranges), <i>path reconstruction</i> (store each node's predecessor, then trace back the chain), and grid BFS (matrix cells are nodes, neighbors are the 4 directions).",
   ],
   code: {
     javascript: `

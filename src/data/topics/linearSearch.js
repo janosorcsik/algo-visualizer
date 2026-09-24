@@ -15,7 +15,7 @@ function generateSteps() {
     pointers: {},
     states: {},
     aux: aux(),
-    message: `Searching for: ${TARGET}. Unsorted array — we can only go element by element.`,
+    message: `Searching for: ${TARGET}. The array is unsorted, so we can only go element by element.`,
   });
 
   const discardedUpTo = (i) =>
@@ -30,7 +30,7 @@ function generateSteps() {
         pointers: { i },
         states: { ...discardedUpTo(i), [i]: "current" },
         aux: aux(),
-        message: `i = ${i}: ${NUMS[i]} = ${TARGET} — match!`,
+        message: `i = ${i}: ${NUMS[i]} = ${TARGET}. Match!`,
       });
       foundAt = i;
       break;
@@ -40,7 +40,7 @@ function generateSteps() {
       pointers: { i },
       states: { ...discardedUpTo(i), [i]: "current" },
       aux: aux(),
-      message: `i = ${i}: ${NUMS[i]} ≠ ${TARGET} — moving on to the next element.`,
+      message: `i = ${i}: ${NUMS[i]} ≠ ${TARGET}, moving on to the next element.`,
     });
   }
 
@@ -69,18 +69,16 @@ export default {
   category: "Array Patterns",
   title: "Linear Search",
   subtitle: "Element by element until the target is found – no preconditions",
-  badges: ["O(n)", "no preconditions"],
   viz: "array",
   complexity: [
     { operation: "Best case (first element)", time: "O(1)", space: "O(1)" },
     { operation: "Average case", time: "O(n)", space: "O(1)" },
     { operation: "Worst case", time: "O(n)", space: "O(1)" },
   ],
-  patterns: ["Sequential Scan", "Predicate Search"],
   description: [
-    "A <b>linear search</b> examines elements one by one from left to right. As soon as it finds the target, it <b>stops immediately</b>; if there is no match, it signals failure after checking all <i>n</i> elements. <b>Works on any collection</b>, sorted or unsorted.",
-    "The average cost is <i>n</i>/2 comparisons, the worst case is <i>n</i>. By comparison, <b>binary search</b> is O(log n), but <b>only works on sorted data</b> — on an unsorted array <b>there is nothing better than O(n)</b>, because any skipped element could be the one we are looking for.",
-    'Linear search can be generalized to any <b>predicate</b>: "the first element for which P holds". This includes the first even number, the first value above a threshold, the first non-null element — <b>none of these require a sorted array</b>.',
+    "A <b>linear search</b> examines elements one by one from left to right. As soon as it finds the target, it stops; if there is no match, it signals failure after checking all <i>n</i> elements. Works on any collection, sorted or unsorted.",
+    "The average cost is <i>n</i>/2 comparisons, the worst case is <i>n</i>. By comparison, binary search is O(log n), but only works on sorted data. On an unsorted array <b>there is nothing better than O(n)</b>, because any skipped element could be the one we are looking for.",
+    'Linear search can be generalized to any <b>predicate</b>: "the first element for which P holds". This includes the first even number, the first value above a threshold, the first non-null element. None of these need a sorted array.',
     "<b>When to use?</b> For small arrays, one-time searches, or when the cost of sorting (O(n log n)) would not pay off. If you search the same data repeatedly, sort once and search with binary search.",
   ],
   code: {

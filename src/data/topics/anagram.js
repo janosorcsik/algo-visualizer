@@ -24,7 +24,7 @@ function generateSteps() {
   };
 
   snap({
-    message: `Is "${T}" an anagram of "${S}"? Count the chars of "${S}" UP, then walk "${T}" and count DOWN — every count must land exactly on 0.`,
+    message: `Is "${T}" an anagram of "${S}"? Count the chars of "${S}" UP, then walk "${T}" and count DOWN. Every count must land exactly on 0.`,
   });
 
   // Phase 1: count "anagram" up
@@ -57,7 +57,7 @@ function generateSteps() {
   }
 
   snap({
-    message: `"${S}" counted: a:3, n:1, g:1, r:1, m:1. Now consume with "${T}" — each char must find a POSITIVE count to decrement.`,
+    message: `"${S}" counted: a:3, n:1, g:1, r:1, m:1. Now consume with "${T}". Each char must find a POSITIVE count to decrement.`,
   });
 
   // Phase 2: count "nagaram" down
@@ -75,7 +75,7 @@ function generateSteps() {
       hashLine: line,
       message:
         cnt === 0
-          ? `'${ch}' → decrement to ${ch}:0 — this character is now fully matched.`
+          ? `'${ch}' → decrement to ${ch}:0. This character is now fully matched.`
           : `'${ch}' has a positive count → decrement to ${ch}:${cnt}.`,
     });
   }
@@ -99,8 +99,7 @@ export default {
   id: "valid-anagram",
   category: "Strings",
   title: "Valid Anagram (Char Count)",
-  subtitle: "One counter up, the other down — all zeros = anagram",
-  badges: ["Count up / count down", "O(n) vs O(n log n) sort"],
+  subtitle: "One counter up, the other down: all zeros = anagram",
   viz: "hash",
   buckets: BUCKETS,
   complexity: [
@@ -116,11 +115,10 @@ export default {
       space: "O(n·k)",
     },
   ],
-  patterns: ["Frequency Count", "Canonical Form", "Sliding Window + Counts"],
   description: [
-    "Two strings are anagrams iff they have identical <b>character frequencies</b>. Instead of sorting both (O(n log n)), keep one counter map: walk the first string <b>incrementing</b>, walk the second <b>decrementing</b>. If a decrement would go below zero — or anything is non-zero at the end — it is not an anagram. One early exit: different lengths can never match.",
-    "For lowercase a–z you don’t even need a hash map: a fixed <code>int[26]</code> indexed by <code>ch − 'a'</code> gives <b>O(1) space</b> and no hashing at all. The visualization above uses a real hash map with chaining (‘r’ and ‘m’ collide) to show the general pattern that also works for Unicode.",
-    "<b>When to use?</b> The char-count pattern is the workhorse of string problems: <b>grouping</b> anagrams (the sorted string or the count vector is a canonical key, LC 49), <b>sliding-window</b> anagram search (maintain counts as the window moves, LC 438/567), and resource checks like Ransom Note (LC 383). <b>Pitfalls:</b> forgetting the length check, and rebuilding the whole count per window instead of updating it incrementally.",
+    "Two strings are anagrams iff they have identical <b>character frequencies</b>. Instead of sorting both (O(n log n)), keep one counter map: walk the first string incrementing, walk the second decrementing. If a decrement would go below zero, or anything is non-zero at the end, it is not an anagram. One early exit: different lengths can never match.",
+    "For lowercase a–z you don't even need a hash map: a fixed <code>int[26]</code> indexed by <code>ch − 'a'</code> gives <b>O(1) space</b> and no hashing at all. The visualization above uses a real hash map with chaining ('r' and 'm' collide) to show the general pattern that also works for Unicode.",
+    "<b>When to use?</b> The char-count pattern is the workhorse of string problems: grouping anagrams (the sorted string or the count vector is a canonical key, LC 49), sliding-window anagram search (maintain counts as the window moves, LC 438/567), and resource checks like Ransom Note (LC 383). Pitfalls: forgetting the length check, and rebuilding the whole count per window instead of updating it incrementally.",
   ],
   code: {
     javascript: `

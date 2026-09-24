@@ -57,7 +57,7 @@ function generateSteps() {
 
   snap({
     message:
-      "Empty min-heap. Insertions incoming: 5, 3, 8, 1, 9, 2 — each followed by sift-up.",
+      "Empty min-heap. Insertions incoming: 5, 3, 8, 1, 9, 2, each followed by sift-up.",
   });
 
   for (const value of INSERTS) {
@@ -77,7 +77,7 @@ function generateSteps() {
       snap({
         current: p,
         edge: `${p}-${i}`,
-        message: `${value} < parent (${heap[i]}): swap — ${value} moves up (index ${p}).`,
+        message: `${value} < parent (${heap[i]}): swap, ${value} moves up (index ${p}).`,
       });
       i = p;
     }
@@ -122,7 +122,7 @@ function generateSteps() {
   }
   snap({
     current: i,
-    message: `${last} stopped: no smaller child — heap property restored.`,
+    message: `${last} stopped: no smaller child, heap property restored.`,
   });
 
   snap({
@@ -136,20 +136,18 @@ export default {
   category: "Trees",
   title: "Heap (min-heap)",
   subtitle: "Insert with sift-up, extract-min with sift-down",
-  badges: ["data structure"],
   complexity: [
     { operation: "Push (sift-up)", time: "O(log n)", space: "O(1)" },
     { operation: "Pop / extract minimum", time: "O(log n)", space: "O(1)" },
     { operation: "Peek / minimum", time: "O(1)", space: "O(1)" },
     { operation: "Build from array", time: "O(n)", space: "O(1)" },
   ],
-  patterns: ["Top-K Elements", "Two Heaps", "Merge K Sorted"],
   viz: "graph",
   graph: HEAP_GRAPH,
   description: [
-    "A <b>min-heap</b> is a complete binary tree satisfying the <b>heap property</b>: every node’s value is <b>less than or equal to</b> its children’s values. This means the minimum always sits at the root and can be read in <code>O(1)</code>.",
-    "The heap is stored not with pointers but in an <b>array</b>: the parent of element at index <code>i</code> is at <code>(i-1)/2</code> (integer division), and its children are at <code>2i+1</code> and <code>2i+2</code>. Because the tree is complete, there are no gaps in the array — in the visualization the circles represent array indices and the orange labels show values.",
-    "<b>Insert:</b> the new element goes to the first free slot, then <b>sift-up</b> swaps it with its parent until it is no longer smaller. <b>Extract-min:</b> the root is removed, the last element takes its place, and <b>sift-down</b> moves it toward the smaller child. Both are <code>O(log n)</code> since we traverse at most the height of the tree.",
+    "A <b>min-heap</b> is a complete binary tree satisfying the heap property: every node's value is less than or equal to its children's values. This means the minimum always sits at the root and can be read in <code>O(1)</code>.",
+    "The heap is stored not with pointers but in an <b>array</b>: the parent of element at index <code>i</code> is at <code>(i-1)/2</code> (integer division), and its children are at <code>2i+1</code> and <code>2i+2</code>. Because the tree is complete, there are no gaps in the array. In the visualization, the circles are array indices and the orange labels show values.",
+    "<b>Insert:</b> the new element goes to the first free slot, then sift-up swaps it with its parent until it is no longer smaller. Extract-min: the root is removed, the last element takes its place, and sift-down moves it toward the smaller child. Both are <code>O(log n)</code> since we traverse at most the height of the tree.",
     "Typical use cases: priority queue, top-K problems, merging k sorted lists, running median with two heaps.",
   ],
   code: {

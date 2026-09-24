@@ -36,7 +36,7 @@ function generateSteps() {
       `enqueue('${v}')`,
       { [at]: "current" },
       wrapped
-        ? `enqueue('${v}'): rear wrapped around — writing to cell ${at}!`
+        ? `enqueue('${v}'): rear wrapped around: writing to cell ${at}!`
         : `enqueue('${v}'): writing to cell ${at}, rear → ${rear}.`,
     );
   };
@@ -47,7 +47,7 @@ function generateSteps() {
     snap(
       "dequeue()",
       { [at]: "current" },
-      `dequeue(): front is at cell ${at} — removing: '${v}'.`,
+      `dequeue(): front is at cell ${at}. Removing '${v}'.`,
     );
     buffer[at] = null;
     front = (front + 1) % CAP;
@@ -73,7 +73,7 @@ function generateSteps() {
   snap(
     "—",
     {},
-    "FIFO done: the pointers wrap around, no element shifting needed — O(1) operations.",
+    "FIFO done: the pointers wrap around, so no element shifting is needed. Every operation is O(1).",
   );
 
   return steps;
@@ -83,8 +83,7 @@ export default {
   id: "queue",
   category: "Data Structures",
   title: "Queue",
-  subtitle: "FIFO queue with circular buffer – O(1) enqueue and dequeue",
-  badges: ["FIFO", "O(1) operations"],
+  subtitle: "FIFO queue with a circular buffer for O(1) enqueue and dequeue",
   viz: "array",
   complexity: [
     { operation: "Enqueue (insert)", time: "O(1)", space: "O(1)" },
@@ -92,12 +91,11 @@ export default {
     { operation: "Peek / Front", time: "O(1)", space: "O(1)" },
     { operation: "Search", time: "O(n)", space: "O(1)" },
   ],
-  patterns: ["BFS / Level-order", "Sliding Window Maximum", "Task Scheduling"],
   description: [
-    "A <b>queue</b> maintains FIFO order: elements <b>enter at the back</b> and <b>leave from the front</b>. This makes it the natural choice for BFS, task scheduling, and any level-by-level processing.",
-    'The visualization shows a <b>circular buffer</b>: the <code>front</code> and <code>rear</code> pointers wrap around the fixed-size array, so after a dequeue <b>no elements need to be shifted</b> — every operation is O(1). Notice how when inserting G, the rear "wraps around" to cell 0!',
-    "In BFS, the queue guarantees that all vertices at distance <i>d</i> from the source are visited before any vertex at distance <i>d</i>+1. This <b>shortest path guarantee</b> follows solely from the FIFO property — with a stack we would get DFS instead.",
-    "A <b>deque</b> (double-ended queue) allows O(1) insertion and deletion at both ends — this is needed for the Sliding Window Maximum problem. A common interview variant is the <b>two-stack queue</b>, which gives amortized O(1) dequeue without a linked list.",
+    "A <b>queue</b> maintains FIFO order: elements enter at the back and leave from the front. This makes it the natural choice for BFS, task scheduling, and any level-by-level processing.",
+    'The visualization shows a <b>circular buffer</b>: the <code>front</code> and <code>rear</code> pointers wrap around the fixed-size array, so after a dequeue no elements need to be shifted. Every operation is O(1). Notice how when inserting G, the rear "wraps around" to cell 0!',
+    "In BFS, the queue guarantees that all vertices at distance <i>d</i> from the source are visited before any vertex at distance <i>d</i>+1. This <b>shortest path guarantee</b> follows solely from the FIFO property. With a stack we would get DFS instead.",
+    "A <b>deque</b> (double-ended queue) allows O(1) insertion and deletion at both ends, which is needed for the Sliding Window Maximum problem. A common interview variant is the two-stack queue, which gives amortized O(1) dequeue without a linked list.",
   ],
   code: {
     javascript: `

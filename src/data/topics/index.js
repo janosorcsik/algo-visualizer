@@ -19,12 +19,12 @@ export const topicsMeta = [
   {
     id: "kadane",
     category: "Array Patterns",
-    title: "Kadane\u2019s Algorithm",
+    title: "Kadane's Algorithm",
   },
   {
     id: "greedy-jump",
     category: "Array Patterns",
-    title: "Greedy — Jump Game",
+    title: "Greedy: Jump Game",
   },
   {
     id: "merge-intervals",
@@ -49,7 +49,7 @@ export const topicsMeta = [
   {
     id: "stack-parentheses",
     category: "Stack Patterns",
-    title: "Stack – Parentheses Matching",
+    title: "Stack: Parentheses Matching",
   },
   {
     id: "monotonic-stack",
@@ -87,8 +87,8 @@ export const topicsMeta = [
   { id: "segment-tree", category: "Trees", title: "Segment Tree" },
   { id: "two-heaps", category: "Trees", title: "Two Heaps (Median)" },
   // Graphs
-  { id: "bfs", category: "Graphs", title: "BFS – Breadth-First Search" },
-  { id: "dfs", category: "Graphs", title: "DFS – Depth-First Search" },
+  { id: "bfs", category: "Graphs", title: "BFS: Breadth-First Search" },
+  { id: "dfs", category: "Graphs", title: "DFS: Depth-First Search" },
   { id: "iterative-dfs", category: "Graphs", title: "Iterative DFS (Stack)" },
   { id: "topo-sort", category: "Graphs", title: "Topological Sort (Kahn)" },
   { id: "union-find", category: "Graphs", title: "Union-Find (DSU)" },
@@ -106,12 +106,12 @@ export const topicsMeta = [
   },
   { id: "cycle-detection", category: "Graphs", title: "Cycle Detection (DFS)" },
   // Matrix
-  { id: "flood-fill", category: "Matrix", title: "Matrix – Flood Fill" },
+  { id: "flood-fill", category: "Matrix", title: "Matrix: Flood Fill" },
   // Dynamic Programming
   {
     id: "climbing-stairs",
     category: "Dynamic Programming",
-    title: "DP basics — Climbing Stairs",
+    title: "DP basics: Climbing Stairs",
   },
   {
     id: "house-robber",
@@ -127,7 +127,7 @@ export const topicsMeta = [
   {
     id: "unique-paths",
     category: "Dynamic Programming",
-    title: "2D DP — Unique Paths",
+    title: "2D DP: Unique Paths",
   },
   {
     id: "knapsack",
@@ -155,16 +155,16 @@ export const topicsMeta = [
     title: "Longest Palindromic Substring",
   },
   // Backtracking
-  { id: "subsets", category: "Backtracking", title: "Backtracking — Subsets" },
+  { id: "subsets", category: "Backtracking", title: "Backtracking: Subsets" },
   {
     id: "permutations",
     category: "Backtracking",
-    title: "Backtracking — Permutations",
+    title: "Backtracking: Permutations",
   },
   {
     id: "combinations",
     category: "Backtracking",
-    title: "Backtracking — Combinations",
+    title: "Backtracking: Combinations",
   },
   { id: "combination-sum", category: "Backtracking", title: "Combination Sum" },
   { id: "n-queens", category: "Backtracking", title: "N-Queens" },
@@ -177,13 +177,13 @@ export const topicsMeta = [
   {
     id: "single-number",
     category: "Bit Manipulation",
-    title: "Bit Manipulation — XOR",
+    title: "Bit Manipulation: XOR",
   },
   // Math
   {
     id: "gcd-euclid",
     category: "Math",
-    title: "GCD \u2014 Euclid\u2019s Algorithm",
+    title: "GCD: Euclid's Algorithm",
   },
   { id: "sieve", category: "Math", title: "Sieve of Eratosthenes" },
   { id: "fast-pow", category: "Math", title: "Fast Exponentiation" },

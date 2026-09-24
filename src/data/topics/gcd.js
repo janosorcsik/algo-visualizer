@@ -14,7 +14,7 @@ function generateSteps() {
   steps.push({
     registers: regs(),
     equation: `gcd(${A}, ${B}) = ?`,
-    message: `Euclid’s insight: gcd(a, b) = gcd(b, a mod b). Start with a = ${A}, b = ${B}.`,
+    message: `Euclid's insight: gcd(a, b) = gcd(b, a mod b). Start with a = ${A}, b = ${B}.`,
   });
 
   while (b !== 0) {
@@ -41,7 +41,7 @@ function generateSteps() {
       steps.push({
         registers: regs("active", "active"),
         equation: `(a, b) ← (${a}, ${b})`,
-        message: `Shift: (a, b) ← (b, a mod b) = (${a}, ${b}). The pair shrinks fast — b at least halves every two rounds.`,
+        message: `Shift: (a, b) ← (b, a mod b) = (${a}, ${b}). The pair shrinks fast, since b at least halves every two rounds.`,
       });
     }
   }
@@ -59,9 +59,8 @@ function generateSteps() {
 export default {
   id: "gcd-euclid",
   category: "Math",
-  title: "GCD — Euclid’s Algorithm",
-  subtitle: "gcd(a, b) = gcd(b, a mod b) — logarithmic reduction",
-  badges: ["O(log min(a,b))", "lcm = a·b / gcd"],
+  title: "GCD: Euclid's Algorithm",
+  subtitle: "gcd(a, b) = gcd(b, a mod b), a logarithmic reduction",
   complexity: [
     {
       operation: "GCD via modulo (iterative)",
@@ -75,12 +74,11 @@ export default {
     },
     { operation: "LCM via gcd", time: "O(log min(a,b))", space: "O(1)" },
   ],
-  patterns: ["Number Reduction", "Divisibility", "Fraction Normalization"],
   viz: "registers",
   description: [
-    "The <b>Euclidean algorithm</b> rests on one fact: any common divisor of <code>a</code> and <code>b</code> also divides <code>a mod b</code> (since <code>a − q·b</code> is a combination of both). So <code>gcd(a, b) = gcd(b, a mod b)</code>, and we keep replacing the pair until <code>b = 0</code> — then <code>a</code> is the answer. The original <b>subtraction version</b> (<code>gcd(a−b, b)</code>) is the same idea but can take O(max(a,b)) steps — think <code>gcd(10⁹, 1)</code>; the <b>modulo version</b> collapses all those subtractions into one step and runs in <b>O(log min(a,b))</b>.",
-    "The <b>LCM</b> comes for free: <code>lcm(a, b) = a / gcd(a, b) · b</code> — divide <i>before</i> multiplying to avoid overflow in fixed-width integer languages. Also handy: <code>gcd(a, 0) = a</code>, and the gcd of a whole array folds left: <code>gcd(gcd(a, b), c)…</code>",
-    "<b>When to use?</b> Reducing fractions, checking if group sizes share a common factor (LC 914), string periodicity (LC 1071: the answer is the prefix of length <code>gcd(|s|, |t|)</code>), simplifying slopes/ratios. <b>Pitfalls:</b> in C#/Go there is no built-in integer gcd in older versions — write the 3-line loop; watch negative inputs (take absolute values first); never compute <code>a·b</code> before dividing by the gcd.",
+    "The <b>Euclidean algorithm</b> rests on one fact: any common divisor of <code>a</code> and <code>b</code> also divides <code>a mod b</code> (since <code>a − q·b</code> is a combination of both). So <code>gcd(a, b) = gcd(b, a mod b)</code>, and we keep replacing the pair until <code>b = 0</code>. Then <code>a</code> is the answer. The original subtraction version (<code>gcd(a−b, b)</code>) is the same idea but can take O(max(a,b)) steps, for example <code>gcd(10⁹, 1)</code>. The modulo version collapses all those subtractions into one step and runs in O(log min(a,b)).",
+    "The <b>LCM</b> comes for free: <code>lcm(a, b) = a / gcd(a, b) · b</code>. Divide <i>before</i> multiplying to avoid overflow in fixed-width integer languages. Also handy: <code>gcd(a, 0) = a</code>, and the gcd of a whole array folds left: <code>gcd(gcd(a, b), c)…</code>",
+    "<b>When to use?</b> Reducing fractions, checking if group sizes share a common factor (LC 914), string periodicity (LC 1071: the answer is the prefix of length <code>gcd(|s|, |t|)</code>), simplifying slopes/ratios. Pitfalls: in C#/Go there is no built-in integer gcd in older versions, so write the 3-line loop; watch negative inputs (take absolute values first); never compute <code>a·b</code> before dividing by the gcd.",
   ],
   code: {
     javascript: `

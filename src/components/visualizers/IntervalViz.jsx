@@ -15,7 +15,7 @@ export default function IntervalViz({ step, topic }) {
         {Array.from({ length: span + 1 }, (_, i) => min + i).map((t) => (
           <span
             key={t}
-            className="absolute -translate-x-1/2 font-mono text-xs text-neutral-500 tabular-nums"
+            className="absolute -translate-x-1/2 text-xs text-foreground-subtle tabular-nums"
             style={{ left: `${pct(t)}%` }}
           >
             {t}
@@ -29,7 +29,7 @@ export default function IntervalViz({ step, topic }) {
             <m.div
               layout
               className={cn(
-                "absolute inset-y-0 flex items-center justify-center rounded-md font-mono text-xs tabular-nums transition-colors duration-200",
+                "absolute inset-y-0 flex items-center justify-center rounded-md text-xs tabular-nums transition-colors duration-200",
                 BAR_STATE[iv.state ?? "default"],
               )}
               transition={SPRING}
@@ -45,13 +45,13 @@ export default function IntervalViz({ step, topic }) {
       </div>
 
       <div className="flex flex-col gap-1">
-        <span className="text-xs text-neutral-500 lowercase">result</span>
+        <span className="text-xs text-foreground-subtle">Result</span>
         <div className="relative h-8 rounded-lg bg-white/10">
           {merged.map((iv) => (
             <m.div
               key={`${iv.start},${iv.end}`}
               layout
-              className="absolute inset-y-1 flex items-center justify-center rounded-md bg-blue-600/20 font-mono text-xs text-blue-300 tabular-nums inset-ring-2 inset-ring-blue-500/60"
+              className="absolute inset-y-1 flex items-center justify-center rounded-md bg-emerald-500/10 text-xs text-emerald-200 tabular-nums inset-ring inset-ring-emerald-400/40"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={SPRING}

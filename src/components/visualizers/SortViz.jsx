@@ -1,5 +1,5 @@
 import { m } from "framer-motion";
-import { SPRING, ptrColor } from "./motion.js";
+import { SPRING } from "./motion.js";
 import { cn } from "../../lib/cn.js";
 import { SORT_STATE as STATE_CLS } from "./states.js";
 
@@ -16,11 +16,11 @@ const MAX_H = 150;
 const MIN_H = 26;
 
 const STATE_TEXT = {
-  compare: "text-amber-300",
-  swap: "text-rose-300",
-  pivot: "text-violet-300",
-  done: "text-emerald-300",
-  active: "text-blue-300",
+  compare: "text-amber-200",
+  swap: "text-rose-200",
+  pivot: "text-neutral-100",
+  done: "text-emerald-200",
+  active: "text-neutral-100",
 };
 
 export default function SortViz({ step }) {
@@ -30,9 +30,9 @@ export default function SortViz({ step }) {
 
   // Pointer chips grouped by index.
   const byIndex = {};
-  Object.entries(pointers).forEach(([label, idx], i) => {
+  Object.entries(pointers).forEach(([label, idx]) => {
     if (idx == null) return;
-    (byIndex[idx] ??= []).push([label, ptrColor(label, i)]);
+    (byIndex[idx] ??= []).push(label);
   });
   const hasPointers = Object.keys(byIndex).length > 0;
 
@@ -44,18 +44,17 @@ export default function SortViz({ step }) {
             <m.div
               // Keyed by the leading pointer so the chip glides (instead of
               // remounting) when pointers meet or split apart.
-              key={labels[0][0]}
+              key={labels[0]}
               className="absolute top-0 flex w-10 justify-center gap-1"
               animate={{
                 transform: `translateX(${Number(idx) * (BAR_W + GAP)}px)`,
               }}
               transition={SPRING}
             >
-              {labels.map(([label, color]) => (
+              {labels.map((label) => (
                 <span
                   key={label}
-                  className="rounded-md px-1.5 font-mono text-xs leading-4 font-semibold"
-                  style={{ background: color.bg, color: color.text }}
+                  className="rounded-md bg-neutral-800 px-1.5 text-xs leading-4 font-semibold text-neutral-100"
                 >
                   {label}
                 </span>
@@ -75,7 +74,7 @@ export default function SortViz({ step }) {
               layout
               transition={SPRING}
               className={cn(
-                "flex w-10 items-start justify-center rounded-lg pt-1.5 font-mono text-xs tabular-nums transition-colors duration-200",
+                "flex w-10 items-start justify-center rounded-lg pt-1.5 text-xs tabular-nums transition-colors duration-200",
                 STATE_CLS[st] ?? "bg-white/5 inset-ring inset-ring-white/10",
                 STATE_TEXT[st] ?? "text-neutral-300",
               )}
@@ -91,7 +90,7 @@ export default function SortViz({ step }) {
         {Array.from({ length: items.length }, (_, i) => (
           <span
             key={i}
-            className="w-10 text-center font-mono text-xs text-neutral-500 tabular-nums"
+            className="w-10 text-center text-xs text-foreground-subtle tabular-nums"
           >
             {i}
           </span>

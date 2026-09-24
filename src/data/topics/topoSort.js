@@ -97,7 +97,7 @@ function generateSteps() {
         `${node} added to order. New nodes with in-degree 0: ${unlocked.join(", ")} → queued.`,
       );
     } else {
-      snap(`${node} added to order. No neighbor’s in-degree reached 0.`);
+      snap(`${node} added to order. No neighbor's in-degree reached 0.`);
     }
   }
 
@@ -117,24 +117,17 @@ export default {
   id: "topo-sort",
   category: "Graphs",
   title: "Topological Sort (Kahn)",
-  subtitle: "In-degree based sort with a queue – course prerequisites in a DAG",
-  badges: ["DAG", "In-degree", "Cycle Detection"],
+  subtitle: "In-degree based sort with a queue: course prerequisites in a DAG",
   complexity: [
     { operation: "Kahn BFS", time: "O(V + E)", space: "O(V)" },
     { operation: "DFS-based", time: "O(V + E)", space: "O(V)" },
-    {
-      operation: "Cycle detection (as a byproduct)",
-      time: "O(V + E)",
-      space: "O(V)",
-    },
   ],
-  patterns: ["Course Schedule / Prereqs", "DAG DP", "Cycle Detection"],
   viz: "graph",
   graph: GRAPH,
   description: [
     '<b>Topological sort</b> lists the nodes of a directed acyclic graph (DAG) so that every edge points "left to right": if there is an edge <code>u → v</code>, then <code>u</code> appears before <code>v</code>. A typical model: courses and their prerequisites.',
-    `<b>Kahn’s algorithm</b> is built on <b>in-degrees</b>: we compute how many edges point to each node, then place the nodes with in-degree 0 into a <b>queue</b>. When we dequeue a node, we "remove" its outgoing edges: neighbors' in-degrees decrease, and any that reach 0 join the queue.`,
-    "<b>Cycle detection for free:</b> if the resulting order is shorter than the number of nodes (<code>order.length &lt; V</code>), the graph contains a cycle — nodes inside the cycle never reach in-degree 0. This is the key insight for Course Schedule problems.",
+    `<b>Kahn's algorithm</b> is built on in-degrees: we compute how many edges point to each node, then place the nodes with in-degree 0 into a queue. When we dequeue a node, we "remove" its outgoing edges: neighbors' in-degrees decrease, and any that reach 0 join the queue.`,
+    "<b>Cycle detection for free:</b> if the resulting order is shorter than the number of nodes (<code>order.length &lt; V</code>), the graph contains a cycle, because nodes inside the cycle never reach in-degree 0. Course Schedule problems are built on this check.",
   ],
   code: {
     javascript: `

@@ -77,7 +77,7 @@ function generateSteps() {
   };
 
   snap(
-    `Goal: every k = ${K} element combination of {1..${N}}. Each tree level picks one element — always larger than the previous, so order never matters.`,
+    `Goal: every k = ${K} element combination of {1..${N}}. Each tree level picks one element, always larger than the previous one, so order never matters.`,
   );
 
   const dfs = (nodeId, depth) => {
@@ -87,7 +87,7 @@ function generateSteps() {
       results.push(NODE_LABELS[nodeId]);
       nodeState[nodeId] = "done";
       snap(
-        `Leaf: ${NODE_LABELS[nodeId]} has ${K} elements — record it as a combination.`,
+        `Leaf: ${NODE_LABELS[nodeId]} has ${K} elements. Record it as a combination.`,
       );
       return;
     }
@@ -98,7 +98,7 @@ function generateSteps() {
       );
     } else {
       snap(
-        `${NODE_LABELS[nodeId]}: extend it only with elements larger than ${nodeId.slice(-1)} — this avoids duplicates like {2,1}.`,
+        `${NODE_LABELS[nodeId]}: extend it only with elements larger than ${nodeId.slice(-1)}. This avoids duplicates like {2,1}.`,
       );
     }
 
@@ -112,7 +112,7 @@ function generateSteps() {
 
     nodeState[nodeId] = "visited";
     snap(
-      `${NODE_LABELS[nodeId]}: all extensions explored — backtrack to the parent.`,
+      `${NODE_LABELS[nodeId]}: all extensions explored. Backtrack to the parent.`,
     );
   };
 
@@ -128,24 +128,21 @@ function generateSteps() {
 export default {
   id: "combinations",
   category: "Backtracking",
-  title: "Backtracking — Combinations",
-  subtitle: "Choose k of n elements — always extend with a larger element",
-  badges: ["Decision tree", "C(n,k) leaves"],
+  title: "Backtracking: Combinations",
+  subtitle: "Choose k of n elements, always extending with a larger element",
   complexity: [
     {
       operation: "Full enumeration",
       time: "O(k · C(n,k))",
       space: "O(k) recursion",
     },
-    { operation: "One branch", time: "O(k)", space: "O(k)" },
   ],
-  patterns: ["Combinations", "Backtracking", "Pruning"],
   viz: "graph",
   graph: GRAPH,
   description: [
-    "<b>Combinations</b> pick <code>k</code> elements out of <code>n</code> where <i>order does not matter</i>: {1,2} and {2,1} are the same. The classic trick to avoid duplicates: only ever extend the current set with elements <b>larger</b> than the last chosen one.",
-    "This yields a decision tree where each level adds one element and every leaf at depth <code>k</code> is a valid combination. Compare with <b>subsets</b> (include/exclude every element → 2ⁿ leaves) and <b>permutations</b> (order matters → n! leaves); here we get exactly <code>C(n,k)</code> leaves.",
-    "<b>Pruning:</b> if fewer elements remain than we still need, the branch cannot succeed — e.g. with n = 4, k = 2 no branch starts with 4, because the first element can be at most <code>n − k + 1 = 3</code>. This pruning turns a naive search into an efficient one.",
+    "<b>Combinations</b> pick <code>k</code> elements out of <code>n</code> where <i>order does not matter</i>: {1,2} and {2,1} are the same. To avoid duplicates, only ever extend the current set with elements larger than the last chosen one.",
+    "This yields a decision tree where each level adds one element and every leaf at depth <code>k</code> is a valid combination. Compare with <b>subsets</b> (include/exclude every element → 2ⁿ leaves) and permutations (order matters → n! leaves); here we get exactly <code>C(n,k)</code> leaves.",
+    "<b>Pruning:</b> if fewer elements remain than we still need, the branch cannot succeed. For example, with n = 4, k = 2 no branch starts with 4, because the first element can be at most <code>n − k + 1 = 3</code>. This pruning turns a naive search into an efficient one.",
   ],
   code: {
     javascript: `

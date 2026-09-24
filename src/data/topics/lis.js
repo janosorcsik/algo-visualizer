@@ -40,7 +40,7 @@ function generateSteps() {
       steps.push({
         grid: makeGrid(dp),
         cellState: { [numsCell(i)]: "current", [dpCell(i)]: "done" },
-        message: `i=${i} (${NUMS[i]}): no smaller element before it — dp[${i}] stays 1.`,
+        message: `i=${i} (${NUMS[i]}): no smaller element before it, so dp[${i}] stays 1.`,
       });
       continue;
     }
@@ -75,7 +75,7 @@ function generateSteps() {
       aux: [
         { label: "formula", value: `dp[${i}] = dp[${bestJ}] + 1 = ${dp[i]}` },
       ],
-      message: `dp[${i}] = ${dp[i]} — best extension after j=${bestJ} (${NUMS[bestJ]}).`,
+      message: `dp[${i}] = ${dp[i]}: best extension after j=${bestJ} (${NUMS[bestJ]}).`,
     });
   }
 
@@ -124,7 +124,6 @@ export default {
   category: "Dynamic Programming",
   title: "Longest Increasing Subsequence",
   subtitle: "The length of the longest strictly increasing subsequence",
-  badges: ["1D DP", "O(n log n) also exists"],
   complexity: [
     { operation: "O(n²) DP", time: "O(n²)", space: "O(n)" },
     {
@@ -133,14 +132,13 @@ export default {
       space: "O(n)",
     },
   ],
-  patterns: ["1D DP", "Binary Search Optimisation", "Patience Sorting"],
   viz: "matrix",
   matrixMode: "values",
   description: [
-    "The <b>O(n²) DP</b> definition: <code>dp[i]</code> is the length of the longest increasing subsequence that <b>ends</b> at index <code>i</code>. For every <code>i</code> we scan all <code>j &lt; i</code> where <code>nums[j] &lt; nums[i]</code>, and <code>dp[i] = max(dp[i], dp[j] + 1)</code>. The answer is the maximum of <code>dp</code>.",
-    "The <b>O(n log n) patience sorting</b> approach maintains a <code>tails</code> array: <code>tails[k]</code> is the smallest tail element among all increasing subsequences of length <code>k+1</code> seen so far. For each number we binary-search its position and either replace or extend — the length of <code>tails</code> is the LIS length.",
-    "Important: the <code>tails</code> array is always sorted (which is why binary search works), but it does <b>not store the actual LIS</b> — it is only used to compute the length. To reconstruct the concrete subsequence, a predecessor array must be maintained alongside the DP table.",
-    "LIS is a <b>building block</b> for many other problems: longest bitonic subsequence, number of LISs, <b>Russian Doll Envelopes</b> (sort by one dimension, LIS on the other), and the patience sorting card game itself.",
+    "The <b>O(n²) DP</b> definition: <code>dp[i]</code> is the length of the longest increasing subsequence that ends at index <code>i</code>. For every <code>i</code> we scan all <code>j &lt; i</code> where <code>nums[j] &lt; nums[i]</code>, and <code>dp[i] = max(dp[i], dp[j] + 1)</code>. The answer is the maximum of <code>dp</code>.",
+    "The <b>O(n log n) patience sorting</b> approach maintains a <code>tails</code> array: <code>tails[k]</code> is the smallest tail element among all increasing subsequences of length <code>k+1</code> seen so far. For each number we binary-search its position and either replace or extend. The length of <code>tails</code> is the LIS length.",
+    "The <code>tails</code> array is always sorted (which is why binary search works), but it does <b>not store the actual LIS</b>. It is only used to compute the length. To reconstruct the concrete subsequence, a predecessor array must be maintained alongside the DP table.",
+    "LIS is a <b>building block</b> for many other problems: longest bitonic subsequence, number of LISs, Russian Doll Envelopes (sort by one dimension, LIS on the other), and the patience sorting card game itself.",
   ],
   code: {
     javascript: `

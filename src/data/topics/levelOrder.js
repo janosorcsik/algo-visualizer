@@ -76,7 +76,7 @@ function generateSteps() {
       const node = queue.shift();
       nodeState[node] = "current";
       level.push(node);
-      snap(`Dequeued: ${node} — element of level ${levels.length}.`);
+      snap(`Dequeued: ${node}, an element of level ${levels.length}.`);
 
       const kids = CHILDREN[node].filter((c) => c !== null);
       for (const child of kids) {
@@ -86,9 +86,9 @@ function generateSteps() {
       }
       nodeState[node] = "done";
       if (kids.length > 0) {
-        snap(`${node} done — children enqueued: ${kids.join(", ")}.`);
+        snap(`${node} done. Children enqueued: ${kids.join(", ")}.`);
       } else {
-        snap(`${node} is a leaf, no children — done`);
+        snap(`${node} is a leaf with no children. Done.`);
       }
     }
   }
@@ -101,25 +101,17 @@ export default {
   id: "level-order",
   category: "Trees",
   title: "Level Order Traversal (BFS)",
-  subtitle: "Level order traversal with a queue – level by level",
-  badges: ["Queue (FIFO)", "BFS on trees"],
+  subtitle: "Level order traversal with a queue, level by level",
   complexity: [
     { operation: "Traversal", time: "O(n)", space: "O(w) max width" },
-    { operation: "Processing one level", time: "O(w)", space: "O(w)" },
-    {
-      operation: "Queue operations (enqueue/dequeue)",
-      time: "O(1)",
-      space: "O(1)",
-    },
   ],
-  patterns: ["Level-order BFS", "Queue"],
   viz: "graph",
   graph: TREE,
   description: [
-    "<b>Level order traversal</b> visits the tree in horizontal layers: first the root, then the second level, and so on. Unlike DFS, it relies not on recursion but on a <b>queue (FIFO)</b>.",
-    "The trick is handling <b>level boundaries</b>: at the start of each round we save the current queue size (<code>size</code>) — exactly that many nodes belong to the current level. We dequeue them and push their children to the back of the queue, forming the next level.",
+    "<b>Level order traversal</b> visits the tree in horizontal layers: first the root, then the second level, and so on. Unlike DFS, it uses a queue (FIFO) instead of recursion.",
+    "The core step is handling <b>level boundaries</b>. At the start of each round we save the current queue size (<code>size</code>); exactly that many nodes belong to the current level. We dequeue them and push their children to the back of the queue, forming the next level.",
     "Many interview problems follow this pattern: average/maximum per level, right side view (last element of each level), zigzag order (reversed on even levels), or the minimum depth of the tree (the level of the first leaf).",
-    "Space complexity is <code>O(n)</code>: the widest level can hold up to half the nodes, and that many elements will be in the queue at once.",
+    "Space complexity is <code>O(w)</code>, where w is the width of the widest level, because that many elements are in the queue at once. The widest level can hold up to half the nodes, so the worst case is <code>O(n)</code>.",
   ],
   code: {
     javascript: `

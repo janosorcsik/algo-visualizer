@@ -78,7 +78,11 @@ function generateSteps() {
 
   const allDone = Object.fromEntries(a.map((_, i) => [i, "done"]));
   steps.push(
-    snap(a, allDone, "Done! Every maximum extracted — the array is sorted."),
+    snap(
+      a,
+      allDone,
+      "Done! Every maximum has been extracted, so the array is sorted.",
+    ),
   );
   return steps;
 }
@@ -88,20 +92,17 @@ export default {
   category: "Sorting",
   title: "Heap Sort",
   subtitle:
-    "Builds a max-heap from the array, then repeatedly extracts the maximum to sort in-place, guaranteed O(n log n)",
-  badges: ["Sorting", "In-place", "Guaranteed O(n log n)"],
+    "Builds a max-heap from the array, then repeatedly extracts the maximum to sort in place, guaranteed O(n log n)",
   complexity: [
     { operation: "All cases", time: "O(n log n)", space: "O(log n)" },
     { operation: "Heap build", time: "O(n)", space: "O(log n)" },
-    { operation: "Single extract", time: "O(log n)", space: "O(log n)" },
   ],
-  patterns: ["Heap / Priority Queue", "Partial Sort"],
   viz: "sort",
   description: [
-    "<b>Heap sort</b> runs in two phases. First it builds a <b>max-heap</b> in <code>O(n)</code> by calling sift-down (heapify) from the last internal node up to the root. It then repeatedly swaps the root (the maximum) with the last element, shrinks the heap by one, and restores the heap property.",
-    "Each extraction is <code>O(log n)</code> and there are n extractions, giving <code>O(n log n)</code> total. Combined with the <code>O(n)</code> build, heap sort is <b>O(n log n) in every case</b> — unlike quick sort, it never degrades in the worst case.",
-    "<b>In-place</b> (<code>O(1)</code> extra space), and theoretically superior to quick sort. In practice it is slower: sift-down jumps between distant array indices, making poor use of the cache. Quick sort is typically 2−3× faster.",
-    "The <b>partial sort</b> variant is useful when only the k smallest (or largest) elements are needed: build the heap, then do k extractions — this is <code>O(n + k log n)</code>, compared to <code>O(n log n)</code> for a full sort.",
+    "<b>Heap sort</b> runs in two phases. First it builds a max-heap in <code>O(n)</code> by calling sift-down (heapify) from the last internal node up to the root. It then repeatedly swaps the root (the maximum) with the last element, shrinks the heap by one, and restores the heap property.",
+    "Each extraction is <code>O(log n)</code> and there are n extractions, giving <code>O(n log n)</code> total. Combined with the <code>O(n)</code> build, heap sort is <b>O(n log n) in every case</b>. Unlike quick sort, it never degrades in the worst case.",
+    "<b>In-place</b> (<code>O(1)</code> extra space), and theoretically superior to quick sort. In practice it is slower: sift-down jumps between distant array indices, making poor use of the cache. Quick sort is typically 2–3× faster.",
+    "The <b>partial sort</b> variant is useful when only the k smallest (or largest) elements are needed: build the heap, then do k extractions. This is <code>O(n + k log n)</code>, compared to <code>O(n log n)</code> for a full sort.",
   ],
   code: {
     javascript: `

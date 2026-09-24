@@ -53,7 +53,7 @@ function generateSteps() {
           value: `dp[${i}][w] = dp[${i - 1}][w], if w < ${wi}`,
         },
       ],
-      message: `Item ${i}: doesn’t fit at any capacity below ${wi} — copy from above.`,
+      message: `Item ${i}: doesn't fit at any capacity below ${wi}, so copy from above.`,
     });
 
     // Item fits: skip vs. take — but "take" reads from the SAME row (item stays available).
@@ -77,7 +77,7 @@ function generateSteps() {
             value: `dp[${i}][${c}] = max(${skip}, ${dp[i][c - wi]} + ${vi}) = ${dp[i][c]}`,
           },
         ],
-        message: `Capacity ${c}: skip ${skip}, take ${take} (source in the SAME row — item ${i} can be reused) → dp[${i}][${c}] = ${dp[i][c]}.`,
+        message: `Capacity ${c}: skip ${skip}, take ${take} (source in the SAME row: item ${i} can be reused) → dp[${i}][${c}] = ${dp[i][c]}.`,
       });
     }
   }
@@ -86,7 +86,7 @@ function generateSteps() {
     grid: snapshot(),
     cellState: { [`${n},${CAP}`]: "done" },
     aux: [{ label: "result", value: dp[n][CAP] }],
-    message: `Done! Max value: ${dp[n][CAP]} — e.g. weight 3 + weight 4 (4 + 5), or take the weight-1 item repeatedly where it helps.`,
+    message: `Done! Max value: ${dp[n][CAP]}, e.g., weight 3 + weight 4 (4 + 5), or take the weight-1 item repeatedly where it helps.`,
   });
 
   return steps;
@@ -96,20 +96,18 @@ export default {
   id: "unbounded-knapsack",
   category: "Dynamic Programming",
   title: "Unbounded Knapsack",
-  subtitle: "Maximum value under a weight limit — items can repeat",
-  badges: ["2D DP table", "Reuse allowed"],
+  subtitle: "Maximum value under a weight limit, where items can repeat",
   complexity: [
     { operation: "2D DP table", time: "O(n·W)", space: "O(n·W)" },
     { operation: "1D space-optimized", time: "O(n·W)", space: "O(W)" },
   ],
-  patterns: ["Unbounded Knapsack", "Coin Change", "Rod Cutting"],
   viz: "matrix",
   matrixMode: "values",
   description: [
-    "The <b>unbounded knapsack</b> is the 0/1 knapsack's sibling: same weights, values and capacity — but every item may be taken <b>any number of times</b>.",
-    "Only <i>one index</i> changes in the recurrence. 0/1: <code>dp[i][w] = max(dp[i-1][w], dp[i-1][w-weight] + value)</code>. Unbounded: <code>dp[i][w] = max(dp[i-1][w], <b>dp[i][w-weight]</b> + value)</code> — the take-branch reads from the <b>same row</b>, because after taking item <code>i</code> it is still available.",
-    "In the 1D version this flips the loop direction: 0/1 iterates capacity <b>backwards</b> (to avoid reuse), unbounded iterates <b>forwards</b> (to allow reuse). One arrow in the table — one loop direction in the code.",
-    "This is exactly the structure of <b>Coin Change</b> (fewest/most coins, unlimited supply), <b>Coin Change II</b> (count the ways) and <b>rod cutting</b>.",
+    "The <b>unbounded knapsack</b> is the 0/1 knapsack's sibling: same weights, values and capacity, but every item may be taken any number of times.",
+    "Only <i>one index</i> changes in the recurrence. 0/1: <code>dp[i][w] = max(dp[i-1][w], dp[i-1][w-weight] + value)</code>. Unbounded: <code>dp[i][w] = max(dp[i-1][w], <b>dp[i][w-weight]</b> + value)</code>. The take-branch reads from the same row, because after taking item <code>i</code> it is still available.",
+    "In the 1D version this flips the loop direction: 0/1 iterates capacity <b>backwards</b> (to avoid reuse), unbounded iterates forwards (to allow reuse). One arrow in the table corresponds to one loop direction in the code.",
+    "This is exactly the structure of <b>Coin Change</b> (fewest/most coins, unlimited supply), Coin Change II (count the ways) and rod cutting.",
   ],
   code: {
     javascript: `

@@ -92,24 +92,21 @@ function generateSteps() {
 export default {
   id: "flood-fill",
   category: "Matrix",
-  title: "Matrix – Flood Fill",
-  subtitle: "Number of Islands – counting islands on a grid",
-  badges: ["Grid = implicit graph", "Direction vector array"],
+  title: "Matrix: Flood Fill",
+  subtitle: "Number of Islands: counting islands on a grid",
   complexity: [
     { operation: "Fill (BFS / DFS)", time: "O(R·C)", space: "O(R·C)" },
-    { operation: "Per-cell processing", time: "O(1)", space: "O(1)" },
     {
       operation: "Recursive DFS stack (worst case)",
       time: "—",
       space: "O(R·C)",
     },
   ],
-  patterns: ["Flood Fill", "BFS / DFS"],
   viz: "matrix",
   description: [
-    "A grid (matrix) is essentially an <b>implicit graph</b>: every cell is a node, and its neighbors are the cells in the 4 (or 8) directions. <b>Flood fill</b> is a BFS/DFS that starts from one cell and traverses the connected region of equal values.",
-    "The island-counting pattern: scan the grid, and for every <i>not-yet-seen</i> land cell (1) increment the counter, then use flood fill to mark the entire island — so it won’t be counted again.",
-    "<b>Proven tricks:</b> <code>DIRS = [[-1,0],[1,0],[0,-1],[0,1]]</code> direction vector array for generating neighbors, and a separate <code>isValid(r, c)</code> helper for bounds and state checking — this keeps the main algorithm clean.",
+    "A grid (matrix) is an <b>implicit graph</b>: every cell is a node, and its neighbors are the cells in the 4 (or 8) directions. Flood fill is a BFS/DFS that starts from one cell and traverses the connected region of equal values.",
+    "The island-counting pattern: scan the grid, and for every <i>not-yet-seen</i> land cell (1) increment the counter, then use flood fill to mark the entire island so it won't be counted again.",
+    "<b>Proven tricks:</b> <code>DIRS = [[-1,0],[1,0],[0,-1],[0,1]]</code> direction vector array for generating neighbors, and a separate <code>isValid(r, c)</code> helper for bounds and state checking. This keeps the main algorithm clean.",
   ],
   code: {
     javascript: `

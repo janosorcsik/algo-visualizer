@@ -27,7 +27,7 @@ function generateSteps() {
     for (let k = 0; k < i; k++) pick[k] = "done";
     pick[i] = "active";
     steps.push(
-      snap(a, pick, `Key: ${keyVal} — inserting it into the sorted prefix.`, {
+      snap(a, pick, `Key ${keyVal}: inserting it into the sorted prefix.`, {
         pointers: { i },
         aux: [{ label: "key", value: keyVal }],
       }),
@@ -42,7 +42,7 @@ function generateSteps() {
       st[j] = "swap";
       st[j + 1] = "compare";
       steps.push(
-        snap(a, st, `${a[j + 1].value} > ${keyVal} — the key shifts left.`, {
+        snap(a, st, `${a[j + 1].value} > ${keyVal}: the key shifts left.`, {
           pointers: { j },
           aux: [{ label: "key", value: keyVal }],
         }),
@@ -52,7 +52,11 @@ function generateSteps() {
 
   const allDone = Object.fromEntries(a.map((_, i) => [i, "done"]));
   steps.push(
-    snap(a, allDone, "Done! Every element inserted — the array is sorted."),
+    snap(
+      a,
+      allDone,
+      "Done! Every element is inserted, so the array is sorted.",
+    ),
   );
   return steps;
 }
@@ -63,19 +67,17 @@ export default {
   title: "Insertion Sort",
   subtitle:
     "Builds the sorted array element by element: inserts each new element into its correct position in the sorted prefix",
-  badges: ["Sorting", "Stable", "Fast on Nearly Sorted"],
   complexity: [
     { operation: "Best case (sorted)", time: "O(n)", space: "O(1)" },
     { operation: "Average case", time: "O(n²)", space: "O(1)" },
     { operation: "Worst case (reversed)", time: "O(n²)", space: "O(1)" },
   ],
-  patterns: ["Comparison Sort", "Online Sorting"],
   viz: "sort",
   description: [
-    "<b>Insertion sort</b> processes elements from left to right. For the element at position <i>i</i> it shifts every larger element in the sorted prefix one step to the right, then <b>inserts</b> the key into the gap — just like sorting playing cards in your hand.",
+    "<b>Insertion sort</b> processes elements from left to right. For the element at position <i>i</i> it shifts every larger element in the sorted prefix one step to the right, then inserts the key into the gap, just like sorting playing cards in your hand.",
     "On nearly-sorted arrays very few shifts are needed, so the runtime is <code>O(n)</code>. This makes insertion sort the go-to choice for small arrays and as the base case of hybrid sorts (e.g. <b>Timsort</b>).",
-    "<b>Stable</b> and <b>in-place</b>. Its inner loop steps over adjacent elements, which is very cache-friendly — so for small arrays (typically <code>n &lt; 32</code>) it is faster than theoretically superior O(n log n) algorithms.",
-    "<b>Timsort</b> — the built-in sort of Python, Java’s object sort, and many other runtimes — uses insertion sort for runs shorter than ~64 elements, then merges them: combining the best properties of both approaches.",
+    "<b>Stable</b> and in-place. Its inner loop steps over adjacent elements, which is very cache-friendly, so for small arrays (typically <code>n &lt; 32</code>) it is faster than theoretically superior O(n log n) algorithms.",
+    "<b>Timsort</b> is the built-in sort of Python, Java's object sort and many other runtimes. It uses insertion sort for runs shorter than ~64 elements, then merges them, combining the best properties of both approaches.",
   ],
   code: {
     javascript: `

@@ -87,7 +87,7 @@ function generateSteps() {
     finalized.add(node);
     nodeState[node] = "current";
     snap(
-      `Extract node with smallest distance: ${node} (dist = ${d}). This is now finalized.`,
+      `Extract the node with the smallest distance: ${node} (dist = ${d}). It is now finalized.`,
     );
 
     const improved = [];
@@ -139,7 +139,6 @@ export default {
   title: "Dijkstra Shortest Path",
   subtitle:
     "Shortest paths in a weighted graph with a priority queue (min-heap)",
-  badges: ["Min-heap", "Weighted graph", "Greedy + relaxation"],
   complexity: [
     {
       operation: "Shortest path (binary heap)",
@@ -151,15 +150,13 @@ export default {
       time: "O(V²)",
       space: "O(V)",
     },
-    { operation: "Single edge relaxation", time: "O(log V)", space: "O(1)" },
   ],
-  patterns: ["Shortest Path Weighted", "Priority Queue Relaxation"],
   viz: "graph",
   graph: GRAPH,
   description: [
-    "The <b>Dijkstra algorithm</b> finds the shortest path from a starting node to every other node in a graph with <b>non-negative edge weights</b>. Core idea: always process the unfinalized node with the smallest known distance — for this we use a <b>priority queue (min-heap)</b>.",
-    "The processing step is <b>relaxation</b>: if a shorter path to neighbor <code>v</code> exists through the dequeued node <code>u</code> (<code>dist[u] + w &lt; dist[v]</code>), we update <code>dist[v]</code> and push it into the queue. A node’s distance is <b>finalized</b> at the moment it is dequeued — this is why the greedy choice works.",
-    "<b>Pitfalls:</b> the algorithm can fail with negative edge weights (Bellman–Ford is needed there). The queue may contain <b>stale entries</b> — on dequeue, check whether the node is already finalized. To reconstruct the path, step backwards through the <code>prev</code> predecessor array.",
+    "The <b>Dijkstra algorithm</b> finds the shortest path from a starting node to every other node in a graph with non-negative edge weights. Core idea: always process the unfinalized node with the smallest known distance, using a priority queue (min-heap).",
+    "The processing step is <b>relaxation</b>: if a shorter path to neighbor <code>v</code> exists through the dequeued node <code>u</code> (<code>dist[u] + w &lt; dist[v]</code>), we update <code>dist[v]</code> and push it into the queue. A node's distance is finalized at the moment it is dequeued. This is why the greedy choice works.",
+    "<b>Pitfalls:</b> the algorithm can fail with negative edge weights (Bellman–Ford is needed there). The queue may contain stale entries. On dequeue, check whether the node is already finalized. To reconstruct the path, step backwards through the <code>prev</code> predecessor array.",
   ],
   code: {
     javascript: `

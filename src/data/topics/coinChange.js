@@ -20,7 +20,7 @@ function generateSteps() {
     pointers: { i: 0 },
     states: { 0: "current" },
     aux: [{ label: "formula", value: "dp[0] = 0 (base case)" }],
-    message: "Base case: dp[0] = 0 — no coins are needed for amount 0.",
+    message: "Base case: dp[0] = 0. No coins are needed for amount 0.",
   });
 
   for (let i = 1; i <= AMOUNT; i++) {
@@ -63,7 +63,7 @@ function generateSteps() {
         },
         { label: "best coin", value: bestCoin },
       ],
-      message: `dp[${i}] = ${dp[i]} — the best choice is the ${bestCoin}-coin (dp[${i - bestCoin}] + 1).`,
+      message: `dp[${i}] = ${dp[i]}. The best choice is the ${bestCoin}-coin (dp[${i - bestCoin}] + 1).`,
     });
   }
 
@@ -82,7 +82,6 @@ export default {
   category: "Dynamic Programming",
   title: "Coin Change",
   subtitle: "What is the minimum number of coins needed for a given amount?",
-  badges: ["Unbounded knapsack", "1D DP"],
   complexity: [
     { operation: "Minimum coin count", time: "O(n·k)", space: "O(n)" },
     {
@@ -91,13 +90,12 @@ export default {
       space: "O(n)",
     },
   ],
-  patterns: ["Unbounded Knapsack", "1D DP", "Count vs Min"],
   viz: "array",
   description: [
-    "The coin change question: given denominations, what is the <b>minimum number of coins</b> needed to reach a target amount? The recurrence: <code>dp[i] = min(dp[i - coin] + 1)</code> for every <code>coin ≤ i</code>. The table is filled from 0 to the amount, so the time is <b>O(amount × denominations)</b>.",
-    "The key observation is that coins are <b>reusable</b> (unbounded knapsack). Unlike the 0/1 knapsack, there is no need to iterate the capacity backwards to prevent reusing an item — every coin is available at every amount.",
-    "The <b>counting variant</b> (Coin Change II) asks for the number of distinct combinations. Here the order of loops matters: if coins are in the outer loop, we get <b>combinations</b> (order does not matter); reversed, we would count <b>permutations</b>.",
-    'This pattern generalises: <b>Word Break</b>, <b>Decode Ways</b>, and any "minimum operations / how many ways to reach a state" problem are built on this same recurrence and bottom-up DP.',
+    "The coin change question: given denominations, what is the <b>minimum number of coins</b> needed to reach a target amount? The recurrence: <code>dp[i] = min(dp[i - coin] + 1)</code> for every <code>coin ≤ i</code>. The table is filled from 0 to the amount, so the time is O(amount × denominations).",
+    "Coins are <b>reusable</b> (unbounded knapsack). Unlike the 0/1 knapsack, there is no need to iterate the capacity backwards to prevent reusing an item. Every coin is available at every amount.",
+    "The <b>counting variant</b> (Coin Change II) asks for the number of distinct combinations. Here the order of loops matters: if coins are in the outer loop, we get combinations (order does not matter); reversed, we would count permutations.",
+    'This pattern generalizes: <b>Word Break</b>, Decode Ways, and any "minimum operations / how many ways to reach a state" problem are built on this same recurrence and bottom-up DP.',
   ],
   code: {
     javascript: `

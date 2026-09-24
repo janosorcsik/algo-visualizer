@@ -9,15 +9,11 @@
   --color-foreground: var(--color-neutral-100);
   --color-foreground-secondary: var(--color-neutral-300);
   --color-foreground-muted: var(--color-neutral-400);
-  --color-foreground-subtle: var(--color-neutral-500);
-  --color-foreground-faded: var(--color-neutral-600);
+  /* Lighter than neutral-500 so small text clears 4.5:1 on neutral-950/900. */
+  --color-foreground-subtle: oklch(0.62 0 0);
   --color-foreground-inverted: var(--color-neutral-950);
   --color-foreground-inverted-hover: var(--color-neutral-200);
   --color-surface: var(--color-neutral-900);
-  --color-badge-blue: color-mix(in srgb, var(--color-blue-600) 15%, transparent);
-  --color-badge-blue-text: var(--color-blue-300);
-  --color-badge-violet: color-mix(in srgb, var(--color-violet-600) 15%, transparent);
-  --color-badge-violet-text: var(--color-violet-300);
   --color-code-string: var(--color-orange-300);
 
   /* Type scale with computed line-heights on the 4px grid (Compass). */
@@ -33,6 +29,12 @@
   --text-2xl--line-height: calc(2 / 1.5);
   --text-3xl: 2rem;
   --text-3xl--line-height: calc(2.5 / 2);
+}
+
+/* `clip` (not `hidden`) keeps position: sticky working on descendants. */
+html,
+body {
+  overflow-x: clip;
 }
 
 /* Superscripts rendered as real digits – sized and raised manually so they
@@ -116,14 +118,14 @@ input[type="range"] {
   }
 }
 input[type="range"]:focus-visible {
-  outline: 2px solid white;
+  outline: 2px solid var(--color-foreground);
   outline-offset: 2px;
   border-radius: 9999px;
 }
 input[type="range"]::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 9999px;
-  background: rgb(255 255 255 / 0.15);
+  background: color-mix(in oklab, var(--color-foreground) 15%, transparent);
 }
 input[type="range"]::-webkit-slider-thumb {
   appearance: none;
@@ -132,27 +134,33 @@ input[type="range"]::-webkit-slider-thumb {
   /* Center the 14px thumb on the 4px track. */
   margin-top: -5px;
   border-radius: 9999px;
-  background: white;
+  background: var(--color-foreground);
   border: 2px solid var(--color-neutral-950);
-  transition: transform 160ms ease-out;
 }
-@media (hover: hover) and (pointer: fine) {
+@media (prefers-reduced-motion: no-preference) {
+  input[type="range"]::-webkit-slider-thumb {
+    transition: transform 160ms ease-out;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   input[type="range"]::-webkit-slider-thumb:hover {
     transform: scale(1.15);
   }
 }
-input[type="range"]::-webkit-slider-thumb:active {
-  transform: scale(0.96);
+@media (prefers-reduced-motion: no-preference) {
+  input[type="range"]::-webkit-slider-thumb:active {
+    transform: scale(0.96);
+  }
 }
 input[type="range"]::-moz-range-track {
   height: 4px;
   border-radius: 9999px;
-  background: rgb(255 255 255 / 0.15);
+  background: color-mix(in oklab, var(--color-foreground) 15%, transparent);
 }
 input[type="range"]::-moz-range-thumb {
   width: 14px;
   height: 14px;
   border-radius: 9999px;
-  background: white;
+  background: var(--color-foreground);
   border: 2px solid var(--color-neutral-950);
 }

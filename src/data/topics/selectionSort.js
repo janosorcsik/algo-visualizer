@@ -53,7 +53,7 @@ function generateSteps() {
           snap(
             a,
             st,
-            `${a[min].value} is smaller — new minimum candidate (index ${min}).`,
+            `${a[min].value} is smaller: new minimum candidate (index ${min}).`,
             {
               pointers: { i, min },
               aux: [{ label: "minimum", value: a[min].value }],
@@ -86,7 +86,11 @@ function generateSteps() {
 
   const allDone = Object.fromEntries(a.map((_, i) => [i, "done"]));
   steps.push(
-    snap(a, allDone, "Done! Every minimum is in place — the array is sorted."),
+    snap(
+      a,
+      allDone,
+      "Done! Every minimum is in place, so the array is sorted.",
+    ),
   );
   return steps;
 }
@@ -97,18 +101,16 @@ export default {
   title: "Selection Sort",
   subtitle:
     "At each step selects the minimum of the unsorted portion and swaps it into place",
-  badges: ["Sorting", "In-place", "Few Swaps"],
   complexity: [
     { operation: "All cases", time: "O(n²)", space: "O(1)" },
     { operation: "Number of swaps", time: "≤ n−1", space: "O(1)" },
   ],
-  patterns: ["Comparison Sort", "Minimum Element"],
   viz: "sort",
   description: [
-    "<b>Selection sort</b> divides the array into a sorted prefix and an unsorted suffix. In iteration <i>i</i> it scans the suffix, finds the <b>minimum</b>, and swaps it into position <i>i</i> — growing the sorted portion by one.",
-    "Unlike bubble sort, selection sort performs <b>at most n−1 swaps</b> — O(n) writes in total. This can matter when writes are expensive (e.g. flash memory) — the number of comparisons, however, is always <code>O(n²)</code>.",
+    "<b>Selection sort</b> divides the array into a sorted prefix and an unsorted suffix. In iteration <i>i</i> it scans the suffix, finds the minimum, and swaps it into position <i>i</i>, growing the sorted portion by one.",
+    "Unlike bubble sort, selection sort performs <b>at most n−1 swaps</b>, or O(n) writes in total. This can matter when writes are expensive (e.g., flash memory). The number of comparisons, however, is always <code>O(n²)</code>.",
     "In its basic form it is <b>not stable</b>: a single swap can change the relative order of equal elements. A stable variant exists but complicates the implementation without improving the complexity.",
-    "It is simple to implement and performs acceptably on very small arrays — although for tiny inputs the standard choice is <b>insertion sort</b>, which is adaptive and does fewer comparisons on average (this is what library sorts use as their small-array base case).",
+    "It is simple to implement and performs acceptably on very small arrays, although for tiny inputs the standard choice is <b>insertion sort</b>, which is adaptive and does fewer comparisons on average (this is what library sorts use as their small-array base case).",
   ],
   code: {
     javascript: `

@@ -12,7 +12,7 @@ function Chip({ item, state }) {
       layoutId={item.id}
       transition={SPRING}
       className={cn(
-        "flex size-10 items-center justify-center rounded-lg font-mono text-sm tabular-nums",
+        "flex size-10 items-center justify-center rounded-lg text-sm tabular-nums",
         ITEM_STATE[state] ??
           "bg-white/5 text-neutral-300 inset-ring inset-ring-white/10",
       )}
@@ -43,7 +43,7 @@ export default function BucketViz({ step }) {
   return (
     <div className="flex flex-col items-center gap-6">
       <div className="flex flex-col items-center gap-1">
-        <span className="text-xs text-neutral-500 lowercase">input</span>
+        <span className="text-xs text-foreground-subtle">Input</span>
         <div className="flex gap-1.5">
           {input.map((item, i) => (
             <Slot key={item?.id ?? `in-${i}`} item={item} states={states} />
@@ -61,7 +61,7 @@ export default function BucketViz({ step }) {
               className={cn(
                 "flex min-h-46 w-13 flex-col-reverse items-center gap-1 rounded-t-sm rounded-b-xl border-x border-b p-1.5 transition-colors duration-200",
                 b.id === activeBucket
-                  ? "border-amber-400/60 bg-amber-400/5"
+                  ? "border-amber-400/50 bg-amber-500/5"
                   : "border-white/15 bg-white/2",
               )}
             >
@@ -69,7 +69,7 @@ export default function BucketViz({ step }) {
                 <Chip key={item.id} item={item} state={states[item.id]} />
               ))}
             </div>
-            <span className="font-mono text-xs text-neutral-500 tabular-nums">
+            <span className="text-xs text-foreground-subtle tabular-nums">
               {b.range}
             </span>
           </div>
@@ -82,14 +82,14 @@ export default function BucketViz({ step }) {
             <Slot key={item?.id ?? `out-${i}`} item={item} states={states} />
           ))}
         </div>
-        <span className="text-xs text-neutral-500 lowercase">output</span>
+        <span className="text-xs text-foreground-subtle">Output</span>
       </div>
 
       <Legend
         items={[
           ["var(--color-amber-400)", "current"],
-          ["var(--color-blue-400)", "in bucket sort"],
-          ["var(--color-emerald-500)", "sorted"],
+          ["var(--color-neutral-400)", "in bucket sort"],
+          ["var(--color-emerald-400)", "sorted"],
         ]}
       />
     </div>

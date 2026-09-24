@@ -1,5 +1,5 @@
-const SRC = "horse"; // rows — the word we transform
-const DST = "ros"; // columns — the word we want to obtain
+const SRC = "horse"; // rows: the word we transform
+const DST = "ros"; // columns: the word we want to obtain
 
 function generateSteps() {
   const steps = [];
@@ -70,7 +70,7 @@ function generateSteps() {
               value: `dp[${i}][${j}] = dp[${i - 1}][${j - 1}] = ${dp[i][j]}`,
             },
           ],
-          message: `'${a}' == '${b}' — free copy! No operation needed: dp[${i}][${j}] = ${dp[i][j]} (diagonal).`,
+          message: `'${a}' == '${b}': free copy! No operation needed: dp[${i}][${j}] = ${dp[i][j]} (diagonal).`,
         });
       } else {
         const replace = dp[i - 1][j - 1];
@@ -100,7 +100,7 @@ function generateSteps() {
               value: `dp[${i}][${j}] = 1 + min(${replace}, ${del}, ${ins}) = ${dp[i][j]}`,
             },
           ],
-          message: `'${a}' ≠ '${b}' → 1 + min(replace ${replace}, delete ${del}, insert ${ins}) = ${dp[i][j]} — cheapest: ${op}.`,
+          message: `'${a}' ≠ '${b}' → 1 + min(replace ${replace}, delete ${del}, insert ${ins}) = ${dp[i][j]}. Cheapest: ${op}.`,
         });
       }
     }
@@ -122,7 +122,6 @@ export default {
   title: "Edit Distance (Levenshtein)",
   subtitle:
     "What is the minimum number of insert / delete / replace operations to turn one word into another?",
-  badges: ["2D DP table", "Three-way choice"],
   complexity: [
     { operation: "2D tabulation", time: "O(m·n)", space: "O(m·n)" },
     { operation: "Two-row optimization", time: "O(m·n)", space: "O(n)" },
@@ -132,13 +131,12 @@ export default {
       space: "O(m·n)",
     },
   ],
-  patterns: ["2D DP", "Two-string DP"],
   viz: "matrix",
   matrixMode: "values",
   description: [
-    "<b>Levenshtein distance</b> extends the two-string DP idea with a three-way choice: <code>dp[i][j]</code> is the minimum number of edits to turn the first <code>i</code> chars of the source into the first <code>j</code> chars of the target. If the current characters <b>match</b>, they cost nothing: <code>dp[i][j] = dp[i-1][j-1]</code>. Otherwise pay 1 for the cheapest option: <code>1 + min(replace = dp[i-1][j-1], delete = dp[i-1][j], insert = dp[i][j-1])</code>.",
-    "<b>When to use?</b> Any problem about transforming one sequence into another with unit-cost operations: spell checking, diff tools, fuzzy search, DNA alignment. Variants only change the cost function — LC 712 charges ASCII values instead of 1, LC 161 asks whether the distance is exactly 1 (solvable in O(n) without a table).",
-    "<b>Pitfalls:</b> the base cases matter — <code>dp[0][j] = j</code> (j inserts) and <code>dp[i][0] = i</code> (i deletes), not zeros like in LCS. And remember which axis is which: <i>delete</i> consumes a source char (move up), <i>insert</i> produces a target char (move left) — mixing them up gives a table that is silently transposed.",
+    "<b>Levenshtein distance</b> extends the two-string DP idea with a three-way choice: <code>dp[i][j]</code> is the minimum number of edits to turn the first <code>i</code> chars of the source into the first <code>j</code> chars of the target. If the current characters match, they cost nothing: <code>dp[i][j] = dp[i-1][j-1]</code>. Otherwise pay 1 for the cheapest option: <code>1 + min(replace = dp[i-1][j-1], delete = dp[i-1][j], insert = dp[i][j-1])</code>.",
+    "<b>When to use?</b> Any problem about transforming one sequence into another with unit-cost operations: spell checking, diff tools, fuzzy search, DNA alignment. Variants only change the cost function: LC 712 charges ASCII values instead of 1, and LC 161 asks whether the distance is exactly 1 (solvable in O(n) without a table).",
+    "<b>Pitfalls:</b> the base cases matter. They are <code>dp[0][j] = j</code> (j inserts) and <code>dp[i][0] = i</code> (i deletes), not zeros like in LCS. Also remember which axis is which: <i>delete</i> consumes a source char (move up), and <i>insert</i> produces a target char (move left). Mixing them up gives a table that is silently transposed.",
   ],
   code: {
     javascript: `

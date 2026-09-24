@@ -26,10 +26,10 @@ function generateSteps() {
     grid: buildGrid(),
     aux: [{ label: "string", value: `"${S}"` }],
     message:
-      "dp[i][j] answers: is the substring s[i..j] a palindrome? Rows are start indices, columns are end indices — only the upper triangle matters (i ≤ j).",
+      "dp[i][j] answers: is the substring s[i..j] a palindrome? Rows are start indices, columns are end indices. Only the upper triangle matters (i ≤ j).",
   });
 
-  // Length 1: every single character is a palindrome — one step.
+  // Length 1: every single character is a palindrome (one step).
   const diagStates = {};
   for (let i = 0; i < n; i++) {
     dp[i][i] = true;
@@ -40,7 +40,7 @@ function generateSteps() {
     cellState: { ...diagStates },
     aux: [{ label: "formula", value: "dp[i][i] = true" }],
     message:
-      "Base case: every 1-character substring is a palindrome — the diagonal fills with ✓.",
+      "Base case: every 1-character substring is a palindrome, so the diagonal fills with ✓.",
   });
 
   // Length 2 and up.
@@ -92,7 +92,7 @@ function generateSteps() {
       { label: "longest palindrome", value: `"${S.slice(bi, bj + 1)}"` },
       { label: "range", value: `[${bi}, ${bj}]` },
     ],
-    message: `Done! The longest palindromic substring is "${S.slice(bi, bj + 1)}" (s[${bi}..${bj}], length ${bj - bi + 1}). ("ABA" ties — we keep the first one found.)`,
+    message: `Done! The longest palindromic substring is "${S.slice(bi, bj + 1)}" (s[${bi}..${bj}], length ${bj - bi + 1}). ("ABA" ties; we keep the first one found.)`,
   });
 
   return steps;
@@ -103,21 +103,19 @@ export default {
   category: "Dynamic Programming",
   title: "Longest Palindromic Substring",
   subtitle:
-    "Interval DP — a substring is a palindrome if its ends match and its inside is one",
-  badges: ["Interval DP", "Upper triangle"],
+    "Interval DP: a substring is a palindrome if its ends match and its inside is one",
   complexity: [
     { operation: "DP table", time: "O(n²)", space: "O(n²)" },
     { operation: "Expand around center", time: "O(n²)", space: "O(1)" },
     { operation: "Manacher's algorithm", time: "O(n)", space: "O(n)" },
   ],
-  patterns: ["Interval DP", "Palindromes", "Two-pointer expansion"],
   viz: "matrix",
   matrixMode: "values",
   description: [
-    "<b>Interval DP over one string:</b> <code>dp[i][j]</code> is true when the substring <code>s[i..j]</code> is a palindrome. Since <code>i ≤ j</code>, only the <b>upper triangle</b> of the table is used.",
-    "The recurrence peels the palindrome like an onion: <code>s[i..j]</code> is a palindrome iff its two ends match (<code>s[i] == s[j]</code>) <b>and</b> the inside <code>s[i+1..j-1]</code> is a palindrome. That inner cell sits one step <i>down-left</i> diagonally — so we fill the table by increasing substring <b>length</b>, never by rows.",
+    "<b>Interval DP over one string:</b> <code>dp[i][j]</code> is true when the substring <code>s[i..j]</code> is a palindrome. Since <code>i ≤ j</code>, only the upper triangle of the table is used.",
+    "The recurrence peels the palindrome like an onion: <code>s[i..j]</code> is a palindrome iff its two ends match (<code>s[i] == s[j]</code>) and the inside <code>s[i+1..j-1]</code> is a palindrome. That inner cell sits one step <i>down-left</i> diagonally, so we fill the table by increasing substring <b>length</b>, never by rows.",
     "Base cases: every 1-character substring is a palindrome (the ✓ diagonal), and a 2-character one is a palindrome iff the two characters are equal.",
-    "The DP table costs <code>O(n²)</code> time and space. The <b>expand-around-center</b> trick achieves the same time with O(1) space, and <b>Manacher's algorithm</b> gets it down to O(n) — but the table version generalizes best (e.g. counting palindromic substrings, palindrome partitioning).",
+    "The DP table costs <code>O(n²)</code> time and space. The <b>expand-around-center</b> trick achieves the same time with O(1) space, and Manacher's algorithm gets it down to O(n). However, the table version generalizes best (e.g. counting palindromic substrings, palindrome partitioning).",
   ],
   code: {
     javascript: `

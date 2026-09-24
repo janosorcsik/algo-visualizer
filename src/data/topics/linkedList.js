@@ -31,7 +31,7 @@ function generateSteps() {
     states[curr] = "curr";
     snap(
       { prev, curr, next },
-      `next = curr.next (${next !== null ? VALUES[next] : "null"}) — save it so we don’t lose the rest of the list.`,
+      `next = curr.next (${next !== null ? VALUES[next] : "null"}). Save it so we don't lose the rest of the list.`,
     );
 
     if (curr > 0) {
@@ -60,7 +60,7 @@ function generateSteps() {
 
   snap(
     { prev },
-    `Done! The new head is node ${VALUES[prev]}, every arrow has been reversed: ${[...VALUES].reverse().join(" → ")}.`,
+    `Done! The new head is node ${VALUES[prev]} and every arrow has been reversed: ${[...VALUES].reverse().join(" → ")}.`,
   );
   return steps;
 }
@@ -69,20 +69,18 @@ export default {
   id: "linked-list-reverse",
   category: "Linked Lists",
   title: "Reverse Linked List",
-  subtitle: "Reverse Linked List – iteratively, with three pointers",
-  badges: ["prev / curr / next", "In-place, O(1) space"],
+  subtitle: "Reverse Linked List: iteratively, with three pointers",
   complexity: [
     { operation: "Access by index", time: "O(n)", space: "O(1)" },
     { operation: "Insert at head", time: "O(1)", space: "O(1)" },
     { operation: "Delete (given previous node)", time: "O(1)", space: "O(1)" },
     { operation: "Search", time: "O(n)", space: "O(1)" },
   ],
-  patterns: ["Fast & Slow Pointers", "Reverse in-place", "Merge"],
   viz: "linkedlist",
   description: [
-    "A <b>linked list</b> consists of nodes that each store a value and a <code>next</code> pointer. The classic reversal trick uses <b>three pointers</b>: <code>prev</code>, <code>curr</code> and <code>next</code> — at each step we reverse <code>curr.next</code> to point at <code>prev</code>, but first we save the continuation in <code>next</code>, otherwise we lose the rest of the list.",
-    "<b>Dummy node trick:</b> in many list problems, a fake head node (<code>dummy.next = head</code>) eliminates many null checks — just remember that at the end the real head is <code>dummy.next</code>!",
-    "<b>Partial reversal</b> (LeetCode 92) recipe: 1) find the section boundaries, 2) cut it out, 3) reverse it, 4) stitch it back. <b>Related pattern:</b> fast/slow pointers (Floyd’s cycle detection, middle of the list).",
+    "A <b>linked list</b> consists of nodes that each store a value and a <code>next</code> pointer. The classic reversal trick uses three pointers: <code>prev</code>, <code>curr</code> and <code>next</code>. At each step we reverse <code>curr.next</code> to point at <code>prev</code>, but first we save the continuation in <code>next</code>; otherwise we lose the rest of the list.",
+    "<b>Dummy node trick:</b> in many list problems, a fake head node (<code>dummy.next = head</code>) eliminates many null checks. Just remember that at the end the real head is <code>dummy.next</code>!",
+    "<b>Partial reversal</b> (LeetCode 92) recipe: 1) find the section boundaries, 2) cut it out, 3) reverse it, 4) stitch it back. Related pattern: fast/slow pointers (Floyd's cycle detection, middle of the list).",
   ],
   code: {
     javascript: `

@@ -34,7 +34,7 @@ function generateSteps() {
 
     if (merged.length === 0) {
       snap(
-        `First interval [${start},${end}] — added to the result; nothing to compare it with yet.`,
+        `First interval [${start},${end}] is added to the result. There is nothing to compare it with yet.`,
       );
       merged.push([start, end]);
       states[i] = "done";
@@ -79,19 +79,17 @@ export default {
   id: "merge-intervals",
   category: "Array Patterns",
   title: "Merge Intervals",
-  subtitle: "Merge Intervals – merging overlapping segments after sorting",
-  badges: ["Sort + one pass", "Interval pattern"],
+  subtitle: "Merge Intervals: merging overlapping segments after sorting",
   complexity: [
     { operation: "Sort by start point", time: "O(n log n)", space: "O(log n)" },
     { operation: "Merge pass", time: "O(n)", space: "O(n)" },
     { operation: "Total", time: "O(n log n)", space: "O(n)" },
   ],
-  patterns: ["Sort + Sweep", "Intervals"],
   viz: "intervals",
   range: [0, 18],
   description: [
-    "The first and most important step of <b>interval merging</b> is <b>sorting by start point</b> — this ensures any overlap can only occur with the immediately preceding (last merged) interval. The example input is already sorted.",
-    "Then a single pass: if the current interval’s start is <code>≤</code> the last merged interval’s end, they <b>overlap</b> → extend the end (<code>max</code>). Otherwise, the current interval is added as a new, separate entry.",
+    "The first and most important step of interval merging is <b>sorting by start point</b>. This ensures any overlap can only occur with the immediately preceding (last merged) interval. The example input is already sorted.",
+    "Then a single pass: if the current interval's start is <code>≤</code> the last merged interval's end, they <b>overlap</b> → extend the end (<code>max</code>). Otherwise, the current interval is added as a new, separate entry.",
     '<b>When to use?</b> Calendar/availability, scheduling, "how many rooms are needed" problems. Related patterns: sweep line with event points (253) and intersection of two sorted interval lists with two pointers (986).',
   ],
   code: {

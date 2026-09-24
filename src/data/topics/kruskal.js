@@ -115,7 +115,7 @@ function generateSteps() {
       nodeState[a] = "visited";
       nodeState[b] = "visited";
       snap(
-        `Same root (${ra}) → REJECT ${a}–${b}: both endpoints are already connected, this edge would close a cycle.`,
+        `Same root (${ra}) → REJECT ${a}–${b}: both endpoints are already connected, so this edge would close a cycle.`,
       );
     }
 
@@ -127,7 +127,7 @@ function generateSteps() {
       idx = -1;
       for (const id of nodes) nodeState[id] = "done";
       snap(
-        `We have V−1 = ${treeEdges} tree edges → the MST is complete, remaining edges (${skipped}) are skipped. Total weight: ${treeWeight}.`,
+        `We have V−1 = ${treeEdges} tree edges → the MST is complete. The remaining edges (${skipped}) are skipped. Total weight: ${treeWeight}.`,
       );
       return steps;
     }
@@ -141,7 +141,6 @@ export default {
   category: "Graphs",
   title: "Minimum Spanning Tree (Kruskal)",
   subtitle: "Cheapest edges first, cycles rejected with union-find",
-  badges: ["Greedy", "Union-Find", "Edge sorting"],
   complexity: [
     { operation: "Sort edges", time: "O(E log E)", space: "O(E)" },
     {
@@ -151,13 +150,12 @@ export default {
     },
     { operation: "Total", time: "O(E log E)", space: "O(V + E)" },
   ],
-  patterns: ["Minimum Spanning Tree", "Greedy on Edges", "Union-Find"],
   viz: "graph",
   graph: GRAPH,
   description: [
-    "A <b>minimum spanning tree (MST)</b> connects all V nodes with exactly <b>V−1 edges</b> of minimum total weight. <b>Kruskal’s algorithm</b> is greedy on edges: sort every edge by weight, then take them cheapest-first — <b>accept</b> an edge if it connects two different components, <b>reject</b> it if its endpoints are already connected (it would close a cycle).",
-    "The component check is exactly what <b>union-find</b> is built for: <code>find(a) === find(b)</code> means the edge would create a cycle; otherwise <code>union(a, b)</code> merges the two trees. The greedy choice is safe by the <b>cut property</b>: the cheapest edge crossing any cut between components always belongs to some MST. You can <b>stop early</b> once V−1 edges are accepted.",
-    '<b>When to use?</b> Kruskal shines on <b>sparse graphs</b> and when edges are given as a list (e.g. "connect all points at minimum cost"). <b>Pitfalls:</b> forgetting the V−1 early exit, and using it on a <b>disconnected</b> graph — then no spanning tree exists (you end with fewer than V−1 edges; check for it!). For dense graphs given as an adjacency matrix, Prim’s O(V²) variant can be faster.',
+    "A <b>minimum spanning tree (MST)</b> connects all V nodes with exactly V−1 edges of minimum total weight. Kruskal's algorithm is greedy on edges: sort every edge by weight, then take them cheapest-first. Accept an edge if it connects two different components, and reject it if its endpoints are already connected (it would close a cycle).",
+    "The component check is exactly what <b>union-find</b> is built for: <code>find(a) === find(b)</code> means the edge would create a cycle; otherwise <code>union(a, b)</code> merges the two trees. The greedy choice is safe by the cut property: the cheapest edge crossing any cut between components always belongs to some MST. You can stop early once V−1 edges are accepted.",
+    '<b>When to use?</b> Kruskal shines on sparse graphs and when edges are given as a list (e.g. "connect all points at minimum cost"). Pitfalls: forgetting the V−1 early exit, and using it on a disconnected graph, where no spanning tree exists (you end with fewer than V−1 edges; check for it!). For dense graphs given as an adjacency matrix, Prim\'s O(V²) variant can be faster.',
   ],
   code: {
     javascript: `

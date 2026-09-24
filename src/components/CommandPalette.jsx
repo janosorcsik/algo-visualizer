@@ -87,7 +87,8 @@ export default function CommandPalette({ open, topics, onSelect, onClose }) {
               exit={{ opacity: 0, transform: "scale(0.97)" }}
               transition={{ duration: 0.15, ease: "easeOut" }}
             >
-              <div className="flex items-center gap-2 border-b border-white/10 px-4">
+              {/* The ring sits on the row (inside the rounded panel) instead of the bare input. */}
+              <div className="flex items-center gap-2 rounded-t-xl border-b border-white/10 px-4 focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-foreground">
                 <svg
                   viewBox="0 0 16 16"
                   className="size-4 shrink-0 fill-foreground-subtle"
@@ -116,7 +117,7 @@ export default function CommandPalette({ open, topics, onSelect, onClose }) {
                   aria-label="Search topics"
                   className="w-full bg-transparent py-3 text-sm text-foreground outline-none placeholder:text-foreground-subtle"
                 />
-                <kbd className="rounded border border-white/10 px-1.5 py-0.5 font-mono text-[11px] text-foreground-subtle">
+                <kbd className="rounded border border-white/10 px-1.5 py-0.5 text-[11px] text-foreground-subtle">
                   esc
                 </kbd>
               </div>
@@ -156,7 +157,7 @@ export default function CommandPalette({ open, topics, onSelect, onClose }) {
                   role="status"
                   className="px-4 py-6 text-center text-sm text-foreground-subtle"
                 >
-                  No results for “{query}”
+                  No results for "{query}"
                 </p>
               )}
             </m.div>

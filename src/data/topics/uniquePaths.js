@@ -23,7 +23,7 @@ function generateSteps() {
     ),
     aux: [{ label: "formula", value: "dp[0][c] = 1" }],
     message:
-      "First row: every cell can be reached by stepping right only — 1 way.",
+      "First row: every cell can be reached by stepping right only, so there is 1 way.",
   });
 
   // First column: moving only down, there is also exactly one path.
@@ -35,7 +35,7 @@ function generateSteps() {
     ),
     aux: [{ label: "formula", value: "dp[r][0] = 1" }],
     message:
-      "First column: every cell can be reached by stepping down only — 1 way.",
+      "First column: every cell can be reached by stepping down only, so there is 1 way.",
   });
 
   for (let r = 1; r < ROWS; r++) {
@@ -72,22 +72,20 @@ function generateSteps() {
 export default {
   id: "unique-paths",
   category: "Dynamic Programming",
-  title: "2D DP — Unique Paths",
+  title: "2D DP: Unique Paths",
   subtitle:
     "How many paths can the robot take to reach the bottom-right corner of the grid?",
-  badges: ["2D DP table", "Grid traversal"],
   complexity: [
     { operation: "2D tabulation", time: "O(R·C)", space: "O(R·C)" },
     { operation: "Row-optimized DP", time: "O(R·C)", space: "O(C)" },
     { operation: "Combinatorial formula", time: "O(min(R, C))", space: "O(1)" },
   ],
-  patterns: ["2D DP", "Grid Paths"],
   viz: "matrix",
   matrixMode: "values",
   description: [
-    "The <b>two-dimensional DP</b> is a natural fit for grids: let <code>dp[r][c]</code> be the number of ways to reach the given cell. Since the robot can only move <b>right or down</b>, every cell can be entered from exactly two directions: <code>dp[r][c] = dp[r-1][c] + dp[r][c-1]</code>.",
+    "The <b>two-dimensional DP</b> is a natural fit for grids: let <code>dp[r][c]</code> be the number of ways to reach the given cell. Since the robot can only move right or down, every cell can be entered from exactly two directions: <code>dp[r][c] = dp[r-1][c] + dp[r][c-1]</code>.",
     "The <b>base cases</b> are the first row and first column: they can only be reached in one way (all the way right, or all the way down respectively), so every cell there holds <code>1</code>. Filling the table row by row ensures every required value is already computed when needed.",
-    "<b>Space optimization:</b> a cell only uses its own row and the row above it, so storing <i>a single row</i> is enough: <code>row[c] += row[c-1]</code> updated each row — this reduces memory from O(R·C) to <b>O(C)</b>. This trick works for almost every grid-based DP.",
+    "<b>Space optimization:</b> a cell only uses its own row and the row above it, so storing <i>a single row</i> is enough: <code>row[c] += row[c-1]</code> updated each row. This reduces memory from O(R·C) to O(C). This trick works for almost every grid-based DP.",
   ],
   code: {
     javascript: `

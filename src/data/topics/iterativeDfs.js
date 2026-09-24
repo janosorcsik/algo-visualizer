@@ -36,11 +36,11 @@ function generateSteps() {
       if (order.length === Object.keys(GRAPH.nodes).length) {
         stack.length = 0;
         snap(
-          `Pop ${node} — already visited. Every node is visited, so the remaining stale stack entries are all skipped.`,
+          `Pop ${node}: already visited. Every node is visited, so the remaining stale stack entries are all skipped.`,
         );
         break;
       }
-      snap(`Pop ${node} — already visited, skip it. (Stale stack entry.)`);
+      snap(`Pop ${node}: already visited, skip it. (Stale stack entry.)`);
       continue;
     }
 
@@ -57,7 +57,7 @@ function generateSteps() {
     }
 
     snap(
-      `Pop ${node}${from ? ` (reached from ${from})` : ""} — visit it, then ${
+      `Pop ${node}${from ? ` (reached from ${from})` : ""}: visit it, then ${
         pushed.length > 1
           ? `push its unvisited neighbors ${pushed.join(", ")} onto the stack (reverse order).`
           : pushed.length
@@ -69,7 +69,7 @@ function generateSteps() {
   }
 
   snap(
-    `Done! Visit order: ${order.join(" → ")} — identical to the recursive DFS, but the stack is explicit.`,
+    `Done! Visit order: ${order.join(" → ")}, identical to the recursive DFS, but the stack is explicit.`,
   );
 
   return steps;
@@ -80,22 +80,19 @@ export default {
   category: "Graphs",
   title: "Iterative DFS (Stack)",
   subtitle: "Depth-first search with an explicit stack instead of recursion",
-  badges: ["No recursion", "Explicit stack"],
   complexity: [
     {
       operation: "Traversal",
       time: "O(V + E)",
       space: "O(E) stack + O(V) visited",
     },
-    { operation: "Push / pop", time: "O(1)", space: "O(1)" },
   ],
-  patterns: ["Graph Traversal", "Explicit Stack", "Recursion Elimination"],
   viz: "graph",
   graph: GRAPH,
   description: [
-    "<b>Iterative DFS</b> does exactly what recursive DFS does, but replaces the call stack with an <b>explicit stack</b> data structure: pop a node, visit it, push its unvisited neighbors.",
-    "Why bother? Deep graphs can blow the call stack with recursion (stack overflow), while an explicit stack lives on the heap. It also makes the traversal state <i>visible and pausable</i> — handy for step-by-step processing.",
-    "One subtlety: a node can be pushed <i>multiple times</i> before it is visited (from different neighbors). That is why we check <code>visited</code> on <b>pop</b> and simply skip stale entries. To match the recursive visit order, neighbors are pushed in <i>reverse</i> sorted order so the smallest is popped first.",
+    "<b>Iterative DFS</b> does exactly what recursive DFS does, but replaces the call stack with an explicit stack data structure: pop a node, visit it, push its unvisited neighbors.",
+    "Why bother? Deep graphs can blow the call stack with recursion (stack overflow), while an explicit stack lives on the heap. It also makes the traversal state <i>visible and pausable</i>, which is handy for step-by-step processing.",
+    "One subtlety: a node can be pushed <i>multiple times</i> before it is visited (from different neighbors). That is why we check <code>visited</code> on <b>pop</b> and skip stale entries. To match the recursive visit order, neighbors are pushed in <i>reverse</i> sorted order so the smallest is popped first.",
   ],
   code: {
     javascript: `

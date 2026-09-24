@@ -17,7 +17,7 @@ function generateSteps() {
     states: { 0: "current" },
     aux: [{ label: "formula", value: "dp[0] = 1 (base case)" }],
     message:
-      "Base case: dp[0] = 1 — there is exactly 1 way to stand on the ground floor.",
+      "Base case: dp[0] = 1. There is exactly 1 way to stand on the ground floor.",
   });
 
   dp[1] = 1;
@@ -27,7 +27,7 @@ function generateSteps() {
     states: { 1: "current" },
     aux: [{ label: "formula", value: "dp[1] = 1 (base case)" }],
     message:
-      "Base case: dp[1] = 1 — stair 1 can only be reached with a single step of 1.",
+      "Base case: dp[1] = 1. Stair 1 can only be reached with a single step of 1.",
   });
 
   for (let i = 2; i <= N; i++) {
@@ -59,20 +59,18 @@ function generateSteps() {
 export default {
   id: "climbing-stairs",
   category: "Dynamic Programming",
-  title: "DP basics — Climbing Stairs",
+  title: "DP basics: Climbing Stairs",
   subtitle: "Climbing Stairs – the first dynamic programming problem",
-  badges: ["Tabulation", "Fibonacci pattern"],
   complexity: [
     { operation: "Naive recursion", time: "O(2ⁿ)", space: "O(n) call stack" },
-    { operation: "Memoisation", time: "O(n)", space: "O(n)" },
+    { operation: "Memoization", time: "O(n)", space: "O(n)" },
     { operation: "Tabulation (space-optimized)", time: "O(n)", space: "O(1)" },
   ],
-  patterns: ["Memoisation", "1D DP", "Space Optimisation"],
   viz: "array",
   description: [
-    "The essence of <b>dynamic programming</b> is recognising <b>overlapping subproblems</b>: the number of ways to reach stair <code>n</code> comes from the solutions for stairs <code>n−1</code> and <code>n−2</code>. Naive recursion would recompute the same subproblems an exponential number of times.",
-    "Two remedies exist: <b>memoization</b> (top-down: recursion + cache) and <b>tabulation</b> (bottom-up: filling the DP table from the ground up). The visualization shows tabulation: <code>dp[i] = dp[i-1] + dp[i-2]</code>.",
-    "Does the formula look familiar? This is exactly the <b>Fibonacci sequence</b> — Climbing Stairs is Fibonacci in disguise. Since only the last two values are needed, the table can be replaced with two variables: <b>O(1)</b> space.",
+    "The essence of <b>dynamic programming</b> is recognizing overlapping subproblems: the number of ways to reach stair <code>n</code> comes from the solutions for stairs <code>n−1</code> and <code>n−2</code>. Naive recursion would recompute the same subproblems an exponential number of times.",
+    "Two remedies exist: <b>memoization</b> (top-down: recursion + cache) and tabulation (bottom-up: filling the DP table from the ground up). The visualization shows tabulation: <code>dp[i] = dp[i-1] + dp[i-2]</code>.",
+    "Does the formula look familiar? Climbing Stairs is the <b>Fibonacci sequence</b> in disguise. Since only the last two values are needed, the table can be replaced with two variables: O(1) space.",
   ],
   code: {
     javascript: `

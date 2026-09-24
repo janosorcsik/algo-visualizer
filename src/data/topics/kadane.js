@@ -32,7 +32,7 @@ function generateSteps() {
         window: [start, i - 1],
         states: discarded,
         aux: aux(),
-        message: `Current sum ${cur} < 0 — it can only hurt us. Discard it; a new subarray starts at ${i}.`,
+        message: `Current sum ${cur} < 0, so it can only hurt us. Discard it; a new subarray starts at ${i}.`,
       });
       cur = 0;
       start = i;
@@ -85,18 +85,15 @@ function generateSteps() {
 export default {
   id: "kadane",
   category: "Array Patterns",
-  title: "Kadane’s Algorithm",
-  subtitle: "Maximum Subarray – largest sum subarray in one pass",
-  badges: ["O(n) in one pass", "DP idea"],
+  title: "Kadane's Algorithm",
+  subtitle: "Maximum Subarray: the largest-sum subarray in one pass",
   complexity: [
     { operation: "One pass", time: "O(n)", space: "O(1)" },
     { operation: "Naive (every subarray)", time: "O(n²)", space: "O(1)" },
-    { operation: "Reconstruction with indices", time: "O(n)", space: "O(1)" },
   ],
-  patterns: ["Kadane’s Algorithm", "Running Maximum"],
   viz: "array",
   description: [
-    "<b>Kadane’s algorithm</b> finds the contiguous subarray with the largest sum. The key insight: if the accumulated sum so far is <b>negative</b>, it can only drag down any continuation — better to discard it and restart at the current element.",
+    "<b>Kadane's algorithm</b> finds the contiguous subarray with the largest sum. If the accumulated sum so far is negative, it can only drag down any continuation, so it is better to discard it and restart at the current element.",
     "At each step two values are updated: <code>cur = max(nums[i], cur + nums[i])</code> (the best subarray ending at <i>i</i>) and <code>best = max(best, cur)</code>. This is effectively <b>dynamic programming</b> with O(1) space.",
     '<b>When to use?</b> For "maximum/minimum sum (or product) subarray" problems. Variations: for products you need both min and max (152); for circular arrays the minimum subarray trick helps (918).',
   ],

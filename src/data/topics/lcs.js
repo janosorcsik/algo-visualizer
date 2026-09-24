@@ -40,7 +40,7 @@ function generateSteps() {
     cellState: baseState,
     aux: [{ label: "base case", value: "dp[0][*] = dp[*][0] = 0" }],
     message:
-      "Base cases: row 0 and column 0 are all 0 — an empty prefix has no common subsequence with anything.",
+      "Base cases: row 0 and column 0 are all 0. An empty prefix has no common subsequence with anything.",
   });
 
   for (let i = 1; i <= m; i++) {
@@ -63,7 +63,7 @@ function generateSteps() {
               value: `dp[${i}][${j}] = dp[${i - 1}][${j - 1}] + 1 = ${dp[i][j]}`,
             },
           ],
-          message: `'${a}' == '${b}' — match! Extend the diagonal: dp[${i}][${j}] = ${dp[i - 1][j - 1]} + 1 = ${dp[i][j]}.`,
+          message: `'${a}' == '${b}': match! Extend the diagonal: dp[${i}][${j}] = ${dp[i - 1][j - 1]} + 1 = ${dp[i][j]}.`,
         });
       } else {
         dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
@@ -82,7 +82,7 @@ function generateSteps() {
               value: `dp[${i}][${j}] = max(${dp[i - 1][j]}, ${dp[i][j - 1]}) = ${dp[i][j]}`,
             },
           ],
-          message: `'${a}' ≠ '${b}' — skip one char: take max(top ${dp[i - 1][j]}, left ${dp[i][j - 1]}) = ${dp[i][j]}.`,
+          message: `'${a}' ≠ '${b}': skip one char and take max(top ${dp[i - 1][j]}, left ${dp[i][j - 1]}) = ${dp[i][j]}.`,
         });
       }
     }
@@ -108,7 +108,7 @@ function generateSteps() {
         grid: buildGrid(),
         cellState: { ...pathState, [key(i, j)]: "current" },
         aux: [{ label: "LCS so far", value: lcs.join("") }],
-        message: `(${i},${j}): '${S1[i - 1]}' matched here — it is part of the LCS. Move diagonally up-left.`,
+        message: `(${i},${j}): '${S1[i - 1]}' matched here, so it is part of the LCS. Move diagonally up-left.`,
       });
       i--;
       j--;
@@ -138,7 +138,6 @@ export default {
   title: "Longest Common Subsequence",
   subtitle:
     "What is the longest sequence of characters that appears (in order, not necessarily contiguously) in both strings?",
-  badges: ["2D DP table", "Two-string DP"],
   complexity: [
     { operation: "2D tabulation", time: "O(m·n)", space: "O(m·n)" },
     {
@@ -148,13 +147,12 @@ export default {
     },
     { operation: "Reconstructing the LCS", time: "O(m + n)", space: "O(m·n)" },
   ],
-  patterns: ["2D DP", "Two-string DP"],
   viz: "matrix",
   matrixMode: "values",
   description: [
-    "<b>LCS</b> is the prototype of all <i>two-string DP</i> problems: <code>dp[i][j]</code> = length of the LCS of the first <code>i</code> chars of <code>s1</code> and the first <code>j</code> chars of <code>s2</code>. If the last characters <b>match</b>, they extend the LCS: <code>dp[i][j] = dp[i-1][j-1] + 1</code>. Otherwise one of them must be skipped: <code>dp[i][j] = max(dp[i-1][j], dp[i][j-1])</code>.",
-    "<b>When to use?</b> Whenever a problem compares two sequences and asks for a longest shared structure, minimum deletions to make them equal (LC 583), or a shortest supersequence (LC 1092) — all of these reduce to LCS. The answer to LC 583 is <code>m + n − 2·LCS</code>, a one-line corollary.",
-    "<b>Pitfalls:</b> the table has <code>(m+1)×(n+1)</code> entries because of the empty-prefix row/column — off-by-one errors between string index <code>i-1</code> and table index <code>i</code> are the classic bug. Also, a <i>subsequence</i> keeps relative order but need not be contiguous — do not confuse it with a sub<b>string</b> (which has a different recurrence).",
+    "<b>LCS</b> is the prototype of all <i>two-string DP</i> problems: <code>dp[i][j]</code> = length of the LCS of the first <code>i</code> chars of <code>s1</code> and the first <code>j</code> chars of <code>s2</code>. If the last characters match, they extend the LCS: <code>dp[i][j] = dp[i-1][j-1] + 1</code>. Otherwise one of them must be skipped: <code>dp[i][j] = max(dp[i-1][j], dp[i][j-1])</code>.",
+    "<b>When to use?</b> Whenever a problem compares two sequences and asks for a longest shared structure, minimum deletions to make them equal (LC 583), or a shortest supersequence (LC 1092). All of these reduce to LCS. The answer to LC 583 is <code>m + n − 2·LCS</code>, a one-line corollary.",
+    "<b>Pitfalls:</b> the table has <code>(m+1)×(n+1)</code> entries because of the empty-prefix row/column. Off-by-one errors between string index <code>i-1</code> and table index <code>i</code> are the classic bug. Also, a <i>subsequence</i> keeps relative order but need not be contiguous. Do not confuse it with a substring (which has a different recurrence).",
   ],
   code: {
     javascript: `

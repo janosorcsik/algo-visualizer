@@ -1,6 +1,6 @@
 const LIMIT = 29;
 const COLS = 7;
-// Numbers 2..29 laid out as a 4×7 grid — the classic way to draw a sieve.
+// Numbers 2..29 laid out as a 4×7 grid, the classic way to draw a sieve.
 const GRID = Array.from({ length: (LIMIT - 1) / COLS }, (_, r) =>
   Array.from({ length: COLS }, (_, c) => r * COLS + c + 2),
 );
@@ -22,7 +22,7 @@ function generateSteps() {
         grid: GRID,
         cellState: { ...marked, [key(p)]: "frontier" },
         aux: [{ label: "p", value: p }],
-        message: `${p} is already crossed out → it is composite, its multiples were handled by a smaller prime. Skip.`,
+        message: `${p} is already crossed out → it is composite; its multiples were handled by a smaller prime. Skip.`,
       });
       continue;
     }
@@ -38,7 +38,7 @@ function generateSteps() {
       message:
         p === 2
           ? `2 is unmarked → prime! Cross out its multiples starting at p² = 4.`
-          : `${p} is unmarked → prime! Cross out its multiples starting at p² = ${p * p} — smaller multiples (${2 * p}, …) already have a smaller prime factor.`,
+          : `${p} is unmarked → prime! Cross out its multiples starting at p² = ${p * p}. Smaller multiples (${2 * p}, …) already have a smaller prime factor.`,
     });
 
     // Collect multiples of p from p²
@@ -84,7 +84,7 @@ function generateSteps() {
     grid: GRID,
     cellState: finale,
     aux: [{ label: "count", value: primes.length }],
-    message: `Primes up to ${LIMIT}: ${primes.join(", ")} — ${primes.length} of them.`,
+    message: `${primes.length} primes up to ${LIMIT}: ${primes.join(", ")}.`,
   });
 
   return steps;
@@ -95,7 +95,6 @@ export default {
   category: "Math",
   title: "Sieve of Eratosthenes",
   subtitle: "All primes up to n by crossing out multiples",
-  badges: ["Start at p²", "O(n log log n)"],
   complexity: [
     {
       operation: "Classic sieve up to n",
@@ -113,13 +112,12 @@ export default {
       space: "O(√n)",
     },
   ],
-  patterns: ["Precompute + Lookup", "Marking Multiples", "Prime Counting"],
   viz: "matrix",
   matrixMode: "values",
   description: [
-    'The <b>sieve</b> flips prime testing around: instead of asking "is x prime?" for each x, every prime <b>crosses out its own multiples</b>. Whatever survives is prime. Two classic optimizations: start marking at <b>p²</b> (every smaller multiple <code>k·p</code> with <code>k &lt; p</code> was already killed by a prime factor of <code>k</code>), and stop the outer loop once <b>p² &gt; n</b> — a composite ≤ n must have a factor ≤ √n.',
-    "The total marking work is <code>n/2 + n/3 + n/5 + …</code> over primes, which sums to <b>O(n log log n)</b> — almost linear, massively faster than testing each number by trial division. The price is an <b>O(n)</b> boolean array, so it shines when you need <b>many</b> prime queries in a fixed range (precompute once, answer in O(1)).",
-    '<b>When to use?</b> "Count/list primes below n" (LC 204), repeated primality checks in a range (LC 2523), any problem where factor structure up to n matters. <b>Pitfalls:</b> using <code>i ≤ n</code> instead of <code>i·i ≤ n</code> in the outer loop wastes time but marking from <code>2·p</code> instead of <code>p·p</code> is the real classic slowdown; and don’t forget 0 and 1 are not prime.',
+    'The <b>sieve</b> flips prime testing around: instead of asking "is x prime?" for each x, every prime crosses out its own multiples. Whatever survives is prime. Two classic optimizations: start marking at p² (every smaller multiple <code>k·p</code> with <code>k &lt; p</code> was already killed by a prime factor of <code>k</code>), and stop the outer loop once p² &gt; n, because a composite ≤ n must have a factor ≤ √n.',
+    "The total marking work is <code>n/2 + n/3 + n/5 + …</code> over primes, which sums to <b>O(n log log n)</b>. That is almost linear and far faster than testing each number by trial division. The price is an O(n) boolean array, so it pays off when you need many prime queries in a fixed range (precompute once, answer in O(1)).",
+    '<b>When to use?</b> "Count/list primes below n" (LC 204), repeated primality checks in a range (LC 2523), any problem where factor structure up to n matters. Pitfalls: using <code>i ≤ n</code> instead of <code>i·i ≤ n</code> in the outer loop wastes time, but marking from <code>2·p</code> instead of <code>p·p</code> is the real classic slowdown; and don\'t forget that 0 and 1 are not prime.',
   ],
   code: {
     javascript: `

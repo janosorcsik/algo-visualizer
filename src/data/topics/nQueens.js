@@ -30,9 +30,9 @@ function generateSteps() {
   const findConflict = (r, c) => {
     for (let pr = 0; pr < queens.length; pr++) {
       const pc = queens[pr];
-      if (pc === c) return [pr, pc, "same column"];
+      if (pc === c) return [pr, pc, "in the same column"];
       if (Math.abs(pr - r) === Math.abs(pc - c))
-        return [pr, pc, "same diagonal"];
+        return [pr, pc, "on the same diagonal"];
     }
     return null;
   };
@@ -49,7 +49,7 @@ function generateSteps() {
       if (conflict) {
         const [ar, ac, reason] = conflict;
         snap(
-          `Row ${r}, column ${c}: attacked by the queen at (${ar}, ${ac}) — ${reason}. Skip.`,
+          `Row ${r}, column ${c}: attacked by the queen at (${ar}, ${ac}) ${reason}. Skip.`,
           { [`${r},${c}`]: "bad", [`${ar},${ac}`]: "frontier" },
         );
         continue;
@@ -57,7 +57,7 @@ function generateSteps() {
 
       queens.push(c);
       snap(
-        `Row ${r}, column ${c} is safe — place a queen and move to row ${r + 1}.`,
+        `Row ${r}, column ${c} is safe. Place a queen and move to row ${r + 1}.`,
         {
           [`${r},${c}`]: "current",
         },
@@ -67,7 +67,7 @@ function generateSteps() {
 
       const removed = queens.pop();
       snap(
-        `Dead end below: no column works in row ${r + 1}. Backtrack — remove the queen from (${r}, ${removed}) and keep trying.`,
+        `Dead end below: no column works in row ${r + 1}. Backtrack: remove the queen from (${r}, ${removed}) and keep trying.`,
         { [`${r},${removed}`]: "bad" },
       );
     }
@@ -84,7 +84,7 @@ function generateSteps() {
     grid: buildGrid(),
     cellState: doneState,
     aux: [{ label: "solution", value: `columns [${queens.join(", ")}]` }],
-    message: `Solution found! Queens at columns [${queens.join(", ")}] — no two attack each other.`,
+    message: `Solution found! Queens at columns [${queens.join(", ")}], and no two attack each other.`,
   });
 
   return steps;
@@ -95,20 +95,18 @@ export default {
   category: "Backtracking",
   title: "N-Queens",
   subtitle:
-    "Place N queens on an N×N board so that no two attack each other — the classic backtracking benchmark.",
-  badges: ["Backtracking", "Constraint pruning"],
+    "The classic backtracking benchmark: place N queens on an N×N board so that no two attack each other.",
   complexity: [
     { operation: "Backtracking search", time: "O(N!)", space: "O(N)" },
     { operation: "Safety check (sets)", time: "O(1)", space: "O(N)" },
     { operation: "Safety check (rescan)", time: "O(N)", space: "O(1)" },
   ],
-  patterns: ["Backtracking", "Constraint Satisfaction"],
   viz: "matrix",
   matrixMode: "values",
   description: [
-    "<b>Backtracking</b> = depth-first search over partial solutions: extend the current state one choice at a time, and as soon as a constraint is violated, <b>undo the choice</b> and try the next one. For N-Queens the key insight is to place <i>exactly one queen per row</i> — that eliminates row conflicts by construction, so only columns and diagonals need checking.",
-    "The <b>O(1) safety check</b>: keep three sets — used columns, used <code>r+c</code> anti-diagonals and used <code>r−c</code> main diagonals. Two cells share a diagonal exactly when their <code>r+c</code> (or <code>r−c</code>) values are equal, so a candidate square is safe iff none of its three keys are taken.",
-    "<b>Pitfalls:</b> forgetting to remove the choice from all three sets when backtracking corrupts every later branch — always mirror each <i>do</i> with an <i>undo</i>. <b>When to use?</b> Whenever you must enumerate all valid configurations under constraints (Sudoku, permutations, combinations) and pruning invalid branches early keeps the exponential tree manageable.",
+    "<b>Backtracking</b> = depth-first search over partial solutions: extend the current state one choice at a time, and as soon as a constraint is violated, undo the choice and try the next one. For N-Queens, place <i>exactly one queen per row</i>. That eliminates row conflicts by construction, so only columns and diagonals need checking.",
+    "The <b>O(1) safety check</b>: keep three sets: used columns, used <code>r+c</code> anti-diagonals and used <code>r−c</code> main diagonals. Two cells share a diagonal exactly when their <code>r+c</code> (or <code>r−c</code>) values are equal, so a candidate square is safe iff none of its three keys are taken.",
+    "<b>Pitfalls:</b> forgetting to remove the choice from all three sets when backtracking corrupts every later branch, so always mirror each <i>do</i> with an <i>undo</i>. When to use? Whenever you must enumerate all valid configurations under constraints (Sudoku, permutations, combinations) and pruning invalid branches early keeps the exponential tree manageable.",
   ],
   code: {
     javascript: `

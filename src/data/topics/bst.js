@@ -56,7 +56,7 @@ function generateSteps() {
 
   snap(
     "—",
-    "Empty BST. Inserting in order: 8, 3, 10, 1, 6, 14, 4 — smaller goes left, larger goes right.",
+    "Empty BST. Inserting in order: 8, 3, 10, 1, 6, 14, 4. Smaller goes left, larger goes right.",
   );
 
   // Insertions: walk down until an empty slot is found.
@@ -107,7 +107,7 @@ function generateSteps() {
       nodeState[id] = "done";
       snap(
         `search(${SEARCH_TARGET})`,
-        `${SEARCH_TARGET} = ${cur} — found! Path: 8 → 3 → 6.`,
+        `${SEARCH_TARGET} = ${cur}: found! Path: 8 → 3 → 6.`,
       );
       break;
     }
@@ -131,14 +131,14 @@ function generateSteps() {
 
   // Delete: delete(3) — the trickiest case: the node has two children.
   nodeState["8"] = "current";
-  snap("delete(3)", "delete(3): find the node first — 3 < 8 → going left.");
+  snap("delete(3)", "delete(3): find the node first. 3 < 8 → going left.");
   nodeState["8"] = "visited";
 
   nodeState["3"] = "current";
   edgeState["8-3"] = "active";
   snap(
     "delete(3)",
-    "Found 3 — but it has two children (1 and 6), so it cannot simply be unlinked.",
+    "Found 3, but it has two children (1 and 6), so it cannot simply be unlinked.",
   );
 
   nodeState["3"] = "bad";
@@ -163,7 +163,7 @@ function generateSteps() {
   nodeState["4"] = "bad";
   snap(
     "delete(3)",
-    "Copy the successor's value into the node (3 → 4) — now the leaf 4 is a duplicate.",
+    "Copy the successor's value into the node (3 → 4). Now the leaf 4 is a duplicate.",
   );
 
   nodeState["4"] = "hidden";
@@ -172,7 +172,7 @@ function generateSteps() {
   edgeState["3-6"] = "used";
   snap(
     "delete(3)",
-    "Unlink the old leaf 4 — the BST property still holds: 1 < 4 < 6.",
+    "Unlink the old leaf 4. The BST property still holds: 1 < 4 < 6.",
   );
 
   snap(
@@ -188,8 +188,7 @@ export default {
   category: "Trees",
   title: "Binary Search Tree (BST)",
   subtitle:
-    "Insert, search & remove – smaller goes left, larger goes right, O(log n) average",
-  badges: ["O(log n) average", "sorted"],
+    "Insert, search & remove: smaller goes left, larger goes right, O(log n) average",
   viz: "graph",
   graph: BST_GRAPH,
   complexity: [
@@ -198,16 +197,11 @@ export default {
     { operation: "Delete", time: "O(log n) avg, O(n) worst", space: "O(h)" },
     { operation: "Inorder traversal", time: "O(n)", space: "O(h)" },
   ],
-  patterns: [
-    "BST Property / Inorder",
-    "Recursive Structure",
-    "Successor / Predecessor",
-  ],
   description: [
-    "The <b>BST invariant</b>: for every node, <b>all values in the left subtree are smaller</b> and <b>all values in the right subtree are larger</b> than the node’s value. This enables binary search: at each node <b>roughly half of the remaining tree is eliminated</b> (in a balanced tree).",
-    "In a balanced tree, search, insert and delete are all <b>O(log n)</b>. However, inserting sorted data produces a <b>degenerate (chain-shaped) tree</b> with O(n) height — this is why self-balancing variants exist (<b>AVL, red-black tree</b>), which automatically maintain O(log n) height.",
-    "A BST’s <b>inorder traversal returns values in sorted order</b>. Several interview problems build on this: k-th smallest element (230), BST validation (98), and recovering a BST with two swapped nodes (99).",
-    "<b>Deletion</b> is the trickiest operation: for a node with two children, we replace its value with the <b>inorder successor</b> (the minimum of the right subtree), then recursively delete the successor — which has at most one child.",
+    "The <b>BST invariant</b>: for every node, all values in the left subtree are smaller and all values in the right subtree are larger than the node's value. This enables binary search: at each node roughly half of the remaining tree is eliminated (in a balanced tree).",
+    "In a balanced tree, search, insert and delete are all O(log n). However, inserting sorted data produces a <b>degenerate (chain-shaped) tree</b> with O(n) height. This is why self-balancing variants exist (AVL, red-black tree), which automatically maintain O(log n) height.",
+    "A BST's <b>inorder traversal returns values in sorted order</b>. Several interview problems build on this: k-th smallest element (230), BST validation (98), and recovering a BST with two swapped nodes (99).",
+    "Deletion is the trickiest operation: for a node with two children, we replace its value with the <b>inorder successor</b> (the minimum of the right subtree), then recursively delete the successor, which has at most one child.",
   ],
   code: {
     javascript: `

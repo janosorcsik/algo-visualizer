@@ -25,7 +25,7 @@ function generateSteps() {
     registers: regs(undefined, undefined, 0),
     bits: bits({ [BITS.length - 1]: "current" }),
     equation: `${BASE}^${EXP} = ${BASE}^8 · ${BASE}^4 · ${BASE}^1`,
-    message: `Compute ${BASE}^${EXP}, where ${EXP} = 1101₂. Scan the bits right-to-left: square the base every step, multiply it into the result only when the bit is 1 — a handful of multiplies instead of 12.`,
+    message: `Compute ${BASE}^${EXP}, where ${EXP} = 1101₂. Scan the bits right-to-left: square the base every step, multiply it into the result only when the bit is 1. That takes a handful of multiplies instead of 12.`,
   });
 
   for (let i = BITS.length - 1; i >= 0; i--) {
@@ -69,7 +69,7 @@ function generateSteps() {
     registers: regs(undefined, "found", BITS.length - 1),
     bits: bits({ ...done }),
     equation: `${BASE}^${EXP} = ${result}`,
-    message: `${BASE}^${EXP} = ${result}, using only 3 squarings and 3 multiplications — O(log n).`,
+    message: `${BASE}^${EXP} = ${result}, using only 3 squarings and 3 multiplications: O(log n).`,
   });
 
   return steps;
@@ -80,7 +80,6 @@ export default {
   category: "Math",
   title: "Fast Exponentiation",
   subtitle: "Square-and-multiply: xⁿ in O(log n)",
-  badges: ["Binary exponent", "O(log n) multiplications"],
   complexity: [
     { operation: "xⁿ, naive repeated multiply", time: "O(n)", space: "O(1)" },
     {
@@ -94,12 +93,11 @@ export default {
       space: "O(1)",
     },
   ],
-  patterns: ["Binary Decomposition", "Halving", "Modular Arithmetic"],
   viz: "registers",
   description: [
-    "<b>Binary exponentiation</b> writes the exponent in base 2: <code>3¹³ = 3^(8+4+1) = 3⁸ · 3⁴ · 3¹</code>. Walking the bits from least significant to most, we keep a running <code>base</code> that is <b>squared every step</b> (<code>3¹ → 3² → 3⁴ → 3⁸</code>) and multiply it into <code>result</code> <b>only where the bit is 1</b>. That is O(log n) multiplications instead of n − 1.",
-    "The iterative loop is the one to memorize: <code>while n &gt; 0: if n &amp; 1 → result *= base; base *= base; n &gt;&gt;= 1</code>. For <b>modular power</b> (the most common contest/interview variant) just take <code>% mod</code> after every multiply — values stay small and never overflow.",
-    '<b>Pitfalls:</b> LC 50 allows <b>negative exponents</b> — compute <code>x^|n|</code> then invert (and beware <code>n = INT_MIN</code>: negate in 64-bit); in C#/Go multiply in <code>long</code>/<code>int64</code> before taking the modulus. <b>When to use?</b> Any "count modulo 10⁹+7" formula with big powers (LC 1922), matrix power for linear recurrences (Fibonacci in O(log n)), repeated-squaring under a modulus (LC 372).',
+    "<b>Binary exponentiation</b> writes the exponent in base 2: <code>3¹³ = 3^(8+4+1) = 3⁸ · 3⁴ · 3¹</code>. Walking the bits from least significant to most, we keep a running <code>base</code> that is squared every step (<code>3¹ → 3² → 3⁴ → 3⁸</code>) and multiply it into <code>result</code> only where the bit is 1. That is O(log n) multiplications instead of n − 1.",
+    "The iterative loop is the one to memorize: <code>while n &gt; 0: if n &amp; 1 → result *= base; base *= base; n &gt;&gt;= 1</code>. For <b>modular power</b> (the most common contest/interview variant) take <code>% mod</code> after every multiply so values stay small and never overflow.",
+    '<b>Pitfalls:</b> LC 50 allows negative exponents. Compute <code>x^|n|</code> then invert (and beware <code>n = INT_MIN</code>: negate in 64-bit); in C#/Go multiply in <code>long</code>/<code>int64</code> before taking the modulus. When to use? Any "count modulo 10⁹+7" formula with big powers (LC 1922), matrix power for linear recurrences (Fibonacci in O(log n)), repeated-squaring under a modulus (LC 372).',
   ],
   code: {
     javascript: `

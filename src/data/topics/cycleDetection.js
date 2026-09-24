@@ -64,7 +64,7 @@ function generateSteps() {
     color[u] = "gray";
     stack.push(u);
     nodeState[u] = "current";
-    snap(`Enter dfs(${u}): ${u} turns GRAY — it is now on the recursion path.`);
+    snap(`Enter dfs(${u}): ${u} turns GRAY. It is now on the recursion path.`);
     nodeState[u] = "frontier";
 
     for (const v of adj[u]) {
@@ -83,7 +83,7 @@ function generateSteps() {
       } else if (color[v] === "black") {
         edgeState[key] = "active";
         snap(
-          `Edge ${u}→${v}: ${v} is already BLACK (fully finished) → NOT a cycle, this is a safe forward/cross edge.`,
+          `Edge ${u}→${v}: ${v} is already BLACK (fully finished) → NOT a cycle. This is a safe forward/cross edge.`,
         );
         delete edgeState[key];
       } else {
@@ -96,7 +96,7 @@ function generateSteps() {
     stack.pop();
     nodeState[u] = "visited";
     snap(
-      `dfs(${u}) finished: ${u} turns BLACK — every path out of it has been fully explored.`,
+      `dfs(${u}) finished: ${u} turns BLACK. Every path out of it has been fully explored.`,
     );
   };
 
@@ -116,12 +116,12 @@ function generateSteps() {
     for (let i = 0; i + 1 < cycle.length; i++)
       edgeState[`${cycle[i]}-${cycle[i + 1]}`] = "bad";
     snap(
-      `Traversal complete — cycle detected: ${cycle.join(" → ")}. The gray/back-edge rule found it the moment we closed the loop.`,
+      `Traversal complete. Cycle detected: ${cycle.join(" → ")}. The gray/back-edge rule found it the moment we closed the loop.`,
     );
   } else {
     for (const id of nodes) nodeState[id] = "done";
     snap(
-      "Traversal complete — no back edge found, the graph is acyclic (a DAG).",
+      "Traversal complete. No back edge found, so the graph is acyclic (a DAG).",
     );
   }
 
@@ -133,23 +133,20 @@ export default {
   category: "Graphs",
   title: "Cycle Detection (DFS)",
   subtitle: "Directed cycles via white/gray/black coloring and back edges",
-  badges: ["DFS", "White/Gray/Black", "Back edge"],
   complexity: [
     { operation: "Full DFS traversal", time: "O(V + E)", space: "O(V)" },
-    { operation: "Color lookup / update", time: "O(1)", space: "O(1)" },
     {
-      operation: "Alternative: Kahn’s topological sort",
+      operation: "Alternative: Kahn's topological sort",
       time: "O(V + E)",
       space: "O(V)",
     },
   ],
-  patterns: ["Cycle Detection", "Topological Sort", "Graph Coloring DFS"],
   viz: "graph",
   graph: GRAPH,
   description: [
-    "In a <b>directed</b> graph, a cycle exists exactly when DFS finds a <b>back edge</b>: an edge pointing to a node that is <b>still on the current recursion path</b>. We track this with three colors: <b>WHITE</b> = unvisited, <b>GRAY</b> = entered but not finished (on the recursion stack), <b>BLACK</b> = fully explored.",
-    "The key distinction: an edge into a <b>GRAY</b> node closes a cycle, but an edge into a <b>BLACK</b> node does <b>not</b> — that path was already fully explored without finding a way back. This is why a simple visited set is not enough for directed graphs: it cannot tell gray from black. To <b>report</b> the cycle itself, keep the explicit path stack and slice it from the gray node you hit.",
-    "<b>When to use?</b> Dependency checking is the classic case: course prerequisites (LeetCode 207/210), build systems, deadlock detection — a topological order exists ⟺ there is no cycle. <b>Pitfalls:</b> for <b>undirected</b> graphs use a different rule (a visited neighbor that is not the parent, or union-find), and remember to start DFS from <b>every</b> white node, since the graph may be disconnected.",
+    "In a directed graph, a cycle exists exactly when DFS finds a <b>back edge</b>: an edge pointing to a node that is still on the current recursion path. We track this with three colors: WHITE = unvisited, GRAY = entered but not finished (on the recursion stack), BLACK = fully explored.",
+    "An edge into a <b>GRAY</b> node closes a cycle, but an edge into a BLACK node does not, because that path was already fully explored without finding a way back. This is why a simple visited set is not enough for directed graphs: it cannot tell gray from black. To report the cycle itself, keep the explicit path stack and slice it from the gray node you hit.",
+    "<b>When to use?</b> Dependency checking is the classic case: course prerequisites (LeetCode 207/210), build systems, deadlock detection. A topological order exists ⟺ there is no cycle. Pitfalls: for undirected graphs use a different rule (a visited neighbor that is not the parent, or union-find), and remember to start DFS from every white node, since the graph may be disconnected.",
   ],
   code: {
     javascript: `

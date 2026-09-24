@@ -138,9 +138,8 @@ function generateSteps() {
 export default {
   id: "subsets",
   category: "Backtracking",
-  title: "Backtracking — Subsets",
+  title: "Backtracking: Subsets",
   subtitle: "Enumerating all subsets with a decision tree",
-  badges: ["Modify → recurse → undo", "2ⁿ leaves = 2ⁿ subsets"],
   complexity: [
     { operation: "Subsets of n elements", time: "O(n · 2ⁿ)", space: "O(n)" },
     {
@@ -154,17 +153,12 @@ export default {
       space: "O(n)",
     },
   ],
-  patterns: [
-    "Subsets / Combinations",
-    "Permutations",
-    "Constraint Satisfaction",
-  ],
   viz: "graph",
   graph: GRAPH,
   description: [
-    "The essence of <b>backtracking</b> is the <b>modify → recurse → undo</b> pattern: add an element to the partial solution (<code>path.push</code>), recurse, then on the way back <b>undo</b> the modification (<code>path.pop</code>) — reusing the same array throughout.",
-    "Subset generation is a <b>binary decision tree</b>: at each level we decide about one number — <b>skip</b> (×) or <b>include</b>. The tree has depth <code>n</code>, <code>2ⁿ</code> leaves, and each leaf corresponds to exactly one subset.",
-    "The same skeleton works for permutations, combinations, and Combination Sum — only the <i>set of decisions</i> and the <i>pruning condition</i> change. If a branch can provably not lead to a solution, we turn back immediately.",
+    "The essence of backtracking is the <b>modify → recurse → undo</b> pattern: add an element to the partial solution (<code>path.push</code>), recurse, then on the way back undo the modification (<code>path.pop</code>). The same array is reused throughout.",
+    "Subset generation is a <b>binary decision tree</b>. At each level we decide about one number: skip (×) or include. The tree has depth <code>n</code>, <code>2ⁿ</code> leaves, and each leaf corresponds to exactly one subset.",
+    "The same skeleton works for permutations, combinations, and Combination Sum. Only the <i>set of decisions</i> and the <i>pruning condition</i> change. If a branch provably cannot lead to a solution, we turn back immediately.",
   ],
   code: {
     javascript: `

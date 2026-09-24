@@ -9,10 +9,10 @@ import { REGISTER_STATE as REG_STATE, BIT_STATE } from "./states.js";
 // not a collection.
 
 const VALUE_STATE = {
-  current: "text-amber-300",
-  active: "text-blue-300",
-  found: "text-emerald-300",
-  done: "text-emerald-300",
+  current: "text-amber-200",
+  active: "text-neutral-100",
+  found: "text-emerald-200",
+  done: "text-emerald-200",
 };
 
 export default function RegistersViz({ step }) {
@@ -22,7 +22,7 @@ export default function RegistersViz({ step }) {
     <div className="flex flex-col items-center gap-6">
       {bits && (
         <div className="flex flex-col items-center gap-1">
-          <span className="text-xs text-neutral-500 lowercase">
+          <span className="text-xs text-foreground-subtle">
             {sup(bits.label ?? "bits")}
           </span>
           <div className="flex gap-1.5">
@@ -30,7 +30,7 @@ export default function RegistersViz({ step }) {
               <div key={i} className="flex flex-col items-center gap-0.5">
                 <div
                   className={cn(
-                    "flex size-9 items-center justify-center rounded-lg font-mono text-sm tabular-nums transition-colors duration-200",
+                    "flex size-9 items-center justify-center rounded-lg text-sm tabular-nums transition-colors duration-200",
                     BIT_STATE[bits.states?.[i]] ??
                       "bg-white/5 text-neutral-300 inset-ring inset-ring-white/10",
                   )}
@@ -38,7 +38,7 @@ export default function RegistersViz({ step }) {
                   {b}
                 </div>
                 {bits.subs && (
-                  <span className="font-mono text-xs text-neutral-500">
+                  <span className="text-xs text-foreground-subtle">
                     {sup(bits.subs[i])}
                   </span>
                 )}
@@ -51,9 +51,7 @@ export default function RegistersViz({ step }) {
       <div className="flex items-start gap-4">
         {registers.map((r) => (
           <div key={r.label} className="flex flex-col items-center gap-1.5">
-            <span className="text-xs text-neutral-500 lowercase">
-              {r.label}
-            </span>
+            <span className="text-xs text-foreground-subtle">{r.label}</span>
             <div
               className={cn(
                 "flex min-w-24 items-center justify-center overflow-hidden rounded-xl px-4 py-3.5 transition-[background-color,opacity] duration-200",
@@ -73,7 +71,7 @@ export default function RegistersViz({ step }) {
                   }}
                   transition={SPRING}
                   className={cn(
-                    "font-mono text-2xl tabular-nums",
+                    "text-2xl tabular-nums",
                     VALUE_STATE[r.state] ?? "text-neutral-100",
                   )}
                 >
@@ -82,7 +80,7 @@ export default function RegistersViz({ step }) {
               </AnimatePresence>
             </div>
             {r.note && (
-              <span className="font-mono text-xs text-neutral-500">
+              <span className="text-xs text-foreground-subtle">
                 {sup(r.note)}
               </span>
             )}
@@ -103,7 +101,7 @@ export default function RegistersViz({ step }) {
                 transition: { duration: 0.08, ease: "easeOut" },
               }}
               transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
-              className="font-mono text-sm text-neutral-300 tabular-nums"
+              className="text-sm text-neutral-300 tabular-nums"
             >
               {sup(equation)}
             </m.p>

@@ -52,14 +52,14 @@ function generateSteps() {
         cellState[`${ACC_ROW},${b + 1}`] = "frontier";
     }
     snap(
-      `${toBin(old)} ⊕ ${toBin(n)} = ${toBin(acc)} — the highlighted bits were flipped.`,
+      `${toBin(old)} ⊕ ${toBin(n)} = ${toBin(acc)}. The highlighted bits were flipped.`,
     );
   }
 
   clearRow(ACC_ROW);
   markRow(ACC_ROW, "done");
   snap(
-    `Done! The accumulator is ${toBin(acc)} = ${acc} — this is the number that appears once.`,
+    `Done! The accumulator is ${toBin(acc)} = ${acc}, the number that appears once.`,
   );
   return steps;
 }
@@ -67,20 +67,18 @@ function generateSteps() {
 export default {
   id: "single-number",
   category: "Bit Manipulation",
-  title: "Bit Manipulation — XOR",
+  title: "Bit Manipulation: XOR",
   subtitle: "Single Number – the element that appears once in O(1) space",
-  badges: ["a ⊕ a = 0", "O(1) extra space"],
   complexity: [
     { operation: "Single pass (XOR)", time: "O(n)", space: "O(1)" },
     { operation: "Hash-based counting", time: "O(n)", space: "O(n)" },
     { operation: "Sort then search", time: "O(n log n)", space: "O(1)" },
   ],
-  patterns: ["Bit Manipulation", "XOR Trick"],
   viz: "matrix",
   matrixMode: "values",
   description: [
-    "The three key properties of <b>XOR</b> (exclusive or): <code>a ⊕ a = 0</code>, <code>a ⊕ 0 = a</code>, and it is <b>commutative + associative</b> — order does not matter at all. In bit-level view: a bit is 1 where the two operands differ.",
-    "If every number in an array appears <b>twice</b> and one appears <b>once</b>, XOR-ing all elements yields exactly the lone number: pairs cancel via <code>a ⊕ a = 0</code>, and only the unique number’s bits remain in the accumulator.",
+    "The three key properties of <b>XOR</b> (exclusive or): <code>a ⊕ a = 0</code>, <code>a ⊕ 0 = a</code>, and it is commutative + associative, so order does not matter at all. At the bit level, a bit is 1 where the two operands differ.",
+    "If every number in an array appears <b>twice</b> and one appears once, XOR-ing all elements yields exactly the lone number: pairs cancel via <code>a ⊕ a = 0</code>, and only the unique number's bits remain in the accumulator.",
     "<b>More bit tricks:</b> <code>n &amp; (n-1)</code> clears the lowest set bit (useful for counting bits or testing powers of 2), <code>n &amp; (-n)</code> isolates the lowest set bit, and <code>&lt;&lt;</code>/<code>&gt;&gt;</code> multiply/divide by 2.",
   ],
   code: {

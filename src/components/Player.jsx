@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, m } from "framer-motion";
+import { m } from "framer-motion";
 import { AuxChips } from "./visualizers/shared.jsx";
 import { sup } from "../lib/sup.jsx";
 
@@ -18,15 +18,16 @@ const VIZ = {
   registers: lazy(() => import("./visualizers/RegistersViz.jsx")),
 };
 
-function IconBtn({ children, label, onClick, disabled }) {
+function IconBtn({ children, label, shortcut, onClick, disabled }) {
   return (
     <button
       type="button"
       aria-label={label}
+      aria-keyshortcuts={shortcut}
       title={label}
       onClick={onClick}
       disabled={disabled}
-      className="flex size-10 items-center justify-center rounded-lg text-foreground-subtle transition-[color,background-color,scale] duration-150 ease-out not-disabled:hover:bg-white/5 not-disabled:hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white not-disabled:active:scale-96 disabled:opacity-35"
+      className="flex size-10 items-center justify-center rounded-lg text-foreground-subtle transition-[color,background-color,scale] duration-150 ease-out not-disabled:hover:bg-white/5 not-disabled:hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:opacity-35 not-disabled:motion-safe:active:scale-96"
     >
       {children}
     </button>
@@ -130,47 +131,49 @@ export default function Player({ topic }) {
       <div className="flex min-h-15 items-center gap-3 bg-white/5 px-5 py-2.5">
         <span
           aria-label={`Step ${index + 1} of ${steps.length}`}
-          className="shrink-0 rounded-md bg-white/10 px-2 py-0.5 font-mono text-xs text-foreground-muted tabular-nums"
+          className="shrink-0 text-sm text-foreground-subtle tabular-nums"
         >
           {index + 1}/{steps.length}
         </span>
         {/* Announce step messages to screen readers when stepping manually;
             during autoplay they would pile up, so the region goes quiet. */}
         <div aria-live={playing ? "off" : "polite"} aria-atomic="true">
-          <AnimatePresence mode="wait" initial={false}>
-            <m.p
-              key={index}
-              initial={{ opacity: 0, transform: "translateY(3px)" }}
-              animate={{ opacity: 1, transform: "translateY(0px)" }}
-              exit={{
-                opacity: 0,
-                transition: { duration: 0.08, ease: "easeOut" },
-              }}
-              transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
-              className="text-sm leading-snug text-foreground"
-            >
-              {sup(step.message)}
-            </m.p>
-          </AnimatePresence>
+          <p className="max-w-prose text-sm leading-snug text-foreground">
+            {sup(step.message)}
+          </p>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2 px-4 py-3">
         <IconBtn
           label="Jump to start (Home)"
+          shortcut="Home"
           onClick={() => goTo(0)}
           disabled={index === 0}
         >
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
+          <svg
+            aria-hidden="true"
+            width="14"
+            height="14"
+            viewBox="0 0 14 14"
+            fill="currentColor"
+          >
             <path d="M2 1.5h1.8v11H2zM12 2.2v9.6a.6.6 0 0 1-.95.49L4.6 7.49a.6.6 0 0 1 0-.98l6.45-4.8a.6.6 0 0 1 .95.49Z" />
           </svg>
         </IconBtn>
         <IconBtn
           label="Previous step (←)"
+          shortcut="ArrowLeft"
           onClick={() => goTo(index - 1)}
           disabled={index === 0}
         >
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
+          <svg
+            aria-hidden="true"
+            width="14"
+            height="14"
+            viewBox="0 0 14 14"
+            fill="currentColor"
+          >
             <path d="M10.5 2.2v9.6a.6.6 0 0 1-.95.49L3.1 7.49a.6.6 0 0 1 0-.98l6.45-4.8a.6.6 0 0 1 .95.49Z" />
           </svg>
         </IconBtn>
@@ -179,91 +182,72 @@ export default function Player({ topic }) {
           type="button"
           onClick={togglePlay}
           title="Play / pause (Space)"
-          className="flex h-10 items-center gap-2 rounded-lg bg-white pr-4 pl-3.5 text-sm font-semibold text-foreground-inverted transition-[background-color,scale] duration-150 hover:bg-foreground-inverted-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-96"
+          aria-keyshortcuts="Space K"
+          className="flex h-10 items-center gap-2 rounded-lg bg-foreground pr-4 pl-3.5 text-sm font-semibold text-foreground-inverted transition-[background-color,scale] duration-150 hover:bg-foreground-inverted-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground motion-safe:active:scale-96"
         >
-          <span className="relative flex size-3 items-center justify-center">
-            <AnimatePresence mode="popLayout" initial={false}>
-              <m.span
-                key={playing ? "pause" : "play"}
-                initial={{
-                  opacity: 0,
-                  transform: "scale(0.25)",
-                  filter: "blur(4px)",
-                }}
-                animate={{
-                  opacity: 1,
-                  transform: "scale(1)",
-                  filter: "blur(0px)",
-                }}
-                exit={{
-                  opacity: 0,
-                  transform: "scale(0.25)",
-                  filter: "blur(4px)",
-                }}
-                transition={{ type: "spring", duration: 0.3, bounce: 0 }}
-                className="absolute inset-0 flex items-center justify-center"
+          <span className="flex size-3 items-center justify-center">
+            {playing ? (
+              <svg
+                aria-hidden="true"
+                width="11"
+                height="12"
+                viewBox="0 0 11 12"
+                fill="currentColor"
               >
-                {playing ? (
-                  <svg
-                    width="11"
-                    height="12"
-                    viewBox="0 0 11 12"
-                    fill="currentColor"
-                  >
-                    <path d="M1 .5h3v11H1zM7 .5h3v11H7z" />
-                  </svg>
-                ) : (
-                  // Triangle nudged 1px right for optical centering.
-                  <svg
-                    width="11"
-                    height="12"
-                    viewBox="0 0 11 12"
-                    fill="currentColor"
-                    className="translate-x-px"
-                  >
-                    <path d="M10.3 5.48a.6.6 0 0 1 0 1.04l-8.4 4.9A.6.6 0 0 1 1 10.9V1.1A.6.6 0 0 1 1.9.58Z" />
-                  </svg>
-                )}
-              </m.span>
-            </AnimatePresence>
+                <path d="M1 .5h3v11H1zM7 .5h3v11H7z" />
+              </svg>
+            ) : (
+              // Triangle nudged 1px right for optical centering.
+              <svg
+                aria-hidden="true"
+                width="11"
+                height="12"
+                viewBox="0 0 11 12"
+                fill="currentColor"
+                className="translate-x-px"
+              >
+                <path d="M10.3 5.48a.6.6 0 0 1 0 1.04l-8.4 4.9A.6.6 0 0 1 1 10.9V1.1A.6.6 0 0 1 1.9.58Z" />
+              </svg>
+            )}
           </span>
           <span className="relative">
             {/* Width stabilizer: the longest label reserves the space. */}
             <span className="invisible">Replay</span>
-            <AnimatePresence mode="popLayout" initial={false}>
-              <m.span
-                key={playing ? "Pause" : atEnd ? "Replay" : "Play"}
-                initial={{ opacity: 0, transform: "translateY(3px)" }}
-                animate={{ opacity: 1, transform: "translateY(0px)" }}
-                exit={{
-                  opacity: 0,
-                  transform: "translateY(-3px)",
-                  transition: { duration: 0.08, ease: "easeOut" },
-                }}
-                transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
-                className="absolute inset-0 text-left"
-              >
-                {playing ? "Pause" : atEnd ? "Replay" : "Play"}
-              </m.span>
-            </AnimatePresence>
+            <span className="absolute inset-0 text-left">
+              {playing ? "Pause" : atEnd ? "Replay" : "Play"}
+            </span>
           </span>
         </button>
 
         <IconBtn
           label="Next step (→)"
+          shortcut="ArrowRight"
           onClick={() => goTo(index + 1)}
           disabled={atEnd}
         >
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
+          <svg
+            aria-hidden="true"
+            width="14"
+            height="14"
+            viewBox="0 0 14 14"
+            fill="currentColor"
+          >
             <path d="M3.5 2.2v9.6a.6.6 0 0 0 .95.49l6.45-4.8a.6.6 0 0 0 0-.98L4.45 1.71a.6.6 0 0 0-.95.49Z" />
           </svg>
         </IconBtn>
         <IconBtn
           label="Jump to end (End)"
+          shortcut="End"
           onClick={() => goTo(last)}
           disabled={atEnd}
         >
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
+          <svg
+            aria-hidden="true"
+            width="14"
+            height="14"
+            viewBox="0 0 14 14"
+            fill="currentColor"
+          >
             <path d="M10.2 1.5H12v11h-1.8zM2 2.2v9.6a.6.6 0 0 0 .95.49l6.45-4.8a.6.6 0 0 0 0-.98L2.95 1.71A.6.6 0 0 0 2 2.2Z" />
           </svg>
         </IconBtn>
@@ -292,7 +276,7 @@ export default function Player({ topic }) {
               aria-pressed={speed === s}
               aria-label={`${s}× speed`}
               data-active={speed === s || undefined}
-              className="relative rounded-md px-3 py-2.5 font-mono text-xs text-foreground-subtle tabular-nums transition-[color,scale] duration-150 ease-out before:absolute before:inset-x-0 before:-inset-y-1 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-96 data-active:text-foreground"
+              className="relative rounded-md px-3 py-2.5 text-xs text-foreground-subtle tabular-nums transition-[color,scale] duration-150 ease-out before:absolute before:inset-x-0 before:-inset-y-1 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground data-active:text-foreground motion-safe:active:scale-96"
             >
               {speed === s && (
                 <m.span

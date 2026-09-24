@@ -72,7 +72,7 @@ function generateSteps() {
       Array.from({ length: best }, (_, i) => [bestRange[0] + i, "found"]),
     ),
     aux: [{ label: "max length", value: best }],
-    message: `Done! The longest substring without repeating characters has length: ${best} ("${s.slice(bestRange[0], bestRange[1] + 1).join("")}").`,
+    message: `Done! The longest substring without repeating characters has length ${best} ("${s.slice(bestRange[0], bestRange[1] + 1).join("")}").`,
   });
 
   return steps;
@@ -82,8 +82,7 @@ export default {
   id: "sliding-window",
   category: "Array Patterns",
   title: "Sliding Window (Variable)",
-  subtitle: "Sliding Window – longest substring without repeating characters",
-  badges: ["O(n) in one pass", "Variable-size window"],
+  subtitle: "Sliding Window: longest substring without repeating characters",
   complexity: [
     { operation: "Fixed-size window", time: "O(n)", space: "O(1)" },
     {
@@ -93,11 +92,10 @@ export default {
     },
     { operation: "Naive (every subarray)", time: "O(n²)", space: "O(1)" },
   ],
-  patterns: ["Fixed Window", "Variable Window", "At Most K"],
   viz: "array",
   description: [
     "The <b>sliding window</b> technique maintains a contiguous subarray (window) using two pointers: <code>L</code> (left edge) and <code>R</code> (right edge). <code>R</code> expands the window at each step, and when the window becomes invalid (here: duplicate character), <code>L</code> advances until it is valid again.",
-    "Since both pointers advance at most <code>n</code> times, the total runtime is <b>O(n)</b> — versus the naive O(n²)/O(n³) solution.",
+    "Since both pointers advance at most <code>n</code> times, the total runtime is <b>O(n)</b>, versus the naive O(n²)/O(n³) solution.",
     '<b>When to use?</b> When the problem asks for the "longest/shortest substring/subarray satisfying some condition". A useful trick: an <i>exactly K</i> count problem can be reduced to <i>at most K</i> − <i>at most K−1</i>.',
   ],
   code: {

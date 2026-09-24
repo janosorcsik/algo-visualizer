@@ -56,7 +56,7 @@ function generateSteps() {
   }
 
   const allDone = Object.fromEntries(a.map((_, i) => [i, "done"]));
-  steps.push(snap(a, allDone, "Done! All runs merged — the array is sorted."));
+  steps.push(snap(a, allDone, "Done! All runs merged. The array is sorted."));
   return steps;
 }
 
@@ -66,18 +66,16 @@ export default {
   title: "Merge Sort",
   subtitle:
     "Divide and conquer: split, sort recursively, then merge – guaranteed O(n log n)",
-  badges: ["Sorting", "Stable", "Divide and Conquer"],
   complexity: [
     { operation: "All cases", time: "O(n log n)", space: "O(n)" },
     { operation: "Merge step", time: "O(n)", space: "O(n)" },
   ],
-  patterns: ["Divide and Conquer", "Merge / Count Inversions"],
   viz: "sort",
   description: [
-    "<b>Merge sort</b> recursively halves the array until every sub-array is a single element (trivially sorted), then <b>merges</b> adjacent sorted sub-arrays. The key is the merge step: two sorted arrays are woven together into one in <code>O(n)</code> time.",
-    "Halving produces <code>log n</code> levels, and each level does <code>O(n)</code> work for the merge — giving <code>O(n log n)</code> total. No comparison-based sort can do better.",
-    "<b>Stable and predictable</b>: always <code>O(n log n)</code>, regardless of input. The cost is an <code>O(n)</code> auxiliary array for the merge step. The visualization above shows runs being merged <b>in-place, bottom-up</b> — real merge sort <b>uses an auxiliary array</b> for the merge step; the in-place stepping is only to simplify the illustration. In-place merge variants exist but are complex.",
-    "On linked lists merge sort is particularly elegant: halving is <code>O(n)</code> with the slow/fast pointer trick, and merging two sorted lists is also <code>O(n)</code> without an auxiliary array. This makes it the standard sorting algorithm for linked lists.",
+    "<b>Merge sort</b> recursively halves the array until every sub-array is a single element (trivially sorted), then merges adjacent sorted sub-arrays. The merge step weaves two sorted arrays together into one in <code>O(n)</code> time.",
+    "Halving produces <code>log n</code> levels, and each level does <code>O(n)</code> work for the merge, giving <code>O(n log n)</code> total. No comparison-based sort can do better.",
+    "<b>Stable and predictable</b>: always <code>O(n log n)</code>, regardless of input. The cost is an <code>O(n)</code> auxiliary array for the merge step. The visualization above merges runs in place, bottom-up, only to simplify the illustration; real merge sort uses the auxiliary array. In-place merge variants exist but are complex.",
+    "On linked lists merge sort fits especially well: halving is <code>O(n)</code> with the slow/fast pointer trick, and merging two sorted lists is also <code>O(n)</code> without an auxiliary array. This makes it the standard sorting algorithm for linked lists.",
   ],
   code: {
     javascript: `

@@ -53,7 +53,7 @@ function generateSteps() {
           value: `dp[${i}][w] = dp[${i - 1}][w], if w < ${wi}`,
         },
       ],
-      message: `Item ${i}: doesn’t fit at any capacity below ${wi} — copy from above.`,
+      message: `Item ${i}: doesn't fit at any capacity below ${wi}, so copy from above.`,
     });
 
     // Item fits: skip vs. take, one step per cell.
@@ -84,7 +84,7 @@ function generateSteps() {
     grid: snapshot(),
     cellState: { [`${n},${CAP}`]: "done" },
     aux: [{ label: "result", value: dp[n][CAP] }],
-    message: `Done! Max value: ${dp[n][CAP]} — the items with weight 3 and 4 (values 4 + 5) fit.`,
+    message: `Done! Max value: ${dp[n][CAP]}. The items with weight 3 and 4 (values 4 + 5) fit.`,
   });
 
   return steps;
@@ -94,20 +94,18 @@ export default {
   id: "knapsack",
   category: "Dynamic Programming",
   title: "0/1 Knapsack Problem",
-  subtitle: "Maximum value under a weight limit — each item used at most once",
-  badges: ["2D DP table", "Skip or take"],
+  subtitle: "Maximum value under a weight limit, each item used at most once",
   complexity: [
     { operation: "2D DP table", time: "O(n·W)", space: "O(n·W)" },
     { operation: "1D space-optimized", time: "O(n·W)", space: "O(W)" },
   ],
-  patterns: ["0/1 Knapsack", "Subset Sum", "Partition"],
   viz: "matrix",
   matrixMode: "values",
   description: [
-    "The <b>0/1 knapsack</b> problem: given <code>n</code> items with weights and values, and a capacity <code>W</code> — select the subset whose total value is maximized while keeping the total weight at most <code>W</code>. Each item is either <b>taken (1)</b> or <b>skipped (0)</b>.",
-    "The 2D DP table: <code>dp[i][w]</code> = the maximum value using the first <code>i</code> items with capacity <code>w</code>. For each item there are two choices: <b>skip it</b> (<code>dp[i][w] = dp[i-1][w]</code>), or if it fits, <b>take it</b> (<code>dp[i-1][w-weight] + value</code>) — we take the maximum of the two.",
-    "The <b>1D space optimization</b> iterates the weight dimension <b>backwards</b> for each item. The reverse direction guarantees that <code>dp[w - weight]</code> still reflects the state <i>without</i> the current item — preventing an item from being counted twice.",
-    'The 0/1 knapsack pattern appears in <b>subset-sum</b>, <b>Partition Equal Subset Sum</b>, <b>Target Sum</b>, and <b>Last Stone Weight II</b>. The key insight: "can I select a subset that exactly reaches a target value or weight?"',
+    "The <b>0/1 knapsack</b> problem: given <code>n</code> items with weights and values, and a capacity <code>W</code>, select the subset whose total value is maximized while keeping the total weight at most <code>W</code>. Each item is either taken (1) or skipped (0).",
+    "The 2D DP table: <code>dp[i][w]</code> = the maximum value using the first <code>i</code> items with capacity <code>w</code>. For each item there are two choices: <b>skip it</b> (<code>dp[i][w] = dp[i-1][w]</code>), or if it fits, take it (<code>dp[i-1][w-weight] + value</code>). We take the maximum of the two.",
+    "The 1D space optimization iterates the weight dimension <b>backwards</b> for each item. The reverse direction guarantees that <code>dp[w - weight]</code> still reflects the state <i>without</i> the current item, so no item is counted twice.",
+    'The 0/1 knapsack pattern appears in <b>subset-sum</b>, Partition Equal Subset Sum, Target Sum, and Last Stone Weight II. Each one asks: "can I select a subset that exactly reaches a target value or weight?"',
   ],
   code: {
     javascript: `

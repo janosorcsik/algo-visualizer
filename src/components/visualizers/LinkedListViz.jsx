@@ -1,5 +1,5 @@
 import { m } from "framer-motion";
-import { SPRING, ptrColor } from "./motion.js";
+import { SPRING } from "./motion.js";
 import { cn } from "../../lib/cn.js";
 import { LIST_NODE_STATE as NODE_STATE } from "./states.js";
 
@@ -12,9 +12,9 @@ export default function LinkedListViz({ step }) {
   const rowW = nodes.length * slotW + 60; // trailing null
 
   const byIndex = {};
-  Object.entries(pointers).forEach(([label, idx], i) => {
+  Object.entries(pointers).forEach(([label, idx]) => {
     if (idx == null || idx < 0) return;
-    (byIndex[idx] ??= []).push({ label, color: ptrColor(label, i) });
+    (byIndex[idx] ??= []).push(label);
   });
 
   // Stable per-node keys even when values repeat: "7", "7#2", "7#3", …
@@ -32,7 +32,7 @@ export default function LinkedListViz({ step }) {
             <m.div
               // Keyed by the leading pointer so the chip glides (instead of
               // remounting) when pointers meet or split apart.
-              key={labels[0].label}
+              key={labels[0]}
               className="absolute top-0 flex flex-col items-center"
               initial={false}
               animate={{
@@ -40,17 +40,17 @@ export default function LinkedListViz({ step }) {
               }}
               transition={SPRING}
             >
-              <span
-                className="rounded-md px-1.5 font-mono text-xs leading-4 font-semibold"
-                style={{
-                  background: labels[0].color.bg,
-                  color: labels[0].color.text,
-                }}
-              >
-                {labels.map((l) => l.label).join("·")}
+              <span className="rounded-md bg-neutral-800 px-1.5 text-xs leading-4 font-semibold text-neutral-100">
+                {labels.join("·")}
               </span>
-              <svg width="10" height="5" viewBox="0 0 10 5" className="mt-px">
-                <path d="M0 0h10L5 5Z" fill={labels[0].color.arrow} />
+              <svg
+                aria-hidden="true"
+                width="10"
+                height="5"
+                viewBox="0 0 10 5"
+                className="mt-px fill-neutral-500"
+              >
+                <path d="M0 0h10L5 5Z" />
               </svg>
             </m.div>
           ))}
@@ -61,7 +61,7 @@ export default function LinkedListViz({ step }) {
             <div key={nodeKeys[i]} className="flex items-center">
               <div
                 className={cn(
-                  "flex size-11.5 items-center justify-center rounded-xl font-mono text-sm tabular-nums transition-colors duration-200",
+                  "flex size-11.5 items-center justify-center rounded-xl text-sm tabular-nums transition-colors duration-200",
                   NODE_STATE[states[i]] ??
                     "bg-white/5 text-neutral-300 inset-ring inset-ring-white/10",
                 )}
@@ -71,7 +71,7 @@ export default function LinkedListViz({ step }) {
               {i < nodes.length - 1 && <Arrow dir={arrows[i] ?? "next"} />}
             </div>
           ))}
-          <span className="ml-3 font-mono text-xs text-neutral-500">
+          <span className="ml-3 text-xs text-foreground-subtle">
             {arrows[nodes.length - 1] === "none" ? "" : "→ null"}
           </span>
         </div>
@@ -84,6 +84,7 @@ function Arrow({ dir }) {
   // 'next' points right, 'reversed' points left, 'none' hidden
   return (
     <m.svg
+      aria-hidden="true"
       width={ARROW_W}
       height="16"
       viewBox="0 0 34 16"
@@ -99,7 +100,7 @@ function Arrow({ dir }) {
         fill="none"
         stroke={
           dir === "reversed"
-            ? "var(--color-emerald-500)"
+            ? "var(--color-emerald-400)"
             : "var(--color-neutral-700)"
         }
         strokeWidth="2"

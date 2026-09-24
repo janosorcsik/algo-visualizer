@@ -67,10 +67,10 @@ function generateSteps() {
     if (parent) edgeState[`${parent}-${id}`] = "active";
     const { l, r } = CHILDREN[id];
     if (!l && !r) {
-      snap(`Entering leaf node ${id} (depth ${depth}) — no children.`);
+      snap(`Entering leaf node ${id} (depth ${depth}): no children.`);
     } else if (!l) {
       snap(
-        `Entering: ${id} (depth ${depth}). No left subtree — the node itself is next.`,
+        `Entering: ${id} (depth ${depth}). No left subtree, so the node itself is next.`,
       );
     } else {
       snap(
@@ -86,7 +86,7 @@ function generateSteps() {
 
     order.push(id);
     nodeState[id] = "done";
-    snap(`${id} recorded — element #${order.length} in order.`);
+    snap(`${id} recorded as element #${order.length} in order.`);
 
     if (r) visit(r, id);
 
@@ -106,9 +106,7 @@ export default {
   id: "tree-traversal",
   category: "Trees",
   title: "Tree Traversals (inorder DFS)",
-  subtitle:
-    "Preorder, inorder and postorder – recursive depth-first traversals",
-  badges: ["Recursion", "DFS", "BST → sorted order"],
+  subtitle: "Preorder, inorder and postorder: recursive depth-first traversals",
   complexity: [
     {
       operation: "In-order / pre-order / post-order",
@@ -118,14 +116,13 @@ export default {
     { operation: "Level-order (BFS)", time: "O(n)", space: "O(w) max width" },
     { operation: "Morris traversal (in-order)", time: "O(n)", space: "O(1)" },
   ],
-  patterns: ["In-order BST", "Pre-order Serialise", "Post-order Evaluate"],
   viz: "graph",
   graph: TREE,
   description: [
-    "Binary tree <b>depth-first traversal (DFS)</b> has three classic orderings, depending on WHEN the node is processed relative to the two recursive calls: <b>preorder</b> (node → left → right), <b>inorder</b> (left → node → right) and <b>postorder</b> (left → right → node).",
-    "<b>Inorder</b> traversal’s key property: on a <b>binary search tree (BST) it returns values in sorted order</b>. That’s why it’s used for BST validation or finding the k-th smallest element.",
-    "When to use which? <b>Preorder:</b> copying or serialising a tree (root comes first). <b>Postorder:</b> deleting a tree, aggregating subtree results (children finish first). <b>Inorder:</b> anything requiring sorted order from a BST.",
-    "Recursion depth equals the tree height, so space complexity is <code>O(h)</code> — <code>O(log n)</code> for a balanced tree, <code>O(n)</code> for a degenerate (chain) tree. Can also be implemented iteratively with an explicit stack.",
+    "Binary tree <b>depth-first traversal (DFS)</b> has three classic orderings, depending on WHEN the node is processed relative to the two recursive calls: preorder (node → left → right), inorder (left → node → right) and postorder (left → right → node).",
+    "Inorder traversal's key property: on a <b>binary search tree (BST) it returns values in sorted order</b>. That's why it's used for BST validation or finding the k-th smallest element.",
+    "When to use which? <b>Preorder:</b> copying or serializing a tree (root comes first). Postorder: deleting a tree, aggregating subtree results (children finish first). Inorder: anything requiring sorted order from a BST.",
+    "Recursion depth equals the tree height, so space complexity is <code>O(h)</code>: <code>O(log n)</code> for a balanced tree, <code>O(n)</code> for a degenerate (chain) tree. The traversal can also be implemented iteratively with an explicit stack.",
   ],
   code: {
     javascript: `

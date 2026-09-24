@@ -71,7 +71,7 @@ function generateSteps() {
       ],
       message: robbed
         ? `Rob it! dp[${i}] = dp[${i - 2}] + ${HOUSES[i]} = ${dp[i]}.`
-        : `Skip it — robbing the neighbor is worth more: dp[${i}] = ${dp[i]}.`,
+        : `Skip it. Robbing the neighbor is worth more: dp[${i}] = ${dp[i]}.`,
     });
   }
 
@@ -90,7 +90,6 @@ export default {
   category: "Dynamic Programming",
   title: "House Robber (1D DP)",
   subtitle: "Maximum loot with adjacency constraint",
-  badges: ["Decision DP", "rob or skip"],
   complexity: [
     { operation: "Tabulation", time: "O(n)", space: "O(n)" },
     {
@@ -100,11 +99,10 @@ export default {
     },
     { operation: "Naive recursion", time: "O(2ⁿ)", space: "O(n)" },
   ],
-  patterns: ["1D DP", "Take or Skip"],
   viz: "array",
   description: [
-    "The <b>House Robber</b> is the classic <b>decision</b> problem of one-dimensional DP: at every house there are two options — <b>rob it</b> (then the previous house must be skipped) or <b>skip it</b> (then the current maximum carries over).",
-    "This gives the recurrence: <code>dp[i] = max(dp[i-1], dp[i-2] + houses[i])</code>, where <code>dp[i]</code> is the maximum loot attainable from the first <code>i+1</code> houses. The value of house <code>i</code> on its own does not matter — what matters is how much it contributes to the overall solution.",
+    "The <b>House Robber</b> is the classic decision problem of one-dimensional DP. At every house there are two options: rob it (then the previous house must be skipped) or skip it (then the current maximum carries over).",
+    "This gives the recurrence: <code>dp[i] = max(dp[i-1], dp[i-2] + houses[i])</code>, where <code>dp[i]</code> is the maximum loot attainable from the first <code>i+1</code> houses. The value of house <code>i</code> on its own does not matter. What matters is how much it contributes to the overall solution.",
     'This pattern ("take it or leave it, with a constraint") recurs in many problems: the circular variant (House Robber II), the tree variant (III), or point collection with deletion (Delete and Earn). The table can be optimized to two variables here as well: <b>O(1)</b> space.',
   ],
   code: {

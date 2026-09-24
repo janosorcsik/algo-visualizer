@@ -10,10 +10,8 @@ export function AuxChips({ aux }) {
           key={a.label}
           className="flex items-baseline gap-1.5 rounded-lg bg-white/5 px-2.5 py-1 text-xs"
         >
-          <span className="text-neutral-500">{sup(a.label)}</span>
-          <span className="font-mono text-neutral-100 tabular-nums">
-            {sup(a.value)}
-          </span>
+          <span className="text-foreground-subtle">{sup(a.label)}</span>
+          <span className="text-neutral-100 tabular-nums">{sup(a.value)}</span>
         </div>
       ))}
     </div>
@@ -27,7 +25,7 @@ export function Legend({ items }) {
       {items.map(([color, label]) => (
         <span
           key={label}
-          className="flex items-center gap-1.5 text-xs text-neutral-500"
+          className="flex items-center gap-1.5 text-xs text-foreground-subtle"
         >
           <span
             className="inline-block size-2.5 rounded-sm"

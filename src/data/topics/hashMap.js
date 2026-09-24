@@ -46,7 +46,7 @@ function generateSteps() {
       snap({
         activeBucket: h,
         hashLine: line,
-        message: `${line} — bucket ${h} is empty.`,
+        message: `${line}: bucket ${h} is empty.`,
       });
       buckets[h].push(key);
       snap({
@@ -64,7 +64,7 @@ function generateSteps() {
   snap({
     activeBucket: sh,
     hashLine: searchLine,
-    message: `get(22): hash points to bucket ${sh} — traversing the chain.`,
+    message: `get(22): hash points to bucket ${sh}. Traversing the chain.`,
   });
   for (let i = 0; i < buckets[sh].length; i++) {
     const v = buckets[sh][i];
@@ -81,7 +81,7 @@ function generateSteps() {
       activeBucket: sh,
       states: { [`${sh}-${i}`]: "current" },
       hashLine: searchLine,
-      message: `${v} ≠ 22 — continue along the chain.`,
+      message: `${v} ≠ 22, continue along the chain.`,
     });
   }
 
@@ -92,14 +92,14 @@ function generateSteps() {
     activeBucket: dh,
     states: { [`${dh}-0`]: "current" },
     hashLine: delLine,
-    message: `delete(7): searching the chain — ${buckets[dh][0]} ≠ 7, continue.`,
+    message: `delete(7): searching the chain. ${buckets[dh][0]} ≠ 7, continue.`,
   });
   const di = buckets[dh].indexOf(7);
   snap({
     activeBucket: dh,
     states: { [`${dh}-${di}`]: "bad" },
     hashLine: delLine,
-    message: "7 found — removing it from the chain.",
+    message: "7 found, removing it from the chain.",
   });
   buckets[dh].splice(di, 1);
   snap({
@@ -118,8 +118,7 @@ export default {
   id: "hash-map",
   category: "Data Structures",
   title: "Hash Map",
-  subtitle: "Key–value store with a hash function – O(1) average operations",
-  badges: ["O(1) average", "chaining"],
+  subtitle: "Key–value store with a hash function: O(1) average operations",
   viz: "hash",
   buckets: BUCKETS,
   complexity: [
@@ -128,12 +127,11 @@ export default {
     { operation: "Delete", time: "O(1) average", space: "O(1)" },
     { operation: "Worst case (all collisions)", time: "O(n)", space: "O(n)" },
   ],
-  patterns: ["Complement Lookup", "Frequency Count", "Grouping"],
   description: [
-    "A <b>hash map</b> computes an integer hash from the key, then maps it to an array index (<b>bucket</b>) — here <code>hash(k) = k % 5</code>. With a good hash function and a load factor below ~0.75, the average chain length stays around 1, so operations are <b>expected O(1)</b>.",
-    "<b>Collisions are unavoidable</b> (pigeonhole principle); they are handled by <b>chaining</b> (a list per bucket — what you see here) or <b>open addressing</b> (probing within the array). Go’s map historically used 8-slot buckets with chained overflow buckets; since Go 1.24 it uses a Swiss-table layout (8-slot groups with control-word probing).",
-    "The most common interview pattern is <b>complement lookup</b>: store what you are looking for ahead of time, then check its existence in O(1) as you scan. This turns O(n²) naive solutions into O(n) — <b>Two Sum</b> is the classic example.",
-    "A hash map is <b>unordered</b>: if sorted keys are needed, use a tree-based map (C# <code>SortedDictionary</code>). Frequency counting, anagram grouping, duplicate detection — all three are naturally solved with a hash map.",
+    "A <b>hash map</b> computes an integer hash from the key, then maps it to an array index (bucket). Here, <code>hash(k) = k % 5</code>. With a good hash function and a load factor below ~0.75, the average chain length stays around 1, so operations are expected O(1).",
+    "Collisions are unavoidable (pigeonhole principle); they are handled by <b>chaining</b> (a list per bucket, as shown here) or open addressing (probing within the array). Go's map historically used 8-slot buckets with chained overflow buckets; since Go 1.24 it uses a Swiss-table layout (8-slot groups with control-word probing).",
+    "The most common interview pattern is <b>complement lookup</b>: store what you are looking for ahead of time, then check its existence in O(1) as you scan. This turns naive O(n²) solutions into O(n). Two Sum is the classic example.",
+    "A hash map is <b>unordered</b>: if sorted keys are needed, use a tree-based map (C# <code>SortedDictionary</code>). Frequency counting, anagram grouping and duplicate detection are all naturally solved with a hash map.",
   ],
   code: {
     javascript: `

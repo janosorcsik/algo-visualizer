@@ -106,13 +106,13 @@ function generateSteps() {
         snap(
           word,
           i + 1,
-          `"${word}": child '${ch}' does not exist — creating a new node.`,
+          `"${word}": child '${ch}' does not exist. Creating a new node.`,
         );
       } else {
         snap(
           word,
           i + 1,
-          `"${word}": child '${ch}' already exists — we just walk through it.`,
+          `"${word}": child '${ch}' already exists, so we walk through it.`,
         );
       }
     }
@@ -144,8 +144,7 @@ export default {
   id: "trie",
   category: "Trees",
   title: "Trie (Prefix Tree)",
-  subtitle: "Storing words letter by letter – sharing common prefixes",
-  badges: ["Prefix sharing", "O(L) operations"],
+  subtitle: "Storing words letter by letter, sharing common prefixes",
   complexity: [
     { operation: "Insert a word of length L", time: "O(L)", space: "O(L)" },
     { operation: "Search a word of length L", time: "O(L)", space: "O(1)" },
@@ -160,13 +159,12 @@ export default {
       space: "O(n · L)",
     },
   ],
-  patterns: ["Prefix Search", "Autocomplete", "Word Board DFS + Trie"],
   viz: "graph",
   graph: TRIE_GRAPH,
   description: [
-    'A <b>trie</b> (prefix tree) stores words so that each edge represents a <b>letter</b>: the path from the root to a node spells out a prefix. <b>Common prefixes are shared</b> across words — the trio "tea", "ted", "ten" stores the <code>t→e</code> path only once.',
-    'Each node holds a <code>children</code> map (letter → child) and an <b><code>isEnd</code></b> flag that indicates whether a <b>word ends</b> at that node. This lets both "in" and "inn" be searchable even though one is a prefix of the other.',
-    "Both insert and search are <code>O(L)</code>, where L is the word length — <b>independent of the number of stored words</b>. This makes the trie unbeatable for prefix-based problems: autocomplete, dictionary lookup with wildcards, Word Search II.",
+    'A <b>trie</b> (prefix tree) stores words so that each edge is a letter: the path from the root to a node spells out a prefix. Common prefixes are shared across words: the trio "tea", "ted", "ten" stores the <code>t→e</code> path only once.',
+    'Each node holds a <code>children</code> map (letter → child) and an <b><code>isEnd</code></b> flag that indicates whether a word ends at that node. This lets both "in" and "inn" be searchable even though one is a prefix of the other.',
+    "Both insert and search are <code>O(L)</code>, where L is the word length, <b>independent of the number of stored words</b>. This makes the trie unbeatable for prefix-based problems: autocomplete, dictionary lookup with wildcards, Word Search II.",
   ],
   code: {
     javascript: `

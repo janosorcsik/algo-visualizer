@@ -56,7 +56,7 @@ function generateSteps() {
               r[hi] = "pivot";
               r[i] = "swap";
             }),
-            `${a[i].value} ≤ ${pivot} — goes to the left side.`,
+            `${a[i].value} ≤ ${pivot}: goes to the left side.`,
             {
               pointers: { i, j },
               aux,
@@ -73,7 +73,7 @@ function generateSteps() {
               r[j] = "compare";
               r[i] = "active";
             }),
-            `${a[j].value} > ${pivot} — stays on the right side.`,
+            `${a[j].value} > ${pivot}: stays on the right side.`,
             {
               pointers: { i, j },
               aux,
@@ -102,7 +102,7 @@ function generateSteps() {
 
   const allDone = Object.fromEntries(a.map((_, i) => [i, "done"]));
   steps.push(
-    snap(a, allDone, "Done! Every pivot is in place — the array is sorted."),
+    snap(a, allDone, "Done! Every pivot is in place. The array is sorted."),
   );
   return steps;
 }
@@ -113,7 +113,6 @@ export default {
   title: "Quick Sort",
   subtitle:
     "Divide and conquer: partition around a pivot and recurse – O(n log n) on average",
-  badges: ["Sorting", "In-place", "Divide and Conquer"],
   complexity: [
     { operation: "Average case", time: "O(n log n)", space: "O(log n)" },
     {
@@ -123,12 +122,11 @@ export default {
     },
     { operation: "Best case", time: "O(n log n)", space: "O(log n)" },
   ],
-  patterns: ["Partition", "Quickselect for k-th element"],
   viz: "sort",
   description: [
-    "<b>Quick sort</b> selects a <b>pivot</b> element and partitions the array so that every element less than or equal to the pivot comes before it and every larger element comes after. The pivot is then in its <b>final</b> position, and the algorithm recurses on the two sub-arrays.",
-    "<b>Lomuto partitioning</b> (pivot = last element) is easy to implement; the <b>Hoare scheme</b> (two pointers from both ends) is faster in practice because it performs fewer swaps. Both give <code>O(n)</code> partitioning time.",
-    "With a good pivot choice (median of three or random) the average runtime is <code>O(n log n)</code>. The worst case is <code>O(n²)</code> when the pivot is always the minimum or maximum — this happens on sorted input with a naive pivot strategy.",
+    "<b>Quick sort</b> selects a pivot element and partitions the array so that every element less than or equal to the pivot comes before it and every larger element comes after. The pivot is then in its final position, and the algorithm recurses on the two sub-arrays.",
+    "<b>Lomuto partitioning</b> (pivot = last element) is easy to implement; the Hoare scheme (two pointers from both ends) is faster in practice because it performs fewer swaps. Both give <code>O(n)</code> partitioning time.",
+    "With a good pivot choice (median of three or random) the average runtime is <code>O(n log n)</code>. The worst case is <code>O(n²)</code> when the pivot is always the minimum or maximum, which happens on sorted input with a naive pivot strategy.",
     "Quick sort is <b>cache-friendly</b>: it scans the array sequentially within a partition and needs no auxiliary array. This is why it is faster in practice than merge sort on random data, even though both are O(n log n).",
   ],
   code: {

@@ -117,7 +117,7 @@ function generateSteps() {
   for (let i = 0; i + 1 < path.length; i++)
     edgeState[`${path[i]}-${path[i + 1]}`] = "done";
   snap(
-    `Done! Shortest path: ${path.join(" → ")}, total cost ${dist[target]} — it goes through the negative edge B→A (−2)!`,
+    `Done! Shortest path: ${path.join(" → ")}, total cost ${dist[target]}. It goes through the negative edge B→A (−2)!`,
   );
 
   return steps;
@@ -127,8 +127,8 @@ export default {
   id: "bellman-ford",
   category: "Graphs",
   title: "Bellman–Ford",
-  subtitle: "Shortest paths with negative edge weights – V−1 relaxation rounds",
-  badges: ["Negative edges", "Edge relaxation", "Negative-cycle detection"],
+  subtitle:
+    "Shortest paths with negative edge weights in V−1 relaxation rounds",
   complexity: [
     {
       operation: "Shortest paths (V−1 rounds)",
@@ -140,19 +140,13 @@ export default {
       time: "O(E)",
       space: "O(1)",
     },
-    { operation: "Single edge relaxation", time: "O(1)", space: "O(1)" },
-  ],
-  patterns: [
-    "Shortest Path Weighted",
-    "DP over Edges",
-    "Negative Cycle Detection",
   ],
   viz: "graph",
   graph: GRAPH,
   description: [
-    "<b>Bellman–Ford</b> finds shortest paths from a single source even when some edge weights are <b>negative</b> — exactly where Dijkstra fails. The idea is brute-force relaxation: relax <b>every edge</b>, and repeat this up to <b>V−1 rounds</b>. Why V−1? A shortest path uses at most V−1 edges, and each round guarantees paths one edge longer are correct.",
-    "<b>When to use?</b> When edge weights can be negative (currency arbitrage, cost models with rebates), or when you must <b>detect negative cycles</b>: after V−1 rounds, run <b>one extra pass</b> — if any distance still improves, a negative cycle is reachable and shortest paths are undefined. A practical optimization: if a whole round makes <b>no changes</b>, stop early.",
-    '<b>Pitfalls:</b> only relax an edge <code>u→v</code> if <code>dist[u]</code> is already finite (otherwise ∞ + w overflows or produces bogus values). Bellman–Ford is O(V·E) — much slower than Dijkstra’s O((V+E) log V), so prefer Dijkstra when all weights are non-negative. The k-round variant (relax only k times, using the previous round’s values) solves "at most k stops" problems like LeetCode 787.',
+    "<b>Bellman–Ford</b> finds shortest paths from a single source even when some edge weights are negative, which is exactly where Dijkstra fails. The idea is brute-force relaxation: relax every edge, and repeat up to V−1 rounds. Why V−1? A shortest path uses at most V−1 edges, and each round guarantees paths one edge longer are correct.",
+    "<b>When to use?</b> When edge weights can be negative (currency arbitrage, cost models with rebates), or when you must detect negative cycles: after V−1 rounds, run one extra pass. If any distance still improves, a negative cycle is reachable and shortest paths are undefined. A practical optimization: if a whole round makes no changes, stop early.",
+    "<b>Pitfalls:</b> only relax an edge <code>u→v</code> if <code>dist[u]</code> is already finite (otherwise ∞ + w overflows or produces bogus values). Bellman–Ford is O(V·E), much slower than Dijkstra's O((V+E) log V), so prefer Dijkstra when all weights are non-negative. The k-round variant (relax only k times, using the previous round's values) solves \"at most k stops\" problems like LeetCode 787.",
   ],
   code: {
     javascript: `

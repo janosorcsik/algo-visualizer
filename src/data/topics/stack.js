@@ -33,7 +33,7 @@ function generateSteps() {
       if (top === PAIRS[ch]) {
         snap(
           i,
-          `'${ch}' is a closing bracket. Top of stack is '${top}' — it’s the matching pair! Pop.`,
+          `'${ch}' is a closing bracket. Top of stack is '${top}': it's the matching pair! Pop.`,
         );
         stack.pop();
         matched[i] = "done";
@@ -73,21 +73,19 @@ function generateSteps() {
 export default {
   id: "stack-parentheses",
   category: "Stack Patterns",
-  title: "Stack – Parentheses Matching",
-  subtitle: "Valid Parentheses – LIFO stack in action",
-  badges: ["LIFO", "Push / Pop O(1)"],
+  title: "Stack: Parentheses Matching",
+  subtitle: "Valid Parentheses: a LIFO stack in action",
   complexity: [
     { operation: "Push", time: "O(1)", space: "O(1)" },
     { operation: "Pop", time: "O(1)", space: "O(1)" },
     { operation: "Peek / Top", time: "O(1)", space: "O(1)" },
     { operation: "Search", time: "O(n)", space: "O(1)" },
   ],
-  patterns: ["Monotonic Stack", "Matching / Nesting", "Iterative DFS"],
   viz: "stack",
   description: [
-    'A <b>stack</b> is a LIFO data structure: we always access the last inserted element (<code>push</code>, <code>pop</code>, <code>peek</code> — all O(1)). Perfect for any "most recently opened thing" type of problem.',
+    'A <b>stack</b> is a LIFO data structure: we always access the last inserted element (<code>push</code>, <code>pop</code>, <code>peek</code>, all O(1)). Perfect for any "most recently opened thing" type of problem.',
     "In parentheses matching, every opening bracket is pushed onto the stack; for a closing bracket, the top of the stack must be <i>exactly its matching pair</i>. The string is valid if the stack is empty at the end.",
-    '<b>Useful reformulation:</b> a bracket string can be seen as a "mountain range plot" — opening: up, closing: down. Valid if it never goes below 0 and ends at 0. <b>Related pattern:</b> the <i>monotonic stack</i> (Daily Temperatures, Largest Rectangle) — we keep the stack in sorted order using pops.',
+    '<b>Useful reformulation:</b> a bracket string can be seen as a "mountain range plot": opening goes up, closing goes down. It is valid if it never goes below 0 and ends at 0. Related pattern: the <i>monotonic stack</i> (Daily Temperatures, Largest Rectangle), where we keep the stack in sorted order using pops.',
   ],
   code: {
     javascript: `

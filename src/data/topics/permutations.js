@@ -143,9 +143,8 @@ function generateSteps() {
 export default {
   id: "permutations",
   category: "Backtracking",
-  title: "Backtracking — Permutations",
+  title: "Backtracking: Permutations",
   subtitle: "All orderings via choose → recurse → un-choose",
-  badges: ["used[] flags", "n! leaves = n! permutations"],
   complexity: [
     {
       operation: "Permutations of n elements",
@@ -159,12 +158,11 @@ export default {
     },
     { operation: "Next permutation (LC 31)", time: "O(n)", space: "O(1)" },
   ],
-  patterns: ["Permutations", "Used-array Backtracking", "Swap Backtracking"],
   viz: "graph",
   graph: GRAPH,
   description: [
-    "Permutations use the same <b>modify → recurse → undo</b> skeleton as subsets, but the branching is different: at every level we may pick <b>any still-unused number</b>, not just decide about the next one. A <code>used[]</code> boolean array (or a hash set) tracks which numbers are already in the path — the alternative is <b>swap-based</b> backtracking, which swaps <code>nums[i]</code> into the current position and swaps it back afterwards.",
-    "The tree has <code>n</code> at the first level, <code>n−1</code> at the second, and so on — <b>n! leaves</b>, each a complete ordering. Since copying each leaf costs O(n), the total is <b>O(n · n!)</b>; the recursion stack only needs O(n).",
+    "Permutations use the same modify → recurse → undo skeleton as subsets, but the branching is different: at every level we may pick <b>any still-unused number</b>, not just decide about the next one. A <code>used[]</code> boolean array (or a hash set) tracks which numbers are already in the path. The alternative is swap-based backtracking, which swaps <code>nums[i]</code> into the current position and swaps it back afterwards.",
+    "The tree has <code>n</code> at the first level, <code>n−1</code> at the second, and so on, giving <b>n! leaves</b>, each a complete ordering. Since copying each leaf costs O(n), the total is O(n · n!); the recursion stack only needs O(n).",
     "<b>Pitfalls:</b> forget to reset <code>used[i] = false</code> (or to swap back) and entire branches disappear; push <code>path</code> itself instead of a copy and every result mutates later. For inputs with duplicates (LC 47), sort first and skip <code>nums[i] === nums[i-1]</code> when the previous equal value is unused at this level.",
   ],
   code: {
