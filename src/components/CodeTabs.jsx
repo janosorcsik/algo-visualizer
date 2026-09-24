@@ -59,8 +59,8 @@ export default function CodeTabs({ code }) {
             className={cn(
               "relative rounded-t-lg px-3.5 py-2.5 text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white",
               lang === l.id
-                ? "font-medium text-neutral-100"
-                : "text-neutral-500 hover:text-neutral-100",
+                ? "font-medium text-foreground"
+                : "text-foreground-subtle hover:text-foreground",
             )}
           >
             {l.label}
@@ -96,7 +96,7 @@ export default function CodeTabs({ code }) {
             <SyntaxHighlighter
               language={lang}
               useInlineStyles={false}
-              className="w-fit min-w-full p-5 font-mono text-xs leading-relaxed text-neutral-300"
+              className="w-fit min-w-full p-5 font-mono text-xs leading-relaxed text-foreground-secondary"
             >
               {code[lang].trim()}
             </SyntaxHighlighter>

@@ -5,6 +5,21 @@
   --font-display: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, monospace;
 
+  /* App color tokens */
+  --color-foreground: var(--color-neutral-100);
+  --color-foreground-secondary: var(--color-neutral-300);
+  --color-foreground-muted: var(--color-neutral-400);
+  --color-foreground-subtle: var(--color-neutral-500);
+  --color-foreground-faded: var(--color-neutral-600);
+  --color-foreground-inverted: var(--color-neutral-950);
+  --color-foreground-inverted-hover: var(--color-neutral-200);
+  --color-surface: var(--color-neutral-900);
+  --color-badge-blue: color-mix(in srgb, var(--color-blue-600) 15%, transparent);
+  --color-badge-blue-text: var(--color-blue-300);
+  --color-badge-violet: color-mix(in srgb, var(--color-violet-600) 15%, transparent);
+  --color-badge-violet-text: var(--color-violet-300);
+  --color-code-string: var(--color-orange-300);
+
   /* Type scale with computed line-heights on the 4px grid (Compass). */
   --text-sm: 0.875rem;
   --text-sm--line-height: calc(1.25 / 0.875);

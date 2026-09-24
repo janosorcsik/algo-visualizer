@@ -26,7 +26,7 @@ function IconBtn({ children, label, onClick, disabled }) {
       title={label}
       onClick={onClick}
       disabled={disabled}
-      className="flex size-10 items-center justify-center rounded-lg text-neutral-500 transition-[color,background-color,scale] duration-150 ease-out not-disabled:hover:bg-white/5 not-disabled:hover:text-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white not-disabled:active:scale-96 disabled:opacity-35"
+      className="flex size-10 items-center justify-center rounded-lg text-foreground-subtle transition-[color,background-color,scale] duration-150 ease-out not-disabled:hover:bg-white/5 not-disabled:hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white not-disabled:active:scale-96 disabled:opacity-35"
     >
       {children}
     </button>
@@ -50,9 +50,7 @@ export default function Player({ topic }) {
   }, [playing, speed, last]);
 
   // Autoplay stops by itself on the last step.
-  useEffect(() => {
-    if (playing && atEnd) setPlaying(false);
-  }, [playing, atEnd]);
+  if (playing && atEnd) setPlaying(false);
 
   const togglePlay = () => {
     if (atEnd && !playing) setIndex(0);
@@ -132,7 +130,7 @@ export default function Player({ topic }) {
       <div className="flex min-h-15 items-center gap-3 bg-white/5 px-5 py-2.5">
         <span
           aria-label={`Step ${index + 1} of ${steps.length}`}
-          className="shrink-0 rounded-md bg-white/10 px-2 py-0.5 font-mono text-xs text-neutral-400 tabular-nums"
+          className="shrink-0 rounded-md bg-white/10 px-2 py-0.5 font-mono text-xs text-foreground-muted tabular-nums"
         >
           {index + 1}/{steps.length}
         </span>
@@ -149,7 +147,7 @@ export default function Player({ topic }) {
                 transition: { duration: 0.08, ease: "easeOut" },
               }}
               transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
-              className="text-sm leading-snug text-neutral-100"
+              className="text-sm leading-snug text-foreground"
             >
               {sup(step.message)}
             </m.p>
@@ -181,7 +179,7 @@ export default function Player({ topic }) {
           type="button"
           onClick={togglePlay}
           title="Play / pause (Space)"
-          className="flex h-10 items-center gap-2 rounded-lg bg-white pr-4 pl-3.5 text-sm font-semibold text-neutral-950 transition-[background-color,scale] duration-150 hover:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-96"
+          className="flex h-10 items-center gap-2 rounded-lg bg-white pr-4 pl-3.5 text-sm font-semibold text-foreground-inverted transition-[background-color,scale] duration-150 hover:bg-foreground-inverted-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-96"
         >
           <span className="relative flex size-3 items-center justify-center">
             <AnimatePresence mode="popLayout" initial={false}>
@@ -294,7 +292,7 @@ export default function Player({ topic }) {
               aria-pressed={speed === s}
               aria-label={`${s}× speed`}
               data-active={speed === s || undefined}
-              className="relative rounded-md px-3 py-2.5 font-mono text-xs text-neutral-500 tabular-nums transition-[color,scale] duration-150 ease-out before:absolute before:inset-x-0 before:-inset-y-1 hover:text-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-96 data-active:text-neutral-100"
+              className="relative rounded-md px-3 py-2.5 font-mono text-xs text-foreground-subtle tabular-nums transition-[color,scale] duration-150 ease-out before:absolute before:inset-x-0 before:-inset-y-1 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-96 data-active:text-foreground"
             >
               {speed === s && (
                 <m.span

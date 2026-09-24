@@ -22,7 +22,7 @@ function TopicButton({ topic, isActive, onSelect, pillId, activeId }) {
         onClick={() => onSelect?.(topic.id)}
         aria-current={isActive ? "page" : undefined}
         data-active={isActive || undefined}
-        className="relative block w-full rounded-lg px-3 py-2 text-left text-sm text-neutral-400 transition-[color,background-color,scale] duration-150 ease-out hover:text-neutral-100 not-data-active:hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-96 data-active:font-medium data-active:text-neutral-100"
+        className="relative block w-full rounded-lg px-3 py-2 text-left text-sm text-foreground-muted transition-[color,background-color,scale] duration-150 ease-out hover:text-foreground not-data-active:hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-96 data-active:font-medium data-active:text-foreground"
       >
         {isActive && (
           <m.span
@@ -42,10 +42,10 @@ function Sidebar({ activeId, onSelect = undefined, pillId, onSearch }) {
   return (
     <>
       <header className="px-3">
-        <h1 className="font-display text-sm font-semibold tracking-tight text-balance text-neutral-100">
+        <h1 className="font-display text-sm font-semibold tracking-tight text-balance text-foreground">
           Algorithm Visualizer
         </h1>
-        <p className="mt-0.5 text-xs text-neutral-500">
+        <p className="mt-0.5 text-xs text-foreground-subtle">
           Step-by-step algorithm animations
         </p>
       </header>
@@ -53,7 +53,7 @@ function Sidebar({ activeId, onSelect = undefined, pillId, onSearch }) {
       <button
         type="button"
         onClick={onSearch}
-        className="mt-4 flex w-full items-center gap-2 rounded-lg bg-white/5 px-3 py-2 text-left text-sm text-neutral-500 inset-ring inset-ring-white/10 transition-[color,background-color] duration-150 ease-out hover:text-neutral-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="mt-4 flex w-full items-center gap-2 rounded-lg bg-white/5 px-3 py-2 text-left text-sm text-foreground-subtle inset-ring inset-ring-white/10 transition-[color,background-color] duration-150 ease-out hover:text-foreground-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
         <svg
           viewBox="0 0 16 16"
@@ -71,7 +71,7 @@ function Sidebar({ activeId, onSelect = undefined, pillId, onSearch }) {
       <nav className="mt-5">
         {groups.map((g, gi) => (
           <section key={g.group} className={gi > 0 ? "mt-10" : ""}>
-            <h2 className="px-3 pb-2 text-xs font-semibold tracking-wider text-neutral-600 uppercase">
+            <h2 className="px-3 pb-2 text-xs font-semibold tracking-wider text-foreground-faded uppercase">
               {g.group}
             </h2>
             {g.categories.map((c) => (
@@ -79,7 +79,7 @@ function Sidebar({ activeId, onSelect = undefined, pillId, onSearch }) {
                 {/* Skip the subheader when the whole group is one category —
                     it would just repeat the group title. */}
                 {g.categories.length > 1 && (
-                  <h3 className="px-3 pt-3 pb-1.5 text-xs text-neutral-500">
+                  <h3 className="px-3 pt-3 pb-1.5 text-xs text-foreground-subtle">
                     {c.category}
                   </h3>
                 )}
@@ -110,13 +110,13 @@ function ErrorNotice({ message, onRetry = undefined }) {
       role="alert"
       className="flex min-h-96 flex-col items-center justify-center gap-4 text-center"
     >
-      <p className="max-w-sm text-sm text-pretty text-neutral-400">{message}</p>
+      <p className="max-w-sm text-sm text-pretty text-foreground-muted">{message}</p>
       <div className="flex gap-2">
         {onRetry && (
           <button
             type="button"
             onClick={onRetry}
-            className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-neutral-950 transition-[background-color,scale] duration-150 hover:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-96"
+            className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-foreground-inverted transition-[background-color,scale] duration-150 hover:bg-foreground-inverted-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-96"
           >
             Try again
           </button>
@@ -124,7 +124,7 @@ function ErrorNotice({ message, onRetry = undefined }) {
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="rounded-lg bg-white/5 px-4 py-2 text-sm text-neutral-300 inset-ring inset-ring-white/10 transition-[color,background-color,scale] duration-150 hover:text-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-96"
+          className="rounded-lg bg-white/5 px-4 py-2 text-sm text-foreground-secondary inset-ring inset-ring-white/10 transition-[color,background-color,scale] duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-96"
         >
           Reload page
         </button>
@@ -138,6 +138,16 @@ export default function App() {
   const [activeTopic, setActiveTopic] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [retry, setRetry] = useState(0);
+  const [loadKey, setLoadKey] = useState(() => `${idFromHash()}:0`);
+
+  // When the topic or retry counter changes, reset loading state during render
+  // rather than synchronously inside the effect.
+  const nextLoadKey = `${activeId}:${retry}`;
+  if (nextLoadKey !== loadKey) {
+    setLoadKey(nextLoadKey);
+    setActiveTopic(null);
+    setLoadError(null);
+  }
   const [menuOpen, setMenuOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const drawerRef = useRef(null);
@@ -172,8 +182,6 @@ export default function App() {
   useEffect(() => {
     // A slower, older load must not overwrite the topic picked after it.
     let cancelled = false;
-    setActiveTopic(null); // clear while loading
-    setLoadError(null);
     topicLoaders[activeId]()
       .then((m) => {
         if (!cancelled) setActiveTopic(m.default);
@@ -196,14 +204,14 @@ export default function App() {
 
   return (
     <div className="min-h-dvh lg:flex">
-      <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-white/10 bg-neutral-950/90 px-3 py-2 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-white/10 bg-surface/90 px-3 py-2 backdrop-blur lg:hidden">
         <button
           type="button"
           onClick={() => setMenuOpen(true)}
           aria-label="Open menu"
           aria-expanded={menuOpen}
           aria-controls="nav-drawer"
-          className="flex size-10 items-center justify-center rounded-lg text-neutral-400 transition-[color,background-color,scale] duration-150 ease-out hover:bg-white/5 hover:text-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-96"
+          className="flex size-10 items-center justify-center rounded-lg text-foreground-muted transition-[color,background-color,scale] duration-150 ease-out hover:bg-white/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-96"
         >
           <svg
             viewBox="0 0 16 16"
@@ -213,7 +221,7 @@ export default function App() {
             <path d="M1 3h14v1.5H1V3Zm0 4.25h14v1.5H1v-1.5Zm0 4.25h14V13H1v-1.5Z" />
           </svg>
         </button>
-        <span className="font-display text-sm font-semibold tracking-tight text-neutral-100">
+        <span className="font-display text-sm font-semibold tracking-tight text-foreground">
           Algorithm Visualizer
         </span>
       </header>
@@ -244,7 +252,7 @@ export default function App() {
               role="dialog"
               aria-modal="true"
               aria-label="Navigation"
-              className="fixed inset-y-0 left-0 z-50 w-72 scrollbar-thin overflow-y-auto border-r border-white/10 bg-neutral-950/90 px-3 py-5 backdrop-blur lg:hidden"
+              className="fixed inset-y-0 left-0 z-50 w-72 scrollbar-thin overflow-y-auto border-r border-white/10 bg-surface/90 px-3 py-5 backdrop-blur lg:hidden"
               initial={{ transform: "translateX(-100%)" }}
               animate={{ transform: "translateX(0px)" }}
               exit={{ transform: "translateX(-100%)" }}

@@ -10,9 +10,20 @@ const optionId = (id) => `palette-option-${id}`;
 export default function CommandPalette({ open, topics, onSelect, onClose }) {
   const [query, setQuery] = useState("");
   const [highlight, setHighlight] = useState(0);
+  const [wasOpen, setWasOpen] = useState(open);
   const panelRef = useRef(null);
   const listRef = useRef(null);
   useModal(open, panelRef, onClose);
+
+  // Fresh state every time the palette opens — reset during render so there
+  // is no stale query visible when the panel animates in.
+  if (open && !wasOpen) {
+    setWasOpen(true);
+    setQuery("");
+    setHighlight(0);
+  } else if (!open && wasOpen) {
+    setWasOpen(false);
+  }
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -23,14 +34,6 @@ export default function CommandPalette({ open, topics, onSelect, onClose }) {
         t.category.toLowerCase().includes(q),
     );
   }, [query, topics]);
-
-  // Fresh state every time the palette opens.
-  useEffect(() => {
-    if (open) {
-      setQuery("");
-      setHighlight(0);
-    }
-  }, [open]);
 
   // Keep the highlighted row visible while arrowing through a long list.
   useEffect(() => {
@@ -78,7 +81,7 @@ export default function CommandPalette({ open, topics, onSelect, onClose }) {
               role="dialog"
               aria-modal="true"
               aria-label="Search topics"
-              className="pointer-events-auto w-full max-w-md overflow-hidden rounded-xl bg-neutral-900/95 shadow-2xl inset-ring inset-ring-white/10 backdrop-blur"
+              className="pointer-events-auto w-full max-w-md overflow-hidden rounded-xl bg-surface/95 shadow-2xl inset-ring inset-ring-white/10 backdrop-blur"
               initial={{ opacity: 0, transform: "scale(0.97)" }}
               animate={{ opacity: 1, transform: "scale(1)" }}
               exit={{ opacity: 0, transform: "scale(0.97)" }}
@@ -87,7 +90,7 @@ export default function CommandPalette({ open, topics, onSelect, onClose }) {
               <div className="flex items-center gap-2 border-b border-white/10 px-4">
                 <svg
                   viewBox="0 0 16 16"
-                  className="size-4 shrink-0 fill-neutral-500"
+                  className="size-4 shrink-0 fill-foreground-subtle"
                   aria-hidden="true"
                 >
                   <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a.007.007 0 0 1-.017.016ZM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0Z" />
@@ -111,9 +114,9 @@ export default function CommandPalette({ open, topics, onSelect, onClose }) {
                   onKeyDown={onKeyDown}
                   placeholder="Search topics…"
                   aria-label="Search topics"
-                  className="w-full bg-transparent py-3 text-sm text-neutral-100 outline-none placeholder:text-neutral-500"
+                  className="w-full bg-transparent py-3 text-sm text-foreground outline-none placeholder:text-foreground-subtle"
                 />
-                <kbd className="rounded border border-white/10 px-1.5 py-0.5 font-mono text-[11px] text-neutral-500">
+                <kbd className="rounded border border-white/10 px-1.5 py-0.5 font-mono text-[11px] text-foreground-subtle">
                   esc
                 </kbd>
               </div>
@@ -137,12 +140,12 @@ export default function CommandPalette({ open, topics, onSelect, onClose }) {
                       className={cn(
                         "flex w-full cursor-pointer items-baseline justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm",
                         i === highlight
-                          ? "bg-white/10 text-neutral-100"
-                          : "text-neutral-400",
+                          ? "bg-white/10 text-foreground"
+                          : "text-foreground-muted",
                       )}
                     >
                       <span className="truncate">{t.title}</span>
-                      <span className="shrink-0 text-xs text-neutral-500">
+                      <span className="shrink-0 text-xs text-foreground-subtle">
                         {t.category}
                       </span>
                     </li>
@@ -151,7 +154,7 @@ export default function CommandPalette({ open, topics, onSelect, onClose }) {
               ) : (
                 <p
                   role="status"
-                  className="px-4 py-6 text-center text-sm text-neutral-500"
+                  className="px-4 py-6 text-center text-sm text-foreground-subtle"
                 >
                   No results for “{query}”
                 </p>

@@ -65,14 +65,14 @@ export default function TopicView({ topic }) {
               {topic.badges?.map((b) => (
                 <span
                   key={b}
-                  className="rounded-md bg-blue-600/15 px-2 py-0.5 text-xs text-blue-300 lowercase"
+                  className="rounded-md bg-badge-blue px-2 py-0.5 text-xs text-badge-blue-text lowercase"
                 >
                   {sup(b)}
                 </span>
               ))}
             </div>
             {topic.subtitle && (
-              <p className="mt-1.5 text-base text-pretty text-neutral-400">
+              <p className="mt-1.5 text-base text-pretty text-foreground-muted">
                 {sup(topic.subtitle)}
               </p>
             )}
@@ -83,7 +83,7 @@ export default function TopicView({ topic }) {
               <div className="inline-block min-w-full border-y border-white/10 px-(--page-px) align-middle lg:px-0">
                 <table className="min-w-full text-sm">
                   <thead>
-                    <tr className="border-b border-white/10 text-left text-xs text-neutral-500 lowercase">
+                    <tr className="border-b border-white/10 text-left text-xs text-foreground-subtle lowercase">
                       <th className="w-full min-w-48 py-2 pr-4 font-normal">
                         Operation
                       </th>
@@ -94,13 +94,13 @@ export default function TopicView({ topic }) {
                   <tbody className="divide-y divide-white/10">
                     {topic.complexity.map((row) => (
                       <tr key={row.operation}>
-                        <td className="py-2 pr-4 align-baseline text-pretty text-neutral-300">
+                        <td className="py-2 pr-4 align-baseline text-pretty text-foreground-secondary">
                           {sup(row.operation)}
                         </td>
-                        <td className="py-2 pr-3 align-baseline font-mono text-xs whitespace-nowrap text-blue-300 tabular-nums">
+                        <td className="py-2 pr-3 align-baseline font-mono text-xs whitespace-nowrap text-badge-blue-text tabular-nums">
                           {sup(row.time)}
                         </td>
-                        <td className="py-2 align-baseline font-mono text-xs whitespace-nowrap text-violet-300 tabular-nums">
+                        <td className="py-2 align-baseline font-mono text-xs whitespace-nowrap text-badge-violet-text tabular-nums">
                           {sup(row.space)}
                         </td>
                       </tr>
@@ -112,7 +112,7 @@ export default function TopicView({ topic }) {
           </Item>
 
           <Item i={1.3}>
-            <div className="mt-5 flex max-w-prose flex-col gap-4 text-base leading-7 text-pretty text-neutral-300 [&_b]:font-semibold [&_b]:text-white [&_code]:rounded [&_code]:bg-white/10 [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-sm [&_code]:text-orange-300">
+            <div className="mt-5 flex max-w-prose flex-col gap-4 text-base leading-7 text-pretty text-foreground-secondary [&_b]:font-semibold [&_b]:text-white [&_code]:rounded [&_code]:bg-white/10 [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-sm [&_code]:text-code-string">
               {topic.description.map((p, i) => (
                 <p key={i} dangerouslySetInnerHTML={{ __html: supHtml(p) }} />
               ))}
@@ -121,12 +121,12 @@ export default function TopicView({ topic }) {
         </section>
 
         <Section i={1}>
-          <h3 className="mb-3 text-xs text-neutral-500 lowercase">Animation</h3>
+          <h3 className="mb-3 text-xs text-foreground-subtle lowercase">Animation</h3>
           <Player topic={topic} />
         </Section>
 
         <Section i={2}>
-          <h3 className="mb-3 text-xs text-neutral-500 lowercase">
+          <h3 className="mb-3 text-xs text-foreground-subtle lowercase">
             Implementation
           </h3>
           <Suspense
@@ -139,7 +139,7 @@ export default function TopicView({ topic }) {
         </Section>
 
         <Section i={3}>
-          <h3 className="mb-3 text-xs text-neutral-500 lowercase">
+          <h3 className="mb-3 text-xs text-foreground-subtle lowercase">
             Related LeetCode problems
           </h3>
           {topic.patterns?.length > 0 && (
@@ -147,7 +147,7 @@ export default function TopicView({ topic }) {
               {topic.patterns.map((p) => (
                 <span
                   key={p}
-                  className="rounded-md bg-violet-600/15 px-2 py-0.5 text-xs text-violet-300 lowercase"
+                  className="rounded-md bg-badge-violet px-2 py-0.5 text-xs text-badge-violet-text lowercase"
                 >
                   {p}
                 </span>
@@ -161,7 +161,7 @@ export default function TopicView({ topic }) {
                   const [label, cls] = DIFF[lc.diff];
                   return (
                     <tr key={lc.num}>
-                      <td className="w-12 py-2.5 align-baseline font-mono text-xs text-neutral-400 tabular-nums">
+                      <td className="w-12 py-2.5 align-baseline font-mono text-xs text-foreground-muted tabular-nums">
                         {lc.num}.
                       </td>
                       <td className="py-2.5 pr-2 align-baseline">
@@ -169,7 +169,7 @@ export default function TopicView({ topic }) {
                           href={lc.url}
                           target="_blank"
                           rel="noreferrer"
-                          className="relative text-neutral-100 underline decoration-white/30 underline-offset-2 transition-colors duration-150 before:absolute before:-inset-x-1 before:-inset-y-2.5 hover:decoration-white/60"
+                          className="relative text-foreground underline decoration-white/30 underline-offset-2 transition-colors duration-150 before:absolute before:-inset-x-1 before:-inset-y-2.5 hover:decoration-white/60"
                         >
                           {lc.title}
                         </a>
