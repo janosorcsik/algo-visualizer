@@ -34,7 +34,7 @@ export default function ArrayViz({ step }) {
               }}
               transition={SPRING}
             >
-              <span className="rounded-md bg-neutral-800 px-1.5 text-xs leading-4 font-semibold text-neutral-100">
+              <span className="rounded-md bg-tone-800 px-1.5 text-xs leading-4 font-semibold text-tone-100">
                 {labels.join("·")}
               </span>
               <svg
@@ -42,7 +42,7 @@ export default function ArrayViz({ step }) {
                 width="10"
                 height="5"
                 viewBox="0 0 10 5"
-                className="mt-px fill-neutral-500"
+                className="mt-px fill-tone-500"
               >
                 <path d="M0 0h10L5 5Z" />
               </svg>
@@ -54,7 +54,7 @@ export default function ArrayViz({ step }) {
           {win && (
             <m.div
               layout
-              className="absolute -inset-y-1 rounded-xl bg-white/5 inset-ring-2 inset-ring-white/25"
+              className="absolute -inset-y-1 rounded-xl bg-fill inset-ring-2 inset-ring-ink/25"
               transition={SPRING}
               style={{
                 left: win[0] * (CELL + GAP) - 4,
@@ -68,7 +68,7 @@ export default function ArrayViz({ step }) {
               className={cn(
                 "relative z-10 flex size-11 items-center justify-center rounded-lg text-sm tabular-nums transition-colors duration-200",
                 STATE_CLS[states[i]] ??
-                  "bg-white/5 text-neutral-300 inset-ring inset-ring-white/10",
+                  "bg-fill text-tone-300 inset-ring inset-ring-separator",
               )}
             >
               {v === null || v === undefined ? "·" : v}

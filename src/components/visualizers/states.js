@@ -5,17 +5,17 @@
 // Three hues carry meaning: amber = the element being looked at, emerald =
 // finished / found, rose = rejected / conflict. Everything else is neutral.
 
-const DEFAULT = "bg-white/5 text-neutral-300 inset-ring inset-ring-white/10";
-const MARKED = "bg-white/15 text-neutral-100 inset-ring inset-ring-white/30";
-const QUEUED = "bg-white/5 text-neutral-100 inset-ring-2 inset-ring-white/50";
+const DEFAULT = "bg-ink/5 text-tone-300 inset-ring inset-ring-separator";
+const MARKED = "bg-ink/15 text-tone-100 inset-ring inset-ring-ink/30";
+const QUEUED = "bg-ink/5 text-tone-100 inset-ring-2 inset-ring-ink/50";
 const CURRENT =
-  "bg-amber-500/10 text-amber-200 inset-ring-2 inset-ring-amber-400/70";
+  "bg-amber-500/10 text-warning-text inset-ring-2 inset-ring-warning/70";
 const DONE =
-  "bg-emerald-500/10 text-emerald-200 inset-ring inset-ring-emerald-400/40";
+  "bg-emerald-500/10 text-success-text inset-ring inset-ring-success/40";
 const FOUND =
-  "bg-emerald-500/15 text-emerald-200 inset-ring-2 inset-ring-emerald-400/70";
-const BAD = "bg-rose-500/10 text-rose-200 inset-ring-2 inset-ring-rose-400/70";
-const DISCARDED = "opacity-40 bg-white/5 text-neutral-500";
+  "bg-emerald-500/15 text-success-text inset-ring-2 inset-ring-success/70";
+const BAD = "bg-rose-500/10 text-danger-text inset-ring-2 inset-ring-danger/70";
+const DISCARDED = "opacity-40 bg-ink/5 text-tone-500";
 
 export const ARRAY_STATE = {
   current: CURRENT,
@@ -34,23 +34,23 @@ export const BUCKET_ITEM_STATE = {
 
 export const GRAPH_NODE_FILL = {
   current: "var(--color-amber-400)",
-  frontier: "var(--color-neutral-900)",
-  visited: "var(--color-neutral-700)",
-  done: "color-mix(in srgb, var(--color-emerald-500) 25%, var(--color-neutral-950))",
-  bad: "color-mix(in srgb, var(--color-rose-500) 25%, var(--color-neutral-950))",
+  frontier: "var(--color-tone-900)",
+  visited: "var(--color-tone-700)",
+  done: "color-mix(in srgb, var(--color-emerald-500) 25%, var(--color-background))",
+  bad: "color-mix(in srgb, var(--color-rose-500) 25%, var(--color-background))",
 };
 
 export const GRAPH_NODE_STROKE = {
   current: "var(--color-amber-400)",
-  frontier: "var(--color-neutral-300)",
-  visited: "var(--color-neutral-500)",
+  frontier: "var(--color-tone-300)",
+  visited: "var(--color-tone-500)",
   done: "var(--color-emerald-400)",
   bad: "var(--color-rose-400)",
 };
 
 export const GRAPH_EDGE_STROKE = {
   active: "var(--color-amber-400)",
-  used: "var(--color-neutral-400)",
+  used: "var(--color-tone-400)",
   done: "var(--color-emerald-400)",
   bad: "var(--color-rose-400)",
 };
@@ -86,11 +86,11 @@ export const MATRIX_STATE = {
 };
 
 export const REGISTER_STATE = {
-  current: "bg-amber-500/10 inset-ring-2 inset-ring-amber-400/70",
-  active: "bg-white/15 inset-ring inset-ring-white/30",
-  found: "bg-emerald-500/15 inset-ring-2 inset-ring-emerald-400/70",
-  done: "bg-emerald-500/10 inset-ring inset-ring-emerald-400/40",
-  discarded: "bg-white/5 opacity-40 inset-ring inset-ring-white/10",
+  current: "bg-amber-500/10 inset-ring-2 inset-ring-warning/70",
+  active: "bg-ink/15 inset-ring inset-ring-ink/30",
+  found: "bg-emerald-500/15 inset-ring-2 inset-ring-success/70",
+  done: "bg-emerald-500/10 inset-ring inset-ring-success/40",
+  discarded: "bg-ink/5 opacity-40 inset-ring inset-ring-separator",
 };
 
 export const BIT_STATE = {
@@ -101,11 +101,11 @@ export const BIT_STATE = {
 };
 
 export const SORT_STATE = {
-  compare: "bg-amber-500/10 inset-ring-2 inset-ring-amber-400/70",
-  swap: "bg-rose-500/10 inset-ring-2 inset-ring-rose-400/70",
-  pivot: "bg-white/15 inset-ring inset-ring-white/30",
-  done: "bg-emerald-500/10 inset-ring inset-ring-emerald-400/40",
-  active: "bg-white/5 inset-ring-2 inset-ring-white/50",
+  compare: "bg-amber-500/10 inset-ring-2 inset-ring-warning/70",
+  swap: "bg-rose-500/10 inset-ring-2 inset-ring-danger/70",
+  pivot: "bg-ink/15 inset-ring inset-ring-ink/30",
+  done: "bg-emerald-500/10 inset-ring inset-ring-success/40",
+  active: "bg-ink/5 inset-ring-2 inset-ring-ink/50",
 };
 
 export const STACK_INPUT_STATE = {

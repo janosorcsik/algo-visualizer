@@ -8,10 +8,10 @@ export function AuxChips({ aux }) {
       {aux.map((a) => (
         <div
           key={a.label}
-          className="flex items-baseline gap-1.5 rounded-lg bg-white/5 px-2.5 py-1 text-xs"
+          className="flex items-baseline gap-1.5 rounded-lg bg-fill px-2.5 py-1 text-xs"
         >
           <span className="text-foreground-subtle">{sup(a.label)}</span>
-          <span className="text-neutral-100 tabular-nums">{sup(a.value)}</span>
+          <span className="text-tone-100 tabular-nums">{sup(a.value)}</span>
         </div>
       ))}
     </div>

@@ -9,10 +9,10 @@ import { REGISTER_STATE as REG_STATE, BIT_STATE } from "./states.js";
 // not a collection.
 
 const VALUE_STATE = {
-  current: "text-amber-200",
-  active: "text-neutral-100",
-  found: "text-emerald-200",
-  done: "text-emerald-200",
+  current: "text-warning-text",
+  active: "text-tone-100",
+  found: "text-success-text",
+  done: "text-success-text",
 };
 
 export default function RegistersViz({ step }) {
@@ -32,7 +32,7 @@ export default function RegistersViz({ step }) {
                   className={cn(
                     "flex size-9 items-center justify-center rounded-lg text-sm tabular-nums transition-colors duration-200",
                     BIT_STATE[bits.states?.[i]] ??
-                      "bg-white/5 text-neutral-300 inset-ring inset-ring-white/10",
+                      "bg-fill text-tone-300 inset-ring inset-ring-separator",
                   )}
                 >
                   {b}
@@ -55,8 +55,7 @@ export default function RegistersViz({ step }) {
             <div
               className={cn(
                 "flex min-w-24 items-center justify-center overflow-hidden rounded-xl px-4 py-3.5 transition-[background-color,opacity] duration-200",
-                REG_STATE[r.state] ??
-                  "bg-white/5 inset-ring inset-ring-white/10",
+                REG_STATE[r.state] ?? "bg-fill inset-ring inset-ring-separator",
               )}
             >
               <AnimatePresence mode="popLayout" initial={false}>
@@ -72,7 +71,7 @@ export default function RegistersViz({ step }) {
                   transition={SPRING}
                   className={cn(
                     "text-2xl tabular-nums",
-                    VALUE_STATE[r.state] ?? "text-neutral-100",
+                    VALUE_STATE[r.state] ?? "text-tone-100",
                   )}
                 >
                   {r.value}
@@ -101,7 +100,7 @@ export default function RegistersViz({ step }) {
                 transition: { duration: 0.08, ease: "easeOut" },
               }}
               transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
-              className="text-sm text-neutral-300 tabular-nums"
+              className="text-sm text-tone-300 tabular-nums"
             >
               {sup(equation)}
             </m.p>

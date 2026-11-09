@@ -1,10 +1,6 @@
 // Unicode superscripts (², ³, ⁿ…) and subscripts (₂…) render from fallback
-// fonts in Mona Sans / Geist Mono, which looks off. Render them as real
+// fonts in many system fonts, which looks off. Render them as real
 // <sup>/<sub> characters instead so every glyph comes from the same font.
-//
-// The × (multiply) glyph is also handled here: Mona Sans draws it small — its
-// arm tips end level with the crossbar of "4", so "4×" reads as one stroke.
-// Wrapping it in .times enlarges it from its optical center (see styles.css).
 const SUP_CHARS = {
   "⁰": "0",
   "¹": "1",
@@ -47,11 +43,7 @@ export function sup(text) {
   if (parts.length === 1) return text;
   return parts.map((part, i) => {
     if (part === "×") {
-      return (
-        <span key={i} className="times">
-          ×
-        </span>
-      );
+      return <span key={i}>×</span>;
     }
     if (SUP_RUN.test(part))
       return <sup key={i}>{toAscii(part, SUP_CHARS)}</sup>;

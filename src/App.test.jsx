@@ -23,7 +23,7 @@ afterEach(() => {
   window.location.hash = "";
 });
 
-const heading = (name) => screen.findByRole("heading", { level: 2, name });
+const heading = (name) => screen.findByRole("heading", { level: 1, name });
 
 describe("routing", () => {
   test("opens the topic named in the URL hash", async () => {

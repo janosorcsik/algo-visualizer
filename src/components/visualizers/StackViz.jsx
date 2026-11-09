@@ -32,7 +32,7 @@ export default function StackViz({ step }) {
                   INPUT_STATE[states[i]] ??
                     (pos === i
                       ? INPUT_STATE.current
-                      : "bg-white/5 text-neutral-300 inset-ring inset-ring-white/10"),
+                      : "bg-fill text-tone-300 inset-ring inset-ring-separator"),
                 )}
               >
                 {ch}
@@ -63,8 +63,8 @@ export default function StackViz({ step }) {
                 className={cn(
                   "flex h-9 items-center justify-center rounded-lg text-sm tabular-nums",
                   i === stack.length - 1
-                    ? "bg-white/15 text-neutral-100 inset-ring inset-ring-white/30"
-                    : "bg-white/5 text-neutral-300 inset-ring inset-ring-white/10",
+                    ? "bg-ink/15 text-tone-100 inset-ring inset-ring-ink/30"
+                    : "bg-fill text-tone-300 inset-ring inset-ring-separator",
                 )}
               >
                 {item}
@@ -72,7 +72,7 @@ export default function StackViz({ step }) {
             ))}
           </AnimatePresence>
         </div>
-        <div className="mt-1 h-1 w-40 rounded-full bg-white/10" />
+        <div className="mt-1 h-1 w-40 rounded-full bg-fill-strong" />
         <span className="mt-1.5 text-xs text-foreground-subtle">
           Stack {stack.length > 0 && `(${stack.length})`}
         </span>

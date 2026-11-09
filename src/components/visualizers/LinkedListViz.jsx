@@ -40,7 +40,7 @@ export default function LinkedListViz({ step }) {
               }}
               transition={SPRING}
             >
-              <span className="rounded-md bg-neutral-800 px-1.5 text-xs leading-4 font-semibold text-neutral-100">
+              <span className="rounded-md bg-tone-800 px-1.5 text-xs leading-4 font-semibold text-tone-100">
                 {labels.join("·")}
               </span>
               <svg
@@ -48,7 +48,7 @@ export default function LinkedListViz({ step }) {
                 width="10"
                 height="5"
                 viewBox="0 0 10 5"
-                className="mt-px fill-neutral-500"
+                className="mt-px fill-tone-500"
               >
                 <path d="M0 0h10L5 5Z" />
               </svg>
@@ -63,7 +63,7 @@ export default function LinkedListViz({ step }) {
                 className={cn(
                   "flex size-11.5 items-center justify-center rounded-xl text-sm tabular-nums transition-colors duration-200",
                   NODE_STATE[states[i]] ??
-                    "bg-white/5 text-neutral-300 inset-ring inset-ring-white/10",
+                    "bg-fill text-tone-300 inset-ring inset-ring-separator",
                 )}
               >
                 {v}
@@ -101,7 +101,7 @@ function Arrow({ dir }) {
         stroke={
           dir === "reversed"
             ? "var(--color-emerald-400)"
-            : "var(--color-neutral-700)"
+            : "var(--color-tone-700)"
         }
         strokeWidth="2"
         strokeLinecap="round"

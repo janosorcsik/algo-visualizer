@@ -81,14 +81,14 @@ export default function CommandPalette({ open, topics, onSelect, onClose }) {
               role="dialog"
               aria-modal="true"
               aria-label="Search topics"
-              className="pointer-events-auto w-full max-w-md overflow-hidden rounded-xl bg-surface/95 shadow-2xl inset-ring inset-ring-white/10 backdrop-blur"
+              className="pointer-events-auto w-full max-w-md overflow-hidden rounded-xl bg-surface/95 shadow-2xl inset-ring inset-ring-separator backdrop-blur"
               initial={{ opacity: 0, transform: "scale(0.97)" }}
               animate={{ opacity: 1, transform: "scale(1)" }}
               exit={{ opacity: 0, transform: "scale(0.97)" }}
               transition={{ duration: 0.15, ease: "easeOut" }}
             >
               {/* The ring sits on the row (inside the rounded panel) instead of the bare input. */}
-              <div className="flex items-center gap-2 rounded-t-xl border-b border-white/10 px-4 focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-foreground">
+              <div className="flex items-center gap-2 rounded-t-xl border-b border-separator px-4 focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-sys-blue">
                 <svg
                   viewBox="0 0 16 16"
                   className="size-4 shrink-0 fill-foreground-subtle"
@@ -115,9 +115,9 @@ export default function CommandPalette({ open, topics, onSelect, onClose }) {
                   onKeyDown={onKeyDown}
                   placeholder="Search topics…"
                   aria-label="Search topics"
-                  className="w-full bg-transparent py-3 text-sm text-foreground outline-none placeholder:text-foreground-subtle"
+                  className="w-full bg-transparent py-3 text-base text-foreground outline-none placeholder:text-foreground-subtle"
                 />
-                <kbd className="rounded border border-white/10 px-1.5 py-0.5 text-[11px] text-foreground-subtle">
+                <kbd className="rounded border border-separator px-1.5 py-0.5 text-xs text-foreground-subtle">
                   esc
                 </kbd>
               </div>
@@ -141,7 +141,7 @@ export default function CommandPalette({ open, topics, onSelect, onClose }) {
                       className={cn(
                         "flex w-full cursor-pointer items-baseline justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm",
                         i === highlight
-                          ? "bg-white/10 text-foreground"
+                          ? "bg-fill-strong text-foreground"
                           : "text-foreground-muted",
                       )}
                     >
@@ -157,7 +157,7 @@ export default function CommandPalette({ open, topics, onSelect, onClose }) {
                   role="status"
                   className="px-4 py-6 text-center text-sm text-foreground-subtle"
                 >
-                  No results for "{query}"
+                  No topics match “{query}”. Try a different title or category.
                 </p>
               )}
             </m.div>

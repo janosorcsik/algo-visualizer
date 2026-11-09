@@ -1,5 +1,4 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { m } from "framer-motion";
 import { AuxChips } from "./visualizers/shared.jsx";
 import { sup } from "../lib/sup.jsx";
 
@@ -27,7 +26,7 @@ function IconBtn({ children, label, shortcut, onClick, disabled }) {
       title={label}
       onClick={onClick}
       disabled={disabled}
-      className="flex size-10 items-center justify-center rounded-lg text-foreground-subtle transition-[color,background-color,scale] duration-150 ease-out not-disabled:hover:bg-white/5 not-disabled:hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:opacity-35 not-disabled:motion-safe:active:scale-96"
+      className="flex size-11 items-center justify-center rounded-lg text-foreground-subtle transition-[color,background-color] duration-150 ease-out not-disabled:hover:bg-fill not-disabled:hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-blue disabled:opacity-35"
     >
       {children}
     </button>
@@ -109,7 +108,7 @@ export default function Player({ topic }) {
   const hasAux = useMemo(() => steps.some((s) => s.aux?.length), [steps]);
 
   return (
-    <div className="-mx-(--page-px) divide-y divide-white/10 border-y border-white/10 lg:mx-0">
+    <div className="-mx-(--page-px) divide-y divide-separator border-y border-separator lg:mx-0">
       <div>
         <div className="scrollbar-thin overflow-x-auto">
           <div className="flex min-h-75 min-w-fit items-center justify-center px-4 py-8">
@@ -126,9 +125,9 @@ export default function Player({ topic }) {
         )}
       </div>
 
-      {/* min-h reserves two lines of text-sm/snug so the controls below
+      {/* min-h reserves two lines of text-base/snug so the controls below
           don't jump when a step message wraps. */}
-      <div className="flex min-h-15 items-center gap-3 bg-white/5 px-5 py-2.5">
+      <div className="flex min-h-17 items-center gap-3 bg-fill px-5 py-2.5">
         <span
           aria-label={`Step ${index + 1} of ${steps.length}`}
           className="shrink-0 text-sm text-foreground-subtle tabular-nums"
@@ -138,7 +137,7 @@ export default function Player({ topic }) {
         {/* Announce step messages to screen readers when stepping manually;
             during autoplay they would pile up, so the region goes quiet. */}
         <div aria-live={playing ? "off" : "polite"} aria-atomic="true">
-          <p className="max-w-prose text-sm leading-snug text-foreground">
+          <p className="max-w-prose text-base leading-snug text-foreground">
             {sup(step.message)}
           </p>
         </div>
@@ -183,7 +182,7 @@ export default function Player({ topic }) {
           onClick={togglePlay}
           title="Play / pause (Space)"
           aria-keyshortcuts="Space K"
-          className="flex h-10 items-center gap-2 rounded-lg bg-foreground pr-4 pl-3.5 text-sm font-semibold text-foreground-inverted transition-[background-color,scale] duration-150 hover:bg-foreground-inverted-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground motion-safe:active:scale-96"
+          className="flex h-11 items-center gap-2 rounded-lg bg-sys-blue pr-4 pl-3.5 text-sm font-semibold text-foreground-inverted transition-colors duration-150 hover:bg-sys-blue/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-blue"
         >
           <span className="flex size-3 items-center justify-center">
             {playing ? (
@@ -266,7 +265,7 @@ export default function Player({ topic }) {
         <div
           role="group"
           aria-label="Playback speed"
-          className="flex rounded-lg bg-white/5 p-0.5"
+          className="flex rounded-lg bg-fill p-0.5"
         >
           {[0.5, 1, 2, 4].map((s) => (
             <button
@@ -276,20 +275,9 @@ export default function Player({ topic }) {
               aria-pressed={speed === s}
               aria-label={`${s}× speed`}
               data-active={speed === s || undefined}
-              className="relative rounded-md px-3 py-2.5 text-xs text-foreground-subtle tabular-nums transition-[color,scale] duration-150 ease-out before:absolute before:inset-x-0 before:-inset-y-1 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground data-active:text-foreground motion-safe:active:scale-96"
+              className="relative rounded-md px-3 py-3 text-sm text-foreground-subtle tabular-nums transition-[color] duration-150 ease-out before:absolute before:inset-x-0 before:-inset-y-1 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-blue data-active:bg-background data-active:text-foreground dark:data-active:bg-fill-strong"
             >
-              {speed === s && (
-                <m.span
-                  layoutId="speed-active"
-                  layoutDependency={speed}
-                  className="absolute inset-0 rounded-md bg-white/10"
-                  transition={{ type: "spring", duration: 0.3, bounce: 0 }}
-                />
-              )}
-              <span className="relative">
-                {s}
-                <span className="times">×</span>
-              </span>
+              <span className="relative">{s}×</span>
             </button>
           ))}
         </div>

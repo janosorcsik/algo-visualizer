@@ -14,7 +14,7 @@ function Chip({ item, state }) {
       className={cn(
         "flex size-10 items-center justify-center rounded-lg text-sm tabular-nums",
         ITEM_STATE[state] ??
-          "bg-white/5 text-neutral-300 inset-ring inset-ring-white/10",
+          "bg-fill text-tone-300 inset-ring inset-ring-separator",
       )}
     >
       {item.value}
@@ -27,7 +27,7 @@ function Slot({ item, states }) {
   return item ? (
     <Chip item={item} state={states[item.id]} />
   ) : (
-    <div className="size-10 rounded-lg border border-dashed border-white/10" />
+    <div className="size-10 rounded-lg border border-dashed border-separator" />
   );
 }
 
@@ -61,8 +61,8 @@ export default function BucketViz({ step }) {
               className={cn(
                 "flex min-h-46 w-13 flex-col-reverse items-center gap-1 rounded-t-sm rounded-b-xl border-x border-b p-1.5 transition-colors duration-200",
                 b.id === activeBucket
-                  ? "border-amber-400/50 bg-amber-500/5"
-                  : "border-white/15 bg-white/2",
+                  ? "border-warning/50 bg-amber-500/5"
+                  : "border-ink/15 bg-ink/2",
               )}
             >
               {b.items.map((item) => (
@@ -88,7 +88,7 @@ export default function BucketViz({ step }) {
       <Legend
         items={[
           ["var(--color-amber-400)", "current"],
-          ["var(--color-neutral-400)", "in bucket sort"],
+          ["var(--color-tone-400)", "in bucket sort"],
           ["var(--color-emerald-400)", "sorted"],
         ]}
       />

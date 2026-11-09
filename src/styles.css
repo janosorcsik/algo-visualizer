@@ -1,40 +1,125 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, monospace;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue",
+    system-ui, sans-serif;
+  --font-display:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue",
+    system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
 
-  /* App color tokens */
-  --color-foreground: var(--color-neutral-100);
-  --color-foreground-secondary: var(--color-neutral-300);
-  --color-foreground-muted: var(--color-neutral-400);
-  /* Lighter than neutral-500 so small text clears 4.5:1 on neutral-950/900. */
-  --color-foreground-subtle: oklch(0.62 0 0);
-  --color-foreground-inverted: var(--color-neutral-950);
-  --color-foreground-inverted-hover: var(--color-neutral-200);
-  --color-surface: var(--color-neutral-900);
-  --color-code-string: var(--color-orange-300);
+  /* Semantic tokens; the values live in :root and follow the OS theme. */
+  --color-background: var(--bg);
+  --color-surface: var(--bg-elevated);
+  --color-foreground: var(--label);
+  --color-foreground-secondary: var(--label-secondary);
+  --color-foreground-muted: var(--label-secondary);
+  --color-foreground-subtle: var(--label-tertiary);
+  --color-foreground-inverted: #ffffff;
+  --color-foreground-inverted-hover: #ffffff;
+  --color-fill: var(--fill);
+  --color-fill-strong: var(--fill-strong);
+  --color-field: var(--field);
+  --color-separator: var(--separator);
+  --color-ink: var(--label);
+  --color-sys-blue: var(--sys-blue);
+  --color-sys-green: var(--sys-green);
+  --color-sys-orange: var(--sys-orange);
+  --color-sys-red: var(--sys-red);
+  --color-success: var(--sys-green);
+  --color-warning: var(--sys-orange);
+  --color-danger: var(--sys-red);
+  --color-success-text: var(--sys-green);
+  --color-warning-text: var(--sys-orange);
+  --color-danger-text: var(--sys-red);
+  --color-code-string: var(--sys-orange);
 
-  /* Type scale with computed line-heights on the 4px grid (Compass). */
-  --text-sm: 0.875rem;
-  --text-sm--line-height: calc(1.25 / 0.875);
-  --text-base: 1rem;
-  --text-base--line-height: calc(1.5 / 1);
-  --text-lg: 1.125rem;
-  --text-lg--line-height: calc(1.75 / 1.125);
-  --text-xl: 1.25rem;
-  --text-xl--line-height: calc(1.75 / 1.25);
-  --text-2xl: 1.5rem;
-  --text-2xl--line-height: calc(2 / 1.5);
-  --text-3xl: 2rem;
-  --text-3xl--line-height: calc(2.5 / 2);
+  /* Neutral ramp for visualizer shapes (light and dark mirrored). */
+  --color-tone-100: var(--label);
+  --color-tone-200: var(--label);
+  --color-tone-300: var(--label-secondary);
+  --color-tone-400: var(--label-secondary);
+  --color-tone-500: var(--label-tertiary);
+  --color-tone-600: light-dark(#aeaeb2, #636366);
+  --color-tone-700: light-dark(#d1d1d6, #48484a);
+  --color-tone-800: light-dark(#e5e5ea, #3a3a3c);
+  --color-tone-900: light-dark(#f2f2f7, #2c2c2e);
+  --color-tone-950: var(--bg);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --radius-lg: 0.625rem;
+
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: calc(1.125 / 0.8125);
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: calc(1.25 / 0.9375);
+  --text-base: 1.0625rem;
+  --text-base--line-height: calc(1.375 / 1.0625);
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: calc(1.75 / 1.1875);
+  --text-xl: 1.375rem;
+  --text-xl--line-height: calc(1.75 / 1.375);
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: calc(2.25 / 1.75);
+  --text-3xl: 2.125rem;
+  --text-3xl--line-height: calc(2.5 / 2.125);
+}
+
+:root {
+  color-scheme: light dark;
+  accent-color: var(--sys-blue);
+  scrollbar-color: var(--fill-strong) transparent;
+  --bg: light-dark(#ffffff, #1c1c1e);
+  --bg-elevated: light-dark(#ffffff, #2c2c2e);
+  --label: light-dark(#000000, #ffffff);
+  --label-secondary: light-dark(rgb(60 60 67 / 0.72), rgb(235 235 245 / 0.72));
+  --label-tertiary: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  --fill: light-dark(rgb(120 120 128 / 0.12), rgb(120 120 128 / 0.2));
+  --fill-strong: light-dark(rgb(120 120 128 / 0.2), rgb(120 120 128 / 0.32));
+  --field: light-dark(#ffffff, #3a3a3c);
+  --separator: light-dark(rgb(60 60 67 / 0.2), rgb(150 150 160 / 0.28));
+  --sys-blue: light-dark(#007aff, #0a84ff);
+  --sys-green: light-dark(#248a3d, #30d158);
+  --sys-orange: light-dark(#c93400, #ff9f0a);
+  --sys-red: light-dark(#d70015, #ff453a);
+}
+
+html {
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
 }
 
 /* `clip` (not `hidden`) keeps position: sticky working on descendants. */
 html,
 body {
   overflow-x: clip;
+  background: var(--bg);
+  color: var(--label);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--sys-blue) 30%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+  * {
+    transition-timing-function: var(--ease-out);
+  }
 }
 
 /* Superscripts rendered as real digits – sized and raised manually so they
@@ -54,53 +139,42 @@ sub {
   bottom: -0.2em;
 }
 
-/* The × glyph is drawn small in Mona Sans — its arm tips end level with the
-   crossbar of "4", so "4×" reads as one stroke. Enlarge it from its optical
-   center; in Geist Mono it also sits 0.06em below the digit center. */
-.times {
-  display: inline-block;
-  transform: scale(1.25);
-}
-:is(.font-mono, code) .times {
-  transform: translateY(-0.06em) scale(1.25);
-}
-
 /* Prism token colors – same accent tokens the rest of the app uses.
    (Generated spans; utility classes can't reach them.) */
 .token.comment,
 .token.prolog,
 .token.cdata {
-  color: var(--color-neutral-500);
+  color: var(--label-tertiary);
 }
 .token.punctuation {
-  color: var(--color-neutral-400);
+  color: var(--color-foreground-muted);
 }
 .token.operator {
-  color: var(--color-neutral-400);
+  color: var(--color-foreground-muted);
 }
 .token.keyword {
-  color: var(--color-violet-300);
+  color: light-dark(#af52de, #bf5af2);
 }
 .token.boolean,
 .token.number,
 .token.constant {
-  color: var(--color-orange-300);
+  color: var(--color-code-string);
 }
 .token.string,
 .token.char,
 .token.template-string,
 .token.regex {
-  color: var(--color-emerald-300);
+  color: var(--sys-green);
 }
 .token.function,
 .token.function-name,
 .token.property {
-  color: var(--color-blue-300);
+  color: var(--sys-blue);
 }
 .token.class-name,
 .token.builtin,
 .token.namespace {
-  color: var(--color-amber-300);
+  color: var(--sys-orange);
 }
 
 /* Range input – timeline scrubber (pseudo-elements Tailwind can't target) */
@@ -118,7 +192,7 @@ input[type="range"] {
   }
 }
 input[type="range"]:focus-visible {
-  outline: 2px solid var(--color-foreground);
+  outline: 2px solid var(--sys-blue);
   outline-offset: 2px;
   border-radius: 9999px;
 }
@@ -135,22 +209,7 @@ input[type="range"]::-webkit-slider-thumb {
   margin-top: -5px;
   border-radius: 9999px;
   background: var(--color-foreground);
-  border: 2px solid var(--color-neutral-950);
-}
-@media (prefers-reduced-motion: no-preference) {
-  input[type="range"]::-webkit-slider-thumb {
-    transition: transform 160ms ease-out;
-  }
-}
-@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-  input[type="range"]::-webkit-slider-thumb:hover {
-    transform: scale(1.15);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  input[type="range"]::-webkit-slider-thumb:active {
-    transform: scale(0.96);
-  }
+  border: 2px solid var(--color-background);
 }
 input[type="range"]::-moz-range-track {
   height: 4px;
@@ -162,5 +221,5 @@ input[type="range"]::-moz-range-thumb {
   height: 14px;
   border-radius: 9999px;
   background: var(--color-foreground);
-  border: 2px solid var(--color-neutral-950);
+  border: 2px solid var(--color-background);
 }

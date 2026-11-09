@@ -12,9 +12,9 @@ export default function TopicView({ topic }) {
     <LayoutGroup id={topic.id}>
       <div className="flex flex-col gap-10">
         <section>
-          <h2 className="min-w-0 font-display text-3xl font-bold tracking-tight text-balance wrap-anywhere text-foreground">
+          <h1 className="min-w-0 font-display text-3xl font-bold tracking-tight text-balance wrap-anywhere text-foreground">
             {topic.title}
-          </h2>
+          </h1>
           {topic.subtitle && (
             <p className="mt-1.5 max-w-prose text-base text-pretty text-foreground-muted">
               {sup(topic.subtitle)}
@@ -26,22 +26,29 @@ export default function TopicView({ topic }) {
         </section>
 
         <section>
-          <h3 className="mb-3 text-base font-semibold text-foreground">
+          <h2 className="mb-3 text-base font-semibold text-foreground">
             How it works
-          </h3>
+          </h2>
           <div className="-mx-(--page-px) scrollbar-thin overflow-x-auto lg:mx-0">
-            <div className="inline-block min-w-full border-y border-white/10 px-(--page-px) align-middle lg:px-0">
+            <div className="inline-block min-w-full border-y border-separator px-(--page-px) align-middle lg:px-0">
               <table className="min-w-full text-sm">
                 <thead>
-                  <tr className="border-b border-white/10 text-left text-xs text-foreground-subtle">
-                    <th className="w-full min-w-48 py-2 pr-4 font-normal">
+                  <tr className="border-b border-separator text-left text-xs text-foreground-subtle">
+                    <th
+                      scope="col"
+                      className="w-full min-w-48 py-2 pr-4 font-normal"
+                    >
                       Operation
                     </th>
-                    <th className="py-2 pr-3 font-normal">Time</th>
-                    <th className="py-2 font-normal">Space</th>
+                    <th scope="col" className="py-2 pr-3 font-normal">
+                      Time
+                    </th>
+                    <th scope="col" className="py-2 font-normal">
+                      Space
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/10">
+                <tbody className="divide-y divide-separator">
                   {topic.complexity.map((row) => (
                     <tr key={row.operation}>
                       <td className="py-2 pr-4 align-baseline text-pretty text-foreground-secondary">
@@ -60,7 +67,7 @@ export default function TopicView({ topic }) {
             </div>
           </div>
 
-          <div className="mt-5 flex max-w-prose flex-col gap-4 text-base leading-7 text-pretty text-foreground-secondary [&_b]:font-semibold [&_b]:text-foreground [&_code]:rounded [&_code]:bg-white/10 [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-sm [&_code]:text-code-string">
+          <div className="mt-5 flex max-w-prose flex-col gap-4 text-base leading-7 text-pretty text-foreground-secondary [&_b]:font-semibold [&_b]:text-foreground [&_code]:rounded [&_code]:bg-fill-strong [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-sm [&_code]:text-code-string">
             {topic.description.map((p, i) => (
               <p key={i} dangerouslySetInnerHTML={{ __html: supHtml(p) }} />
             ))}
@@ -68,12 +75,12 @@ export default function TopicView({ topic }) {
         </section>
 
         <section>
-          <h3 className="mb-3 text-base font-semibold text-foreground">
+          <h2 className="mb-3 text-base font-semibold text-foreground">
             Implementation
-          </h3>
+          </h2>
           <Suspense
             fallback={
-              <div className="-mx-(--page-px) min-h-50 border-y border-white/10 lg:mx-0" />
+              <div className="-mx-(--page-px) min-h-50 border-y border-separator lg:mx-0" />
             }
           >
             <CodeTabs code={topic.code} />
@@ -81,15 +88,15 @@ export default function TopicView({ topic }) {
         </section>
 
         <section>
-          <h3 className="mb-3 text-base font-semibold text-foreground">
+          <h2 className="mb-3 text-base font-semibold text-foreground">
             Related LeetCode problems
-          </h3>
-          <div className="-mx-(--page-px) border-y border-white/10 px-(--page-px) lg:mx-0 lg:px-0">
+          </h2>
+          <div className="-mx-(--page-px) border-y border-separator px-(--page-px) lg:mx-0 lg:px-0">
             <table className="w-full text-sm">
-              <tbody className="divide-y divide-white/10">
+              <tbody className="divide-y divide-separator">
                 {topic.leetcode.map((lc) => (
                   <tr key={lc.num}>
-                    <td className="w-12 py-2.5 align-baseline text-foreground-muted tabular-nums">
+                    <td className="w-16 whitespace-nowrap py-2.5 pr-2 align-baseline text-foreground-muted tabular-nums">
                       {lc.num}.
                     </td>
                     {/* max-w-0 lets the auto-layout cell shrink so the title can truncate. */}
@@ -99,9 +106,10 @@ export default function TopicView({ topic }) {
                         target="_blank"
                         rel="noreferrer"
                         title={lc.title}
-                        className="relative block rounded-sm text-foreground underline decoration-white/30 underline-offset-2 transition-[text-decoration-color] duration-150 before:absolute before:-inset-x-1 before:-inset-y-2.5 hover:decoration-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground active:text-foreground-muted"
+                        className="relative block rounded-sm text-foreground underline decoration-ink/30 underline-offset-2 transition-[text-decoration-color] duration-150 before:absolute before:-inset-x-1 before:-inset-y-2.5 hover:decoration-ink/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-blue active:text-foreground-muted"
                       >
                         <span className="block truncate">{lc.title}</span>
+                        <span className="sr-only"> (opens in a new tab)</span>
                       </a>
                     </td>
                     <td className="w-24 py-2.5 text-right align-baseline text-foreground-subtle">

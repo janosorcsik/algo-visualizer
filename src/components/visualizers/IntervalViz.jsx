@@ -11,7 +11,7 @@ export default function IntervalViz({ step, topic }) {
 
   return (
     <div className="flex w-full max-w-160 flex-col items-stretch gap-4 px-2">
-      <div className="relative h-5 border-b border-white/10">
+      <div className="relative h-5 border-b border-separator">
         {Array.from({ length: span + 1 }, (_, i) => min + i).map((t) => (
           <span
             key={t}
@@ -46,12 +46,12 @@ export default function IntervalViz({ step, topic }) {
 
       <div className="flex flex-col gap-1">
         <span className="text-xs text-foreground-subtle">Result</span>
-        <div className="relative h-8 rounded-lg bg-white/10">
+        <div className="relative h-8 rounded-lg bg-fill-strong">
           {merged.map((iv) => (
             <m.div
               key={`${iv.start},${iv.end}`}
               layout
-              className="absolute inset-y-1 flex items-center justify-center rounded-md bg-emerald-500/10 text-xs text-emerald-200 tabular-nums inset-ring inset-ring-emerald-400/40"
+              className="absolute inset-y-1 flex items-center justify-center rounded-md bg-emerald-500/10 text-xs text-success-text tabular-nums inset-ring inset-ring-success/40"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={SPRING}

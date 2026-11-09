@@ -12,10 +12,10 @@ function edgeKey(a, b) {
 }
 
 const BASE_LEGEND = [
-  ["var(--color-neutral-800)", "unvisited"],
+  ["var(--color-tone-800)", "unvisited"],
   ["var(--color-amber-400)", "current"],
-  ["var(--color-neutral-300)", "frontier"],
-  ["var(--color-neutral-600)", "visited"],
+  ["var(--color-tone-300)", "frontier"],
+  ["var(--color-tone-600)", "visited"],
   ["var(--color-emerald-400)", "done"],
 ];
 const BAD_LEGEND = ["var(--color-rose-400)", "rejected"];
@@ -62,7 +62,7 @@ export default function GraphViz({ step, steps = [], topic }) {
       >
         {directed && (
           <defs>
-            {["var(--color-neutral-700)", ...Object.values(EDGE_STROKE)].map(
+            {["var(--color-tone-700)", ...Object.values(EDGE_STROKE)].map(
               (c) => (
                 <marker
                   key={c}
@@ -86,7 +86,7 @@ export default function GraphViz({ step, steps = [], topic }) {
             const na = graph.nodes[a];
             const nb = graph.nodes[b];
             const st = edgeState[edgeKey(a, b)] ?? edgeState[edgeKey(b, a)];
-            const stroke = EDGE_STROKE[st] ?? "var(--color-neutral-700)";
+            const stroke = EDGE_STROKE[st] ?? "var(--color-tone-700)";
             // shorten toward target so arrowheads sit outside the node circle
             const dx = nb.x - na.x;
             const dy = nb.y - na.y;
@@ -129,8 +129,8 @@ export default function GraphViz({ step, steps = [], topic }) {
                       width="22"
                       height="18"
                       rx="5"
-                      fill="var(--color-neutral-950)"
-                      stroke="var(--color-neutral-700)"
+                      fill="var(--color-tone-950)"
+                      stroke="var(--color-tone-700)"
                     />
                     <text
                       x={(x1 + x2) / 2}
@@ -163,8 +163,8 @@ export default function GraphViz({ step, steps = [], topic }) {
                 cx={n.x}
                 cy={n.y}
                 r={R}
-                fill={NODE_FILL[st] ?? "var(--color-neutral-900)"}
-                stroke={NODE_STROKE[st] ?? "var(--color-neutral-700)"}
+                fill={NODE_FILL[st] ?? "var(--color-tone-900)"}
+                stroke={NODE_STROKE[st] ?? "var(--color-tone-700)"}
                 strokeWidth={st ? 2.5 : 1.5}
                 className="transition-[fill,stroke] duration-200"
               />
@@ -175,7 +175,7 @@ export default function GraphViz({ step, steps = [], topic }) {
                 fill={
                   st === "current"
                     ? "var(--color-neutral-950)"
-                    : "var(--color-neutral-300)"
+                    : "var(--color-tone-300)"
                 }
                 className="pointer-events-none text-base font-semibold tabular-nums transition-[fill] duration-200"
               >
@@ -187,7 +187,7 @@ export default function GraphViz({ step, steps = [], topic }) {
                   y={n.y + R + 16}
                   textAnchor="middle"
                   className="text-sm tabular-nums"
-                  fill="var(--color-neutral-400)"
+                  fill="var(--color-tone-400)"
                 >
                   {sub}
                 </text>

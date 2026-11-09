@@ -16,11 +16,11 @@ const MAX_H = 150;
 const MIN_H = 26;
 
 const STATE_TEXT = {
-  compare: "text-amber-200",
-  swap: "text-rose-200",
-  pivot: "text-neutral-100",
-  done: "text-emerald-200",
-  active: "text-neutral-100",
+  compare: "text-warning-text",
+  swap: "text-danger-text",
+  pivot: "text-tone-100",
+  done: "text-success-text",
+  active: "text-tone-100",
 };
 
 export default function SortViz({ step }) {
@@ -54,7 +54,7 @@ export default function SortViz({ step }) {
               {labels.map((label) => (
                 <span
                   key={label}
-                  className="rounded-md bg-neutral-800 px-1.5 text-xs leading-4 font-semibold text-neutral-100"
+                  className="rounded-md bg-tone-800 px-1.5 text-xs leading-4 font-semibold text-tone-100"
                 >
                   {label}
                 </span>
@@ -75,8 +75,8 @@ export default function SortViz({ step }) {
               transition={SPRING}
               className={cn(
                 "flex w-10 items-start justify-center rounded-lg pt-1.5 text-xs tabular-nums transition-colors duration-200",
-                STATE_CLS[st] ?? "bg-white/5 inset-ring inset-ring-white/10",
-                STATE_TEXT[st] ?? "text-neutral-300",
+                STATE_CLS[st] ?? "bg-fill inset-ring inset-ring-separator",
+                STATE_TEXT[st] ?? "text-tone-300",
               )}
               style={{ height: h }}
             >

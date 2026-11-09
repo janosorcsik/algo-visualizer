@@ -6,8 +6,8 @@ import { MATRIX_STATE as STATE_CLS } from "./states.js";
 
 // Binary mode (0 = water, 1 = land) – flood fill style topics.
 const BINARY_BASE = {
-  0: "text-foreground-subtle inset-ring inset-ring-white/5",
-  1: "bg-neutral-800 text-neutral-300",
+  0: "text-foreground-subtle inset-ring inset-ring-ink/5",
+  1: "bg-tone-800 text-tone-300",
 };
 
 export default function MatrixViz({ step, topic }) {
@@ -22,8 +22,8 @@ export default function MatrixViz({ step, topic }) {
             {row.map((v, c) => {
               const st = cellState[`${r},${c}`];
               const base = valuesMode
-                ? "bg-white/5 text-neutral-300 inset-ring inset-ring-white/10"
-                : (BINARY_BASE[v] ?? "bg-white/5 text-foreground-subtle");
+                ? "bg-fill text-tone-300 inset-ring inset-ring-separator"
+                : (BINARY_BASE[v] ?? "bg-fill text-foreground-subtle");
               const isCurrent = st?.includes("current");
               return (
                 <m.div
@@ -55,11 +55,11 @@ export default function MatrixViz({ step, topic }) {
       {!valuesMode && (
         <Legend
           items={[
-            ["var(--color-neutral-900)", "water"],
-            ["var(--color-neutral-800)", "land"],
+            ["var(--color-tone-900)", "water"],
+            ["var(--color-tone-800)", "land"],
             ["var(--color-amber-400)", "current"],
-            ["var(--color-neutral-300)", "frontier"],
-            ["var(--color-neutral-600)", "visited"],
+            ["var(--color-tone-300)", "frontier"],
+            ["var(--color-tone-600)", "visited"],
           ]}
         />
       )}

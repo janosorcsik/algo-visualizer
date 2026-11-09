@@ -14,7 +14,7 @@ function idFromHash() {
   return topicLoaders[id] ? id : topicsMeta[0].id;
 }
 
-function TopicButton({ topic, isActive, onSelect, pillId, activeId }) {
+function TopicButton({ topic, isActive, onSelect }) {
   return (
     <li>
       <a
@@ -22,16 +22,8 @@ function TopicButton({ topic, isActive, onSelect, pillId, activeId }) {
         onClick={() => onSelect?.(topic.id)}
         aria-current={isActive ? "page" : undefined}
         data-active={isActive || undefined}
-        className="relative block w-full rounded-lg px-3 py-2 text-left text-sm text-foreground-muted transition-[color,background-color,scale] duration-150 ease-out hover:text-foreground not-data-active:hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground data-active:font-medium data-active:text-foreground motion-safe:active:scale-96"
+        className="relative block w-full rounded-lg px-3 py-3 text-left text-sm text-foreground-muted transition-[color,background-color] duration-150 ease-out hover:text-foreground not-data-active:hover:bg-fill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-blue data-active:bg-fill-strong data-active:font-medium data-active:text-foreground lg:py-2"
       >
-        {isActive && (
-          <m.span
-            layoutId={pillId}
-            layoutDependency={activeId}
-            className="absolute inset-0 rounded-lg bg-white/10"
-            transition={{ type: "spring", duration: 0.35, bounce: 0 }}
-          />
-        )}
         <span className="relative block truncate" title={topic.title}>
           {topic.title}
         </span>
@@ -40,13 +32,13 @@ function TopicButton({ topic, isActive, onSelect, pillId, activeId }) {
   );
 }
 
-function Sidebar({ activeId, onSelect = undefined, pillId, onSearch }) {
+function Sidebar({ activeId, onSelect = undefined, onSearch }) {
   return (
     <>
       <header className="px-3">
-        <h1 className="font-display text-sm font-semibold tracking-tight text-balance text-foreground">
+        <p className="font-display text-sm font-semibold tracking-tight text-balance text-foreground">
           Algorithm Visualizer
-        </h1>
+        </p>
         <p className="mt-0.5 text-xs text-foreground-subtle">
           Step-by-step algorithm animations
         </p>
@@ -55,7 +47,7 @@ function Sidebar({ activeId, onSelect = undefined, pillId, onSearch }) {
       <button
         type="button"
         onClick={onSearch}
-        className="mt-4 flex w-full items-center gap-2 rounded-lg bg-white/5 px-3 py-2 text-left text-sm text-foreground-subtle inset-ring inset-ring-white/10 transition-[color,background-color] duration-150 ease-out hover:text-foreground-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground active:bg-white/10"
+        className="mt-4 flex w-full items-center gap-2 rounded-lg bg-fill px-3 py-2 text-left text-sm text-foreground-subtle inset-ring inset-ring-separator transition-[color,background-color] duration-150 ease-out hover:text-foreground-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-blue active:bg-fill-strong"
       >
         <svg
           viewBox="0 0 16 16"
@@ -65,7 +57,7 @@ function Sidebar({ activeId, onSelect = undefined, pillId, onSearch }) {
           <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a.007.007 0 0 1-.017.016ZM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0Z" />
         </svg>
         <span className="flex-1">Search…</span>
-        <kbd className="rounded border border-white/10 px-1.5 py-0.5 text-[11px]">
+        <kbd className="rounded border border-separator px-1.5 py-0.5 text-xs">
           ⌘K
         </kbd>
       </button>
@@ -92,8 +84,6 @@ function Sidebar({ activeId, onSelect = undefined, pillId, onSearch }) {
                       topic={t}
                       isActive={t.id === activeId}
                       onSelect={onSelect}
-                      pillId={pillId}
-                      activeId={activeId}
                     />
                   ))}
                 </ul>
@@ -120,7 +110,7 @@ function ErrorNotice({ message, onRetry = undefined }) {
           <button
             type="button"
             onClick={onRetry}
-            className="rounded-lg bg-foreground px-4 py-2 text-sm font-semibold text-foreground-inverted transition-[background-color,scale] duration-150 hover:bg-foreground-inverted-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground motion-safe:active:scale-96"
+            className="rounded-lg bg-sys-blue px-4 py-2 text-sm font-semibold text-foreground-inverted transition-colors duration-150 hover:bg-sys-blue/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-blue"
           >
             Try again
           </button>
@@ -128,7 +118,7 @@ function ErrorNotice({ message, onRetry = undefined }) {
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="rounded-lg bg-white/5 px-4 py-2 text-sm text-foreground-secondary inset-ring inset-ring-white/10 transition-[color,background-color,scale] duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground motion-safe:active:scale-96"
+          className="rounded-lg bg-fill px-4 py-2 text-sm text-foreground-secondary inset-ring inset-ring-separator transition-[color,background-color] duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-blue"
         >
           Reload page
         </button>
@@ -208,14 +198,24 @@ export default function App() {
 
   return (
     <div className="min-h-dvh lg:flex">
-      <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-white/10 bg-surface/90 px-3 py-2 backdrop-blur lg:hidden">
+      <a
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById("main")?.focus();
+        }}
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-70 focus:rounded-lg focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-foreground-inverted"
+      >
+        Skip to content
+      </a>
+      <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-separator bg-surface/90 px-3 py-2 backdrop-blur lg:hidden">
         <button
           type="button"
           onClick={() => setMenuOpen(true)}
           aria-label="Open menu"
           aria-expanded={menuOpen}
           aria-controls="nav-drawer"
-          className="flex size-10 items-center justify-center rounded-lg text-foreground-muted transition-[color,background-color,scale] duration-150 ease-out hover:bg-white/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground motion-safe:active:scale-96"
+          className="flex size-11 items-center justify-center rounded-lg text-foreground-muted transition-[color,background-color] duration-150 ease-out hover:bg-fill hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-blue"
         >
           <svg
             viewBox="0 0 16 16"
@@ -230,12 +230,8 @@ export default function App() {
         </span>
       </header>
 
-      <aside className="hidden scrollbar-thin border-r border-white/10 px-3 py-5 lg:sticky lg:top-0 lg:block lg:h-dvh lg:w-72 lg:shrink-0 lg:overflow-y-auto">
-        <Sidebar
-          activeId={activeId}
-          pillId="nav-active"
-          onSearch={() => setPaletteOpen(true)}
-        />
+      <aside className="hidden scrollbar-thin border-r border-separator px-3 py-5 lg:sticky lg:top-0 lg:block lg:h-dvh lg:w-72 lg:shrink-0 lg:overflow-y-auto">
+        <Sidebar activeId={activeId} onSearch={() => setPaletteOpen(true)} />
       </aside>
 
       <AnimatePresence initial={false}>
@@ -256,7 +252,7 @@ export default function App() {
               role="dialog"
               aria-modal="true"
               aria-label="Navigation"
-              className="fixed inset-y-0 left-0 z-50 w-72 scrollbar-thin overflow-y-auto border-r border-white/10 bg-surface/90 px-3 py-5 backdrop-blur lg:hidden"
+              className="fixed inset-y-0 left-0 z-50 w-72 scrollbar-thin overflow-y-auto border-r border-separator bg-surface/90 px-3 py-5 backdrop-blur lg:hidden"
               initial={{ transform: "translateX(-100%)" }}
               animate={{ transform: "translateX(0px)" }}
               exit={{ transform: "translateX(-100%)" }}
@@ -265,7 +261,6 @@ export default function App() {
               <Sidebar
                 activeId={activeId}
                 onSelect={closeMenu}
-                pillId="nav-active-drawer"
                 onSearch={() => {
                   setMenuOpen(false);
                   setPaletteOpen(true);
@@ -283,7 +278,11 @@ export default function App() {
         onClose={() => setPaletteOpen(false)}
       />
 
-      <main className="mx-auto w-full max-w-3xl flex-1 px-(--page-px) py-12 [--page-px:--spacing(4)] lg:[--page-px:--spacing(10)]">
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-3xl flex-1 px-(--page-px) py-12 outline-none [--page-px:--spacing(4)] lg:[--page-px:--spacing(10)]"
+      >
         {loadError ? (
           <ErrorNotice
             message="This topic failed to load. Check your connection, or reload the page if the app was just updated."
