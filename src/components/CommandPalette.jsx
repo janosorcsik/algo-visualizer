@@ -101,7 +101,9 @@ export default function CommandPalette({ open, topics, onSelect, onClose }) {
                   type="text"
                   role="combobox"
                   aria-expanded={results.length > 0}
-                  aria-controls="palette-listbox"
+                  aria-controls={
+                    results.length > 0 ? "palette-listbox" : undefined
+                  }
                   aria-autocomplete="list"
                   aria-activedescendant={
                     active ? optionId(active.id) : undefined
@@ -137,7 +139,14 @@ export default function CommandPalette({ open, topics, onSelect, onClose }) {
                       role="option"
                       aria-selected={i === highlight}
                       onClick={() => pick(t)}
-                      onMouseEnter={() => setHighlight(i)}
+                      // Only a real pointer movement highlights: a row sliding
+                      // under a resting cursor (list scrolls or re-filters)
+                      // must not steal the highlight from the keyboard.
+                      onMouseMove={(e) => {
+                        if (e.movementX !== 0 || e.movementY !== 0) {
+                          setHighlight(i);
+                        }
+                      }}
                       className={cn(
                         "flex w-full cursor-pointer items-baseline justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm",
                         i === highlight
