@@ -7,16 +7,19 @@
     "react/only-export-components": ["warn", { "allowConstantExport": true }],
     "shadcn/no-restyle": "error",
     "shadcn/no-raw-colors": "error",
-    "shadcn/no-arbitrary-values": ["error", {
-      "allow": [
-        "transition-[color,background-color,scale]",
-        "transition-[color,background-color]",
-        "transition-[background-color,scale]",
-        "text-[11px]",
-        "[--page-px:--spacing(4)]",
-        "lg:[--page-px:--spacing(10)]"
-      ]
-    }],
+    "shadcn/no-arbitrary-values": [
+      "error",
+      {
+        "allow": [
+          "transition-[color,background-color,scale]",
+          "transition-[color,background-color]",
+          "transition-[background-color,scale]",
+          "text-[11px]",
+          "[--page-px:--spacing(4)]",
+          "lg:[--page-px:--spacing(10)]"
+        ]
+      }
+    ],
     "shadcn/no-inline-styles": "error",
     "shadcn/no-unknown-classes": "error",
     "shadcn/require-static-classes": "error"
