@@ -16,9 +16,29 @@ const LANGS = [
   { id: "go", label: "Go" },
 ];
 
+// The chosen language is remembered across topics and visits.
+const STORAGE_KEY = "code-lang";
+function storedLang() {
+  try {
+    const id = localStorage.getItem(STORAGE_KEY);
+    if (LANGS.some((l) => l.id === id)) return id;
+  } catch {
+    // Storage can be unavailable (private mode, blocked cookies).
+  }
+  return LANGS[0].id;
+}
+
 export default function CodeTabs({ code }) {
-  const [lang, setLang] = useState("javascript");
+  const [lang, setLangState] = useState(storedLang);
   const tabRefs = useRef({});
+  const setLang = (id) => {
+    setLangState(id);
+    try {
+      localStorage.setItem(STORAGE_KEY, id);
+    } catch {
+      // Not persisted; the tab still switches.
+    }
+  };
 
   // WAI-ARIA tabs: arrow keys move between tabs (and select them).
   const onKeyDown = (e) => {

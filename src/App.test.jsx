@@ -21,6 +21,7 @@ beforeAll(() => {
 afterEach(() => {
   cleanup();
   window.location.hash = "";
+  localStorage.clear();
 });
 
 const heading = (name) => screen.findByRole("heading", { level: 1, name });
@@ -99,6 +100,23 @@ describe("navigation drawer", () => {
     await user.keyboard("{Escape}");
     expect(document.activeElement).toBe(menuButton);
     expect(document.documentElement.style.overflow).toBe("");
+  });
+});
+
+describe("code tabs", () => {
+  test("keep the chosen language across topics", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await heading("Sliding Window (Fixed)");
+    await user.click(await screen.findByRole("tab", { name: "Go" }));
+
+    await act(async () => {
+      window.location.hash = "#/bfs";
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+    await heading("Breadth-First Search (BFS)");
+    const tab = await screen.findByRole("tab", { name: "Go" });
+    expect(tab.getAttribute("aria-selected")).toBe("true");
   });
 });
 
