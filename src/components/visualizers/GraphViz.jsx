@@ -43,6 +43,7 @@ export default function GraphViz({ step, steps = [], topic }) {
   } = step;
   const edges = step.edges ?? graph.edges;
   const directed = graph.directed ?? false;
+  const nodeCount = Object.keys(graph.nodes).length;
   const hasSublabels =
     Object.keys(nodeLabels).length > 0 ||
     Object.values(graph.nodes).some((n) => n.sub != null);
@@ -64,7 +65,7 @@ export default function GraphViz({ step, steps = [], topic }) {
           layouts don't scale the text down below its intended size. */}
       <svg
         role="img"
-        aria-label="Graph for the current step, described in the step message below"
+        aria-label={`${directed ? "Directed" : "Undirected"} graph with ${nodeCount} nodes and ${edges.length} edges; the current step is described in the message below`}
         viewBox={`0 0 ${graph.width ?? 560} ${graph.height ?? 320}`}
         width={graph.width ?? 560}
         height={graph.height ?? 320}
@@ -93,8 +94,12 @@ export default function GraphViz({ step, steps = [], topic }) {
           {edges.map(([a, b, w]) => {
             const na = graph.nodes[a];
             const nb = graph.nodes[b];
-            const st = edgeState[edgeKey(a, b)] ?? edgeState[edgeKey(b, a)];
-            const stroke = EDGE_STROKE[st] ?? "var(--color-tone-700)";
+            // Undirected edges may be keyed from either end; a directed edge
+            // must not pick up the state of its reverse.
+            const st =
+              edgeState[edgeKey(a, b)] ??
+              (directed ? undefined : edgeState[edgeKey(b, a)]);
+            const stroke = EDGE_STROKE[st] ?? DEFAULT_STROKE;
             // shorten toward target so arrowheads sit outside the node circle
             const dx = nb.x - na.x;
             const dy = nb.y - na.y;
