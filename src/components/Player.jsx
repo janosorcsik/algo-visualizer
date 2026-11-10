@@ -17,6 +17,22 @@ const VIZ = {
   registers: lazy(() => import("./visualizers/RegistersViz.jsx")),
 };
 
+// True when the element sits in a region that scrolls horizontally (the code
+// panel): there the arrow keys belong to the scroll, not to the player.
+function scrollsSideways(el) {
+  for (
+    let node = el;
+    node && node !== document.body;
+    node = node.parentElement
+  ) {
+    if (node.scrollWidth > node.clientWidth) {
+      const { overflowX } = getComputedStyle(node);
+      if (overflowX === "auto" || overflowX === "scroll") return true;
+    }
+  }
+  return false;
+}
+
 function IconBtn({ children, label, shortcut, onClick, disabled }) {
   return (
     <button
@@ -61,36 +77,38 @@ export default function Player({ topic }) {
     setIndex(Math.max(0, Math.min(last, i)));
   };
 
-  // Keyboard: Space/K play-pause, ←/→ step, Home/End jump. Skipped while a
-  // dialog is open or when the key belongs to a focused control.
+  // Keyboard: K play-pause and ←/→ step from anywhere on the page. Space
+  // plays/pauses while nothing or the player has focus, and Home/End jump
+  // only while the player has focus, so elsewhere those keys keep scrolling.
+  // Skipped while a dialog is open or when the key belongs to a focused
+  // control.
+  const rootRef = useRef(null);
   const keyHandler = useRef(null);
   const handleKey = (e) => {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
     if (document.querySelector('[aria-modal="true"]')) return;
-    const t = e.target;
+    const el = e.target instanceof HTMLElement ? e.target : null;
     if (
-      t instanceof HTMLElement &&
-      (t.isContentEditable ||
-        t.closest("input, textarea, select, [role=tablist], [role=listbox]"))
+      el &&
+      (el.isContentEditable ||
+        el.closest("input, textarea, select, [role=tablist], [role=listbox]"))
     ) {
       return;
     }
-    const onButton = t instanceof HTMLElement && t.closest("button, a");
-    if ((e.key === " " && !onButton) || e.key === "k") {
+    const inPlayer = rootRef.current?.contains(el);
+    const spaceIsOurs =
+      !el || el === document.body || (inPlayer && !el.closest("button, a"));
+    if ((e.key === " " && spaceIsOurs) || e.key.toLowerCase() === "k") {
       e.preventDefault();
       togglePlay();
-    } else if (e.key === "ArrowLeft") {
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      if (el && scrollsSideways(el)) return;
       e.preventDefault();
-      goTo(index - 1);
-    } else if (e.key === "ArrowRight") {
+      goTo(e.key === "ArrowLeft" ? index - 1 : index + 1);
+    } else if (e.key === "Home" || e.key === "End") {
+      if (!inPlayer) return;
       e.preventDefault();
-      goTo(index + 1);
-    } else if (e.key === "Home") {
-      e.preventDefault();
-      goTo(0);
-    } else if (e.key === "End") {
-      e.preventDefault();
-      goTo(last);
+      goTo(e.key === "Home" ? 0 : last);
     }
   };
   useEffect(() => {
@@ -108,7 +126,10 @@ export default function Player({ topic }) {
   const hasAux = useMemo(() => steps.some((s) => s.aux?.length), [steps]);
 
   return (
-    <div className="-mx-(--page-px) divide-y divide-separator border-y border-separator lg:mx-0">
+    <div
+      ref={rootRef}
+      className="-mx-(--page-px) divide-y divide-separator border-y border-separator lg:mx-0"
+    >
       <div>
         <div className="scrollbar-thin overflow-x-auto">
           <div className="flex min-h-75 min-w-fit items-center justify-center px-4 py-8">

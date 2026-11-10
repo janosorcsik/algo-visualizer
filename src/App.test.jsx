@@ -109,17 +109,44 @@ describe("player", () => {
     render(<App />);
     await heading("Stack: Parentheses Matching");
 
-    const counter = () => screen.getByLabelText(/^Step \d+ of \d+$/);
-    expect(counter().textContent).toMatch(/^1\//);
+    const slider = /** @type {HTMLInputElement} */ (
+      screen.getByRole("slider", { name: "Step position" })
+    );
+    const position = () => slider.getAttribute("aria-valuetext");
+    expect(position()).toMatch(/^Step 1 of /);
     await user.keyboard("{ArrowRight}{ArrowRight}");
-    expect(counter().textContent).toMatch(/^3\//);
+    expect(position()).toMatch(/^Step 3 of /);
     await user.keyboard("{ArrowLeft}");
-    expect(counter().textContent).toMatch(/^2\//);
+    expect(position()).toMatch(/^Step 2 of /);
+
+    // Home/End belong to the page unless focus is on the player.
     await user.keyboard("{End}");
-    const [current, total] = counter().textContent.split("/");
-    expect(current).toBe(total);
+    expect(position()).toMatch(/^Step 2 of /);
+
+    screen.getByTitle("Play / pause (Space)").focus();
+    await user.keyboard("{End}");
+    const total = Number(slider.max) + 1;
+    expect(position()).toBe(`Step ${total} of ${total}`);
     await user.keyboard("{Home}");
-    expect(counter().textContent).toMatch(/^1\//);
+    expect(position()).toMatch(/^Step 1 of /);
+  });
+
+  test("Space plays and pauses unless focus is elsewhere on the page", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await heading("Sliding Window (Fixed)");
+    const label = () => screen.getByTitle("Play / pause (Space)").textContent;
+
+    await user.keyboard(" ");
+    expect(label()).toMatch(/Pause$/);
+    await user.keyboard(" ");
+    expect(label()).toMatch(/Play$/);
+
+    screen.getByRole("main").focus();
+    await user.keyboard(" ");
+    expect(label()).toMatch(/Play$/);
+    await user.keyboard("k");
+    expect(label()).toMatch(/Pause$/);
   });
 
   test("speed buttons expose their pressed state", async () => {
