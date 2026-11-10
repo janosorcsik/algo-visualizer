@@ -84,9 +84,9 @@ export default {
   viz: "sort",
   description: [
     '<b>Bubble sort</b> makes up to n−1 passes over the array. In each pass it compares every adjacent pair and swaps them if they are out of order. After <i>k</i> passes the <i>k</i> largest elements are already in their final positions at the end of the array, as if they "bubbled up".',
-    "The <b>early exit</b> optimization detects a pass with no swaps. At that point the array is already sorted. This makes bubble sort <code>O(n)</code> on nearly-sorted input, so it can still be useful for small or nearly-sorted arrays.",
+    "The <b>early exit</b> optimization detects a pass with no swaps. At that point the array is already sorted. This makes bubble sort <code>O(n)</code> on already-sorted input. It does not help much beyond that: a single small element near the end still needs almost n passes to travel to the front.",
     "In the worst case (reverse-sorted input) it performs <code>n(n−1)/2</code> comparisons and swaps, which is <code>O(n²)</code>. It sorts <b>in-place</b> and is stable: equal elements preserve their original relative order.",
-    "Bubble sort is taught mainly for its simplicity, as a first step toward understanding comparison sorts. In production code, prefer merge sort or the language's built-in sort (e.g., Timsort in JavaScript, Python, and Java).",
+    "Bubble sort is taught mainly for its simplicity, as a first step toward understanding comparison sorts. In production code, prefer merge sort or the language's built-in sort (e.g., Timsort in Python, in Java's object sort and in V8's JavaScript engine).",
   ],
   code: {
     javascript: `
@@ -106,11 +106,11 @@ function bubbleSort(arr) {
   return arr;
 }
 
-bubbleSort([64, 34, 25, 12, 22, 11, 90]); // [11,12,22,25,34,64,90]
+bubbleSort([64, 34, 25, 12, 22, 11, 90]); // [11, 12, 22, 25, 34, 64, 90]
 `,
     csharp: `
 // Bubble sort: repeatedly swap adjacent out-of-order elements
-void BubbleSort(int[] arr) {
+public void BubbleSort(int[] arr) {
     int n = arr.Length;
     for (int i = 0; i < n - 1; i++) {
         bool swapped = false;
@@ -124,33 +124,27 @@ void BubbleSort(int[] arr) {
     }
 }
 
-int[] data = { 64, 34, 25, 12, 22, 11, 90 };
-BubbleSort(data); // [11, 12, 22, 25, 34, 64, 90]
+// BubbleSort(new[] { 64, 34, 25, 12, 22, 11, 90 }) → [11, 12, 22, 25, 34, 64, 90]
 `,
     go: `
 // Bubble sort: repeatedly swap adjacent out-of-order elements
-package main
-
 func bubbleSort(arr []int) {
-	n := len(arr)
-	for i := 0; i < n-1; i++ {
-		swapped := false
-		for j := 0; j < n-i-1; j++ {
-			if arr[j] > arr[j+1] {
-				arr[j], arr[j+1] = arr[j+1], arr[j]
-				swapped = true
-			}
-		}
-		if !swapped {
-			break // already sorted
-		}
-	}
+    n := len(arr)
+    for i := 0; i < n-1; i++ {
+        swapped := false
+        for j := 0; j < n-i-1; j++ {
+            if arr[j] > arr[j+1] {
+                arr[j], arr[j+1] = arr[j+1], arr[j]
+                swapped = true
+            }
+        }
+        if !swapped {
+            break // already sorted
+        }
+    }
 }
 
-func main() {
-	data := []int{64, 34, 25, 12, 22, 11, 90}
-	bubbleSort(data) // [11, 12, 22, 25, 34, 64, 90]
-}
+// bubbleSort([]int{64, 34, 25, 12, 22, 11, 90}) → [11, 12, 22, 25, 34, 64, 90]
 `,
   },
   leetcode: [

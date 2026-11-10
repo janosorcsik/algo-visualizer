@@ -67,7 +67,7 @@ function generateSteps() {
       snap(
         a,
         mark((r) => (r[0] = "active")),
-        `The maximum (${a[i].value}) is moved to the end of the array.`,
+        `The maximum (${a[i].value}) is swapped to the end of the heap (index ${i}), its final position.`,
         {
           aux: [{ label: "heap size", value: i }],
         },
@@ -99,9 +99,9 @@ export default {
   ],
   viz: "sort",
   description: [
-    "<b>Heap sort</b> runs in two phases. First it builds a max-heap in <code>O(n)</code> by calling sift-down (heapify) from the last internal node up to the root. It then repeatedly swaps the root (the maximum) with the last element, shrinks the heap by one, and restores the heap property.",
+    "<b>Heap sort</b> runs in two phases. First it builds a max-heap in <code>O(n)</code> by calling sift-down (heapify) from the last internal node up to the root. It then repeatedly swaps the root (the maximum) with the last element, shrinks the heap by one, and restores the heap property. The heap data structure itself (insert, extract, sift-up) is covered in the sibling topic <b>Heap (Min-Heap)</b>.",
     "Each extraction is <code>O(log n)</code> and there are n extractions, giving <code>O(n log n)</code> total. Combined with the <code>O(n)</code> build, heap sort is <b>O(n log n) in every case</b>. Unlike quick sort, it never degrades in the worst case.",
-    "<b>In-place</b> (<code>O(1)</code> extra space), and theoretically superior to quick sort. In practice it is slower: sift-down jumps between distant array indices, making poor use of the cache. Quick sort is typically 2–3× faster.",
+    "<b>In-place</b>: it needs no auxiliary array, only the <code>O(log n)</code> call stack of the recursive sift-down (an iterative sift-down brings that down to <code>O(1)</code>). Theoretically it is superior to quick sort. In practice it is slower: sift-down jumps between distant array indices, making poor use of the cache. Quick sort is typically 2–3× faster.",
     "The <b>partial sort</b> variant is useful when only the k smallest (or largest) elements are needed: build the heap, then do k extractions. This is <code>O(n + k log n)</code>, compared to <code>O(n log n)</code> for a full sort.",
   ],
   code: {
@@ -130,11 +130,11 @@ function heapify(arr, n, i) {
   }
 }
 
-heapSort([12, 11, 13, 5, 6, 7]); // [5,6,7,11,12,13]
+heapSort([12, 11, 13, 5, 6, 7]); // [5, 6, 7, 11, 12, 13]
 `,
     csharp: `
 // Heap sort: build a max-heap, then extract elements one by one
-void HeapSort(int[] arr) {
+public void HeapSort(int[] arr) {
     int n = arr.Length;
     // Build max-heap
     for (int i = n / 2 - 1; i >= 0; i--)
@@ -147,7 +147,7 @@ void HeapSort(int[] arr) {
 }
 
 // Sift down: restore the heap property at node i
-void Heapify(int[] arr, int n, int i) {
+private void Heapify(int[] arr, int n, int i) {
     int largest = i, l = 2*i+1, r = 2*i+2;
     if (l < n && arr[l] > arr[largest]) largest = l;
     if (r < n && arr[r] > arr[largest]) largest = r;
@@ -157,45 +157,39 @@ void Heapify(int[] arr, int n, int i) {
     }
 }
 
-int[] data = { 12, 11, 13, 5, 6, 7 };
-HeapSort(data); // [5, 6, 7, 11, 12, 13]
+// HeapSort(new[] { 12, 11, 13, 5, 6, 7 }) → [5, 6, 7, 11, 12, 13]
 `,
     go: `
 // Heap sort: build a max-heap, then extract elements one by one
-package main
-
 func heapSort(arr []int) {
-	n := len(arr)
-	// Build max-heap
-	for i := n/2 - 1; i >= 0; i-- {
-		heapify(arr, n, i)
-	}
-	// Extract elements one by one
-	for i := n - 1; i > 0; i-- {
-		arr[0], arr[i] = arr[i], arr[0]
-		heapify(arr, i, 0)
-	}
+    n := len(arr)
+    // Build max-heap
+    for i := n/2 - 1; i >= 0; i-- {
+        heapify(arr, n, i)
+    }
+    // Extract elements one by one
+    for i := n - 1; i > 0; i-- {
+        arr[0], arr[i] = arr[i], arr[0]
+        heapify(arr, i, 0)
+    }
 }
 
 // Sift down: restore the heap property at node i
 func heapify(arr []int, n, i int) {
-	largest, l, r := i, 2*i+1, 2*i+2
-	if l < n && arr[l] > arr[largest] {
-		largest = l
-	}
-	if r < n && arr[r] > arr[largest] {
-		largest = r
-	}
-	if largest != i {
-		arr[i], arr[largest] = arr[largest], arr[i]
-		heapify(arr, n, largest)
-	}
+    largest, l, r := i, 2*i+1, 2*i+2
+    if l < n && arr[l] > arr[largest] {
+        largest = l
+    }
+    if r < n && arr[r] > arr[largest] {
+        largest = r
+    }
+    if largest != i {
+        arr[i], arr[largest] = arr[largest], arr[i]
+        heapify(arr, n, largest)
+    }
 }
 
-func main() {
-	data := []int{12, 11, 13, 5, 6, 7}
-	heapSort(data) // [5, 6, 7, 11, 12, 13]
-}
+// heapSort([]int{12, 11, 13, 5, 6, 7}) → [5, 6, 7, 11, 12, 13]
 `,
   },
   leetcode: [
@@ -206,34 +200,34 @@ func main() {
       url: "https://leetcode.com/problems/sort-an-array/",
     },
     {
-      num: 215,
-      title: "Kth Largest Element in an Array",
-      diff: "medium",
-      url: "https://leetcode.com/problems/kth-largest-element-in-an-array/",
-    },
-    {
-      num: 347,
-      title: "Top K Frequent Elements",
-      diff: "medium",
-      url: "https://leetcode.com/problems/top-k-frequent-elements/",
-    },
-    {
-      num: 703,
-      title: "Kth Largest Element in a Stream",
+      num: 506,
+      title: "Relative Ranks",
       diff: "easy",
-      url: "https://leetcode.com/problems/kth-largest-element-in-a-stream/",
+      url: "https://leetcode.com/problems/relative-ranks/",
     },
     {
-      num: 295,
-      title: "Find Median from Data Stream",
-      diff: "hard",
-      url: "https://leetcode.com/problems/find-median-from-data-stream/",
+      num: 1046,
+      title: "Last Stone Weight",
+      diff: "easy",
+      url: "https://leetcode.com/problems/last-stone-weight/",
     },
     {
-      num: 973,
-      title: "K Closest Points to Origin",
+      num: 2099,
+      title: "Find Subsequence of Length K With the Largest Sum",
+      diff: "easy",
+      url: "https://leetcode.com/problems/find-subsequence-of-length-k-with-the-largest-sum/",
+    },
+    {
+      num: 1337,
+      title: "The K Weakest Rows in a Matrix",
+      diff: "easy",
+      url: "https://leetcode.com/problems/the-k-weakest-rows-in-a-matrix/",
+    },
+    {
+      num: 1985,
+      title: "Find the Kth Largest Integer in the Array",
       diff: "medium",
-      url: "https://leetcode.com/problems/k-closest-points-to-origin/",
+      url: "https://leetcode.com/problems/find-the-kth-largest-integer-in-the-array/",
     },
   ],
   generateSteps,

@@ -73,7 +73,8 @@ export default {
   id: "two-pointers",
   category: "Array Patterns",
   title: "Two Pointers",
-  subtitle: "Two Pointers: Two Sum in a sorted array",
+  subtitle:
+    "Two Sum in a sorted array, with one pointer moving in from each end",
   complexity: [
     { operation: "Pair sum (sorted array)", time: "O(n)", space: "O(1)" },
     { operation: "Container with most water", time: "O(n)", space: "O(1)" },

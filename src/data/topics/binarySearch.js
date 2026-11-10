@@ -6,6 +6,7 @@ function generateSteps() {
   const a = INPUT;
   let lo = 0;
   let hi = a.length - 1;
+  const discarded = {};
 
   steps.push({
     values: a,
@@ -16,14 +17,14 @@ function generateSteps() {
   });
 
   while (lo <= hi) {
-    const mid = (lo + hi) >> 1;
+    const mid = lo + ((hi - lo) >> 1);
     steps.push({
       values: a,
       pointers: { lo, hi, mid },
       window: [lo, hi],
-      states: { [mid]: "current" },
+      states: { ...discarded, [mid]: "current" },
       aux: [
-        { label: "mid", value: `(${lo}+${hi})/2 = ${mid}` },
+        { label: "mid", value: `${lo} + ⌊(${hi} − ${lo})/2⌋ = ${mid}` },
         { label: "a[mid]", value: a[mid] },
         { label: "target", value: TARGET },
       ],
@@ -34,44 +35,43 @@ function generateSteps() {
       steps.push({
         values: a,
         pointers: { mid },
-        states: { [mid]: "found" },
+        states: { ...discarded, [mid]: "found" },
         aux: [{ label: "result", value: `index ${mid}` }],
         message: `Found! a[${mid}] = ${TARGET}. The search took ${steps.filter((s) => s.pointers?.mid !== undefined).length} comparisons.`,
       });
       return steps;
     }
 
+    let eliminated;
     if (a[mid] < TARGET) {
-      const discarded = {};
       for (let i = lo; i <= mid; i++) discarded[i] = "discarded";
       lo = mid + 1;
-      steps.push({
-        values: a,
-        pointers: { lo, hi },
-        window: [lo, hi],
-        states: discarded,
-        aux: [{ label: "target", value: TARGET }],
-        message: `a[mid] < ${TARGET} → left half eliminated. New space: [${lo}, ${hi}].`,
-      });
+      eliminated = `a[mid] < ${TARGET} → left half eliminated.`;
     } else {
-      const discarded = {};
       for (let i = mid; i <= hi; i++) discarded[i] = "discarded";
       hi = mid - 1;
-      steps.push({
-        values: a,
-        pointers: { lo, hi },
-        window: [lo, hi],
-        states: discarded,
-        aux: [{ label: "target", value: TARGET }],
-        message: `a[mid] > ${TARGET} → right half eliminated. New space: [${lo}, ${hi}].`,
-      });
+      eliminated = `a[mid] > ${TARGET} → right half eliminated.`;
     }
+
+    const empty = lo > hi;
+    steps.push({
+      values: a,
+      pointers: empty ? {} : { lo, hi },
+      window: empty ? null : [lo, hi],
+      states: { ...discarded },
+      aux: [{ label: "target", value: TARGET }],
+      message: empty
+        ? `${eliminated} Now lo = ${lo} > hi = ${hi}: the search space is empty.`
+        : `${eliminated} New space: [${lo}, ${hi}].`,
+    });
   }
 
   steps.push({
     values: a,
     pointers: {},
-    message: "Search space exhausted. The value is not in the array.",
+    states: { ...discarded },
+    aux: [{ label: "result", value: -1 }],
+    message: `Search space is empty, so ${TARGET} is not in the array: return -1 after ${steps.filter((s) => s.pointers?.mid !== undefined).length} comparisons.`,
   });
   return steps;
 }
@@ -80,7 +80,7 @@ export default {
   id: "binary-search",
   category: "Searching",
   title: "Binary Search",
-  subtitle: "Binary Search – halving search in a sorted array",
+  subtitle: "Halves the search space of a sorted array with every comparison",
   complexity: [
     { operation: "Search", time: "O(log n)", space: "O(1)" },
     { operation: "Lower / upper bound", time: "O(log n)", space: "O(1)" },

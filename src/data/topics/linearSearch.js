@@ -44,18 +44,28 @@ function generateSteps() {
     });
   }
 
-  steps.push({
-    values: NUMS,
-    pointers: { i: foundAt },
-    states: { ...discardedUpTo(foundAt), [foundAt]: "found" },
-    aux: aux(),
-    message: `${TARGET} found at index ${foundAt} after ${comparisons} comparisons.`,
-  });
+  if (foundAt === -1) {
+    steps.push({
+      values: NUMS,
+      pointers: {},
+      states: discardedUpTo(NUMS.length),
+      aux: aux(),
+      message: `${TARGET} is not in the array: all ${comparisons} elements were checked, so the search returns -1.`,
+    });
+  } else {
+    steps.push({
+      values: NUMS,
+      pointers: { i: foundAt },
+      states: { ...discardedUpTo(foundAt), [foundAt]: "found" },
+      aux: aux(),
+      message: `${TARGET} found at index ${foundAt} after ${comparisons} comparisons.`,
+    });
+  }
 
   steps.push({
     values: NUMS,
     pointers: {},
-    states: { [foundAt]: "found" },
+    states: foundAt === -1 ? {} : { [foundAt]: "found" },
     aux: aux(),
     message:
       "Worst case: n comparisons. With sorted data, binary search gets it done in O(log n).",
@@ -105,7 +115,7 @@ const even = findFirst(data, x => x % 2 === 0); // 2 (value: 8)
 `,
     csharp: `
 // Linear search: examine every element until the target is found
-int LinearSearch(int[] arr, int target) {
+public int LinearSearch(int[] arr, int target) {
     for (int i = 0; i < arr.Length; i++) {
         if (arr[i] == target) return i;
     }
@@ -113,20 +123,18 @@ int LinearSearch(int[] arr, int target) {
 }
 
 // Find the first element satisfying a predicate
-int FindFirst(int[] arr, Func<int, bool> predicate) {
+public int FindFirst(int[] arr, Func<int, bool> predicate) {
     for (int i = 0; i < arr.Length; i++) {
         if (predicate(arr[i])) return i;
     }
     return -1;
 }
 
-int[] data = { 5, 3, 8, 1, 9, 2, 7 };
-int idx = LinearSearch(data, 9);             // 4
-int even = FindFirst(data, x => x % 2 == 0); // 2 (value: 8)
+// int[] data = { 5, 3, 8, 1, 9, 2, 7 };
+// LinearSearch(data, 9) → 4
+// FindFirst(data, x => x % 2 == 0) → 2 (value: 8)
 `,
     go: `
-package main
-
 // Linear search: examine every element until the target is found
 func linearSearch(arr []int, target int) int {
     for i, v := range arr {
@@ -147,12 +155,9 @@ func findFirst(arr []int, predicate func(int) bool) int {
     return -1
 }
 
-func main() {
-    data := []int{5, 3, 8, 1, 9, 2, 7}
-    idx := linearSearch(data, 9)                                  // 4
-    even := findFirst(data, func(x int) bool { return x%2 == 0 }) // 2
-    _, _ = idx, even
-}
+// data := []int{5, 3, 8, 1, 9, 2, 7}
+// linearSearch(data, 9) → 4
+// findFirst(data, func(x int) bool { return x%2 == 0 }) → 2 (value: 8)
 `,
   },
   leetcode: [

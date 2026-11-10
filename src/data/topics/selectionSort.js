@@ -102,8 +102,8 @@ export default {
   subtitle:
     "At each step selects the minimum of the unsorted portion and swaps it into place",
   complexity: [
-    { operation: "All cases", time: "O(n²)", space: "O(1)" },
-    { operation: "Number of swaps", time: "≤ n−1", space: "O(1)" },
+    { operation: "All cases (comparisons)", time: "O(n²)", space: "O(1)" },
+    { operation: "Swaps (at most n−1)", time: "O(n)", space: "O(1)" },
   ],
   viz: "sort",
   description: [
@@ -133,7 +133,7 @@ selectionSort([64, 25, 12, 22, 11]); // [11, 12, 22, 25, 64]
 `,
     csharp: `
 // Selection sort: swap the minimum of the unsorted portion to the front
-void SelectionSort(int[] arr) {
+public void SelectionSort(int[] arr) {
     int n = arr.Length;
     for (int i = 0; i < n - 1; i++) {
         int minIdx = i;
@@ -145,32 +145,26 @@ void SelectionSort(int[] arr) {
     }
 }
 
-int[] data = { 64, 25, 12, 22, 11 };
-SelectionSort(data); // [11, 12, 22, 25, 64]
+// SelectionSort(new[] { 64, 25, 12, 22, 11 }) → [11, 12, 22, 25, 64]
 `,
     go: `
 // Selection sort: swap the minimum of the unsorted portion to the front
-package main
-
 func selectionSort(arr []int) {
-	n := len(arr)
-	for i := 0; i < n-1; i++ {
-		minIdx := i
-		for j := i + 1; j < n; j++ {
-			if arr[j] < arr[minIdx] {
-				minIdx = j
-			}
-		}
-		if minIdx != i {
-			arr[i], arr[minIdx] = arr[minIdx], arr[i]
-		}
-	}
+    n := len(arr)
+    for i := 0; i < n-1; i++ {
+        minIdx := i
+        for j := i + 1; j < n; j++ {
+            if arr[j] < arr[minIdx] {
+                minIdx = j
+            }
+        }
+        if minIdx != i {
+            arr[i], arr[minIdx] = arr[minIdx], arr[i]
+        }
+    }
 }
 
-func main() {
-	data := []int{64, 25, 12, 22, 11}
-	selectionSort(data) // [11, 12, 22, 25, 64]
-}
+// selectionSort([]int{64, 25, 12, 22, 11}) → [11, 12, 22, 25, 64]
 `,
   },
   leetcode: [

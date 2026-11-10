@@ -3,14 +3,14 @@ const NUMS = [-2, 1, -3, 4, -1, 2, 1, -5, 4];
 function generateSteps() {
   const steps = [];
   const nums = NUMS;
-  let cur = 0;
-  let best = -Infinity;
+  let cur = null;
+  let best = null;
   let start = 0;
-  let bestRange = null;
+  let bestRange = [0, 0];
 
   const aux = () => [
-    { label: "current sum", value: cur },
-    { label: "best", value: best === -Infinity ? "−∞" : best },
+    { label: "current sum", value: cur ?? "–" },
+    { label: "best", value: best ?? "–" },
   ];
 
   steps.push({
@@ -21,7 +21,18 @@ function generateSteps() {
       "Goal: find the subarray with the largest sum. Kadane: discard a negative prefix.",
   });
 
-  for (let i = 0; i < nums.length; i++) {
+  cur = nums[0];
+  best = nums[0];
+  steps.push({
+    values: nums,
+    pointers: { i: 0 },
+    window: [0, 0],
+    states: { 0: "found" },
+    aux: aux(),
+    message: `Start with the first element: current sum = best = ${nums[0]}.`,
+  });
+
+  for (let i = 1; i < nums.length; i++) {
     if (cur < 0) {
       const discarded = Object.fromEntries(
         Array.from({ length: i - start }, (_, k) => [start + k, "discarded"]),
@@ -99,6 +110,7 @@ export default {
   ],
   code: {
     javascript: `
+// Assumes a non-empty array.
 function maxSubArray(nums) {
   let cur = nums[0];
   let best = nums[0];
@@ -112,6 +124,7 @@ function maxSubArray(nums) {
 }
 `,
     csharp: `
+// Assumes a non-empty array.
 public int MaxSubArray(int[] nums) {
     int cur = nums[0];
     int best = nums[0];
@@ -125,6 +138,7 @@ public int MaxSubArray(int[] nums) {
 }
 `,
     go: `
+// Assumes a non-empty slice.
 func maxSubArray(nums []int) int {
     cur, best := nums[0], nums[0]
 
@@ -174,10 +188,10 @@ func maxSubArray(nums []int) int {
       url: "https://leetcode.com/problems/k-concatenation-maximum-sum/",
     },
     {
-      num: 697,
-      title: "Degree of an Array",
-      diff: "easy",
-      url: "https://leetcode.com/problems/degree-of-an-array/",
+      num: 1749,
+      title: "Maximum Absolute Sum of Any Subarray",
+      diff: "medium",
+      url: "https://leetcode.com/problems/maximum-absolute-sum-of-any-subarray/",
     },
   ],
   generateSteps,

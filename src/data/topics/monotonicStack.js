@@ -24,7 +24,7 @@ function generateSteps() {
 
   snap(
     -1,
-    "Daily Temperatures: how many days until a warmer day? The stack holds indices with decreasing temperatures.",
+    "Daily Temperatures: how many days until a warmer day? The stack holds indices with non-increasing temperatures.",
   );
 
   for (let i = 0; i < n; i++) {
@@ -42,7 +42,7 @@ function generateSteps() {
       i,
       stack.length === 1
         ? `Stack is empty → push ${i}:${temps[i]}; it is now the only (and warmest) element.`
-        : `${temps[i]} ≤ ${temps[stack[stack.length - 2]]} → push ${i}:${temps[i]}, the stack remains decreasing.`,
+        : `${temps[i]} ≤ ${temps[stack[stack.length - 2]]} → push ${i}:${temps[i]}, the stack remains non-increasing.`,
     );
   }
 
@@ -66,7 +66,7 @@ export default {
   ],
   viz: "stack",
   description: [
-    'A <b>monotonic stack</b> is a stack whose elements are always sorted (here: decreasing temperatures). If a new element would violate the ordering, we <code>pop</code> until order is restored. At each pop, <i>the new element</i> is exactly the "next greater" of the popped element.',
+    'A <b>monotonic stack</b> is a stack whose elements are always sorted (here: non-increasing temperatures, because equal values stay on the stack). If a new element would violate the ordering, we <code>pop</code> until order is restored. At each pop, <i>the new element</i> is exactly the "next greater" of the popped element.',
     "We store <b>indices</b> in the stack because the answer needs a distance: <code>answer[j] = i − j</code>. Since each index enters and leaves at most once, the runtime is O(n) despite the inner while loop.",
     '<b>When to use?</b> For "next/previous greater or smaller element" problems: largest rectangle in histogram (84), trapping rain water (42), online stock span (901). With an increasing stack you get the "next smaller" instead.',
   ],
@@ -74,7 +74,7 @@ export default {
     javascript: `
 function dailyTemperatures(temps) {
   const answer = new Array(temps.length).fill(0);
-  const stack = []; // indices, with decreasing temperatures
+  const stack = []; // indices, with non-increasing temperatures
 
   for (let i = 0; i < temps.length; i++) {
     // Resolve all colder days now: i is their "warmer day".
@@ -90,7 +90,7 @@ function dailyTemperatures(temps) {
     csharp: `
 public int[] DailyTemperatures(int[] temps) {
     var answer = new int[temps.Length];
-    var stack = new Stack<int>(); // indices, with decreasing temperatures
+    var stack = new Stack<int>(); // indices, with non-increasing temperatures
 
     for (int i = 0; i < temps.Length; i++) {
         // Resolve all colder days now: i is their "warmer day".
@@ -106,7 +106,7 @@ public int[] DailyTemperatures(int[] temps) {
     go: `
 func dailyTemperatures(temps []int) []int {
     answer := make([]int, len(temps))
-    stack := []int{} // indices, with decreasing temperatures
+    stack := []int{} // indices, with non-increasing temperatures
 
     for i := 0; i < len(temps); i++ {
         // Resolve all colder days now: i is their "warmer day".

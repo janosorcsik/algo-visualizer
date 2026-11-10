@@ -19,24 +19,19 @@ function generateSteps() {
 
   for (let right = 0; right < s.length; right++) {
     const ch = s[right];
+    let entered = `R = ${right}: '${ch}' enters the window`;
     if (seen.has(ch) && seen.get(ch) >= left) {
       const dupAt = seen.get(ch);
       steps.push({
         values: s,
         pointers: { L: left, R: right },
-        window: [left, right],
+        window: [left, right - 1],
         states: { [right]: "bad", [dupAt]: "bad" },
         aux: [{ label: "max length", value: best }],
-        message: `Conflict: '${ch}' already exists in the window (index ${dupAt}). We need to shrink the window.`,
+        message: `Conflict: '${ch}' at R = ${right} already exists in the window (index ${dupAt}). We need to shrink the window.`,
       });
       left = dupAt + 1;
-      steps.push({
-        values: s,
-        pointers: { L: left, R: right },
-        window: [left, right],
-        aux: [{ label: "max length", value: best }],
-        message: `L jumps past the duplicate: L = ${left}. The window is valid again.`,
-      });
+      entered = `L jumps past the duplicate to ${left}, and '${ch}' enters the window`;
     }
     seen.set(ch, right);
     const len = right - left + 1;
@@ -51,7 +46,7 @@ function generateSteps() {
           Array.from({ length: len }, (_, i) => [left + i, "found"]),
         ),
         aux: [{ label: "max length", value: best }],
-        message: `R = ${right}: '${ch}' enters the window. New maximum: window of length ${best}!`,
+        message: `${entered}. New maximum: window of length ${best}!`,
       });
     } else {
       steps.push({
@@ -59,7 +54,7 @@ function generateSteps() {
         pointers: { L: left, R: right },
         window: [left, right],
         aux: [{ label: "max length", value: best }],
-        message: `R = ${right}: '${ch}' enters the window. Window size: ${len} (max: ${best}).`,
+        message: `${entered}. Window size: ${len} (max: ${best}).`,
       });
     }
   }
@@ -82,20 +77,24 @@ export default {
   id: "sliding-window",
   category: "Array Patterns",
   title: "Sliding Window (Variable)",
-  subtitle: "Sliding Window: longest substring without repeating characters",
+  subtitle:
+    "Longest substring without repeating characters, with a window that grows and shrinks",
   complexity: [
-    { operation: "Fixed-size window", time: "O(n)", space: "O(1)" },
     {
       operation: "Variable window (with map)",
       time: "O(n)",
       space: "O(k) window state",
     },
-    { operation: "Naive (every subarray)", time: "O(n²)", space: "O(1)" },
+    {
+      operation: "Naive (restart from every index, with a set)",
+      time: "O(n²)",
+      space: "O(k)",
+    },
   ],
   viz: "array",
   description: [
     "The <b>sliding window</b> technique maintains a contiguous subarray (window) using two pointers: <code>L</code> (left edge) and <code>R</code> (right edge). <code>R</code> expands the window at each step, and when the window becomes invalid (here: duplicate character), <code>L</code> advances until it is valid again.",
-    "Since both pointers advance at most <code>n</code> times, the total runtime is <b>O(n)</b>, versus the naive O(n²)/O(n³) solution.",
+    "Since both pointers advance at most <code>n</code> times, the total runtime is <b>O(n)</b>, versus O(n²) for the naive solution that restarts from every index.",
     '<b>When to use?</b> When the problem asks for the "longest/shortest substring/subarray satisfying some condition". A useful trick: an <i>exactly K</i> count problem can be reduced to <i>at most K</i> − <i>at most K−1</i>.',
   ],
   code: {
@@ -135,7 +134,7 @@ public int LengthOfLongestSubstring(string s) {
 `,
     go: `
 func lengthOfLongestSubstring(s string) int {
-    lastSeen := make(map[byte]int)
+    lastSeen := make(map[byte]int) // indexes bytes: assumes ASCII input
     left, best := 0, 0
 
     for right := 0; right < len(s); right++ {
@@ -173,10 +172,10 @@ func lengthOfLongestSubstring(s string) int {
       url: "https://leetcode.com/problems/longest-repeating-character-replacement/",
     },
     {
-      num: 643,
-      title: "Maximum Average Subarray I",
-      diff: "easy",
-      url: "https://leetcode.com/problems/maximum-average-subarray-i/",
+      num: 904,
+      title: "Fruit Into Baskets",
+      diff: "medium",
+      url: "https://leetcode.com/problems/fruit-into-baskets/",
     },
     {
       num: 76,
@@ -185,10 +184,10 @@ func lengthOfLongestSubstring(s string) int {
       url: "https://leetcode.com/problems/minimum-window-substring/",
     },
     {
-      num: 567,
-      title: "Permutation in String",
+      num: 1004,
+      title: "Max Consecutive Ones III",
       diff: "medium",
-      url: "https://leetcode.com/problems/permutation-in-string/",
+      url: "https://leetcode.com/problems/max-consecutive-ones-iii/",
     },
   ],
   generateSteps,

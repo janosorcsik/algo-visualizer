@@ -10,53 +10,68 @@ const snap = (items, states, message, extra = {}) => ({
 });
 
 function generateSteps() {
-  // Bottom-up merge for in-place visualization.
   const a = makeItems();
   const steps = [];
-  const n = a.length;
 
-  steps.push(snap(a, {}, "Merge sort: split, then merge the sorted runs."));
+  steps.push(
+    snap(
+      a,
+      {},
+      "Merge sort: split in half, sort each half recursively, then merge.",
+    ),
+  );
 
-  for (let width = 1; width < n; width *= 2) {
-    for (let lo = 0; lo < n; lo += 2 * width) {
-      const mid = Math.min(lo + width, n);
-      const hi = Math.min(lo + 2 * width, n);
-      if (mid >= hi) continue;
+  // Sorts a[lo..hi) in the same order as the recursive code sample.
+  const sort = (lo, hi) => {
+    if (hi - lo <= 1) return;
+    const mid = lo + Math.floor((hi - lo) / 2);
+    const range = {};
+    for (let k = lo; k < hi; k++) range[k] = "active";
+    const aux = [{ label: "size", value: hi - lo }];
 
-      const before = {};
-      for (let k = lo; k < hi; k++) before[k] = "active";
-      steps.push(
-        snap(
-          a,
-          before,
-          `Merging: [${lo}..${mid - 1}] and [${mid}..${hi - 1}].`,
-          {
-            aux: [{ label: "run length", value: width }],
-          },
-        ),
-      );
+    steps.push(
+      snap(
+        a,
+        range,
+        `Split [${lo}..${hi - 1}] into [${lo}..${mid - 1}] and [${mid}..${hi - 1}].`,
+        { aux },
+      ),
+    );
 
-      const merged = [];
-      let i = lo;
-      let j = mid;
-      while (i < mid && j < hi)
-        merged.push(a[i].value <= a[j].value ? a[i++] : a[j++]);
-      while (i < mid) merged.push(a[i++]);
-      while (j < hi) merged.push(a[j++]);
-      for (let k = 0; k < merged.length; k++) a[lo + k] = merged[k];
+    sort(lo, mid);
+    sort(mid, hi);
 
-      const after = {};
-      for (let k = lo; k < hi; k++) after[k] = "done";
-      steps.push(
-        snap(a, after, "Merged into sorted order.", {
-          aux: [{ label: "run length", value: width * 2 }],
-        }),
-      );
-    }
-  }
+    steps.push(
+      snap(
+        a,
+        range,
+        `Merging the sorted halves [${lo}..${mid - 1}] and [${mid}..${hi - 1}].`,
+        { aux },
+      ),
+    );
+
+    const merged = [];
+    let i = lo;
+    let j = mid;
+    while (i < mid && j < hi)
+      merged.push(a[i].value <= a[j].value ? a[i++] : a[j++]);
+    while (i < mid) merged.push(a[i++]);
+    while (j < hi) merged.push(a[j++]);
+    for (let k = 0; k < merged.length; k++) a[lo + k] = merged[k];
+
+    const after = {};
+    for (let k = lo; k < hi; k++) after[k] = "done";
+    steps.push(
+      snap(a, after, `[${lo}..${hi - 1}] is merged into sorted order.`, {
+        aux,
+      }),
+    );
+  };
+
+  sort(0, a.length);
 
   const allDone = Object.fromEntries(a.map((_, i) => [i, "done"]));
-  steps.push(snap(a, allDone, "Done! All runs merged. The array is sorted."));
+  steps.push(snap(a, allDone, "Done! All halves merged. The array is sorted."));
   return steps;
 }
 
@@ -74,7 +89,7 @@ export default {
   description: [
     "<b>Merge sort</b> recursively halves the array until every sub-array is a single element (trivially sorted), then merges adjacent sorted sub-arrays. The merge step weaves two sorted arrays together into one in <code>O(n)</code> time.",
     "Halving produces <code>log n</code> levels, and each level does <code>O(n)</code> work for the merge, giving <code>O(n log n)</code> total. No comparison-based sort can do better.",
-    "<b>Stable and predictable</b>: always <code>O(n log n)</code>, regardless of input. The cost is an <code>O(n)</code> auxiliary array for the merge step. The visualization above merges runs in place, bottom-up, only to simplify the illustration; real merge sort uses the auxiliary array. In-place merge variants exist but are complex.",
+    "<b>Stable and predictable</b>: always <code>O(n log n)</code>, regardless of input. The cost is an <code>O(n)</code> auxiliary array for the merge step. The visualization above shows each merged range back in the same row only to simplify the illustration; real merge sort writes it into the auxiliary array. In-place merge variants exist but are complex.",
     "On linked lists merge sort fits especially well: halving is <code>O(n)</code> with the slow/fast pointer trick, and merging two sorted lists is also <code>O(n)</code> without an auxiliary array. This makes it the standard sorting algorithm for linked lists.",
   ],
   code: {
@@ -98,11 +113,11 @@ function merge(left, right) {
   return result.concat(left.slice(i)).concat(right.slice(j));
 }
 
-mergeSort([38, 27, 43, 3, 9, 82, 10]); // [3,9,10,27,38,43,82]
+mergeSort([38, 27, 43, 3, 9, 82, 10]); // [3, 9, 10, 27, 38, 43, 82]
 `,
     csharp: `
 // Merge sort: divide and conquer, O(n log n) stable sort
-int[] MergeSort(int[] arr) {
+public int[] MergeSort(int[] arr) {
     if (arr.Length <= 1) return arr;
     int mid = arr.Length / 2;
     var left  = MergeSort(arr[..mid]);
@@ -111,7 +126,7 @@ int[] MergeSort(int[] arr) {
 }
 
 // Merge two sorted arrays into an auxiliary array
-int[] Merge(int[] left, int[] right) {
+private int[] Merge(int[] left, int[] right) {
     var result = new int[left.Length + right.Length];
     int i = 0, j = 0, k = 0;
     while (i < left.Length && j < right.Length)
@@ -121,44 +136,39 @@ int[] Merge(int[] left, int[] right) {
     return result;
 }
 
-int[] sorted = MergeSort([38, 27, 43, 3, 9, 82, 10]);
+// MergeSort(new[] { 38, 27, 43, 3, 9, 82, 10 }) → [3, 9, 10, 27, 38, 43, 82]
 `,
     go: `
 // Merge sort: divide and conquer, O(n log n) stable sort
-package main
-
 func mergeSort(arr []int) []int {
-	if len(arr) <= 1 {
-		return arr
-	}
-	mid := len(arr) / 2
-	left := mergeSort(arr[:mid])
-	right := mergeSort(arr[mid:])
-	return merge(left, right)
+    if len(arr) <= 1 {
+        return arr
+    }
+    mid := len(arr) / 2
+    left := mergeSort(arr[:mid])
+    right := mergeSort(arr[mid:])
+    return merge(left, right)
 }
 
 // Merge two sorted slices into an auxiliary array
 func merge(left, right []int) []int {
-	result := make([]int, 0, len(left)+len(right))
-	i, j := 0, 0
-	for i < len(left) && j < len(right) {
-		if left[i] <= right[j] {
-			result = append(result, left[i])
-			i++
-		} else {
-			result = append(result, right[j])
-			j++
-		}
-	}
-	result = append(result, left[i:]...)
-	result = append(result, right[j:]...)
-	return result
+    result := make([]int, 0, len(left)+len(right))
+    i, j := 0, 0
+    for i < len(left) && j < len(right) {
+        if left[i] <= right[j] {
+            result = append(result, left[i])
+            i++
+        } else {
+            result = append(result, right[j])
+            j++
+        }
+    }
+    result = append(result, left[i:]...)
+    result = append(result, right[j:]...)
+    return result
 }
 
-func main() {
-	sorted := mergeSort([]int{38, 27, 43, 3, 9, 82, 10})
-	_ = sorted
-}
+// mergeSort([]int{38, 27, 43, 3, 9, 82, 10}) → [3, 9, 10, 27, 38, 43, 82]
 `,
   },
   leetcode: [

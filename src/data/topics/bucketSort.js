@@ -109,25 +109,31 @@ export default {
     "Distributes elements into value-range buckets, sorts each bucket individually, then concatenates them in order",
   complexity: [
     {
-      operation: "Best case (uniform spread)",
+      operation: "Best case (uniform spread, k ≈ n)",
       time: "O(n + k)",
       space: "O(n + k)",
     },
-    { operation: "Average case", time: "O(n + k)", space: "O(n + k)" },
+    {
+      operation: "Average case (uniform input)",
+      time: "O(n + n²/k + k)",
+      space: "O(n + k)",
+    },
     { operation: "Worst case (one bucket)", time: "O(n²)", space: "O(n + k)" },
   ],
   viz: "bucket",
   description: [
-    "<b>Bucket sort</b> is a <i>distribution sort</i>: instead of comparing elements against each other, it uses their values to decide where they belong. The value range is split into <code>k</code> equal-width buckets, and each element drops into the bucket covering its range. Here, <code>index = ⌊value / width⌋</code>.",
+    "<b>Bucket sort</b> is a <i>distribution sort</i>: instead of comparing elements against each other, it uses their values to decide where they belong. The value range is split into <code>k</code> equal-width buckets, and each element drops into the bucket covering its range. Here, <code>index = ⌊value / width⌋</code>. The sample fixes the bucket width rather than <code>k</code>, so it expects non-negative values and its bucket count grows with the largest value.",
     "Each bucket is then sorted on its own, typically with <b>insertion sort</b>, since buckets are small and insertion sort is fast on short, nearly-sorted lists. Finally, the buckets are concatenated left to right. Because every element in bucket <i>i</i> is smaller than every element in bucket <i>i+1</i>, the result is already sorted.",
-    "When the input is <b>uniformly distributed</b>, each bucket receives about <code>n/k</code> elements and the total runtime is <code>O(n + k)</code>, beating the <code>O(n log n)</code> lower bound of comparison sorts. The catch: if all elements land in one bucket (skewed data), it degrades to the inner sort's worst case, <code>O(n²)</code>.",
+    "When the input is <b>uniformly distributed</b>, each bucket receives about <code>n/k</code> elements and the total runtime is <code>O(n + n²/k + k)</code>. With about as many buckets as elements (<code>k ≈ n</code>) that is <code>O(n)</code>, beating the <code>O(n log n)</code> lower bound of comparison sorts. The catch: with too few buckets, or if all elements land in one bucket (skewed data), it degrades to the inner sort's worst case, <code>O(n²)</code>.",
     "Bucket sort works well on <b>floats in [0, 1)</b>, uniformly spread integers, and problems like <i>Maximum Gap</i> where bucketing by range gives a linear-time answer. Its cousins are counting sort (one bucket per value) and radix sort (bucketing digit by digit).",
   ],
   code: {
     javascript: `
 // Bucket sort: scatter into range buckets, sort each, gather in order
+// (expects non-negative values: the first bucket starts at 0)
 function bucketSort(arr, width = 20) {
-  const k = Math.floor(Math.max(...arr) / width) + 1;
+  const max = arr.reduce((m, v) => Math.max(m, v), 0);
+  const k = Math.floor(max / width) + 1;
   const buckets = Array.from({ length: k }, () => []);
 
   for (const v of arr) {
@@ -157,8 +163,9 @@ bucketSort([42, 32, 23, 52, 25, 47, 81, 26]); // [23, 25, 26, 32, 42, 47, 52, 81
 `,
     csharp: `
 // Bucket sort: scatter into range buckets, sort each, gather in order
-List<int> BucketSort(int[] arr, int width = 20) {
-    int k = arr.Max() / width + 1;
+// (expects non-negative values: the first bucket starts at 0)
+public List<int> BucketSort(int[] arr, int width = 20) {
+    int k = arr.DefaultIfEmpty(0).Max() / width + 1;
     var buckets = new List<int>[k];
     for (int i = 0; i < k; i++) buckets[i] = new List<int>();
 
@@ -174,7 +181,7 @@ List<int> BucketSort(int[] arr, int width = 20) {
     return result;
 }
 
-void InsertionSort(List<int> a) {
+private void InsertionSort(List<int> a) {
     for (int i = 1; i < a.Count; i++) {
         int key = a[i], j = i - 1;
         while (j >= 0 && a[j] > key) { a[j + 1] = a[j]; j--; }
@@ -182,50 +189,45 @@ void InsertionSort(List<int> a) {
     }
 }
 
-int[] data = { 42, 32, 23, 52, 25, 47, 81, 26 };
-BucketSort(data); // [23, 25, 26, 32, 42, 47, 52, 81]
+// BucketSort(new[] { 42, 32, 23, 52, 25, 47, 81, 26 }) → [23, 25, 26, 32, 42, 47, 52, 81]
 `,
     go: `
 // Bucket sort: scatter into range buckets, sort each, gather in order
-package main
+// (expects non-negative values: the first bucket starts at 0)
+func bucketSort(arr []int, width int) []int {
+    maxV := 0
+    for _, v := range arr {
+        if v > maxV {
+            maxV = v
+        }
+    }
+    buckets := make([][]int, maxV/width+1)
+
+    for _, v := range arr {
+        i := v / width
+        buckets[i] = append(buckets[i], v) // scatter
+    }
+
+    result := make([]int, 0, len(arr))
+    for _, bucket := range buckets {
+        insertionSort(bucket)              // sort each bucket (small → cheap)
+        result = append(result, bucket...) // gather: already sorted
+    }
+    return result
+}
 
 func insertionSort(a []int) {
-	for i := 1; i < len(a); i++ {
-		key, j := a[i], i-1
-		for j >= 0 && a[j] > key {
-			a[j+1] = a[j]
-			j--
-		}
-		a[j+1] = key
-	}
+    for i := 1; i < len(a); i++ {
+        key, j := a[i], i-1
+        for j >= 0 && a[j] > key {
+            a[j+1] = a[j]
+            j--
+        }
+        a[j+1] = key
+    }
 }
 
-func bucketSort(arr []int, width int) []int {
-	maxV := arr[0]
-	for _, v := range arr {
-		if v > maxV {
-			maxV = v
-		}
-	}
-	buckets := make([][]int, maxV/width+1)
-
-	for _, v := range arr {
-		i := v / width
-		buckets[i] = append(buckets[i], v) // scatter
-	}
-
-	result := make([]int, 0, len(arr))
-	for _, bucket := range buckets {
-		insertionSort(bucket) // sort each bucket (small → cheap)
-		result = append(result, bucket...) // gather: already sorted
-	}
-	return result
-}
-
-func main() {
-	data := []int{42, 32, 23, 52, 25, 47, 81, 26}
-	bucketSort(data, 20) // [23, 25, 26, 32, 42, 47, 52, 81]
-}
+// bucketSort([]int{42, 32, 23, 52, 25, 47, 81, 26}, 20) → [23, 25, 26, 32, 42, 47, 52, 81]
 `,
   },
   leetcode: [

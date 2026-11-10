@@ -24,10 +24,12 @@ function generateSteps() {
 
   for (let i = 1; i <= n; i++) {
     prefix[i] = prefix[i - 1] + NUMS[i - 1];
+    const states = { [i]: "current" };
+    for (let k = 0; k < i; k++) states[k] = "done";
     steps.push({
       values: [...prefix],
       pointers: { i },
-      states: { [i]: "current", [i - 1]: "done" },
+      states,
       aux: [{ label: "nums", value: `[${NUMS.join(",")}]` }],
       message: `prefix[${i}] = prefix[${i - 1}] + nums[${i - 1}] = ${prefix[i - 1]} + ${NUMS[i - 1]} = ${prefix[i]}.`,
     });
@@ -48,20 +50,20 @@ function generateSteps() {
 
   steps.push({
     values: [...prefix],
-    pointers: { L: lo, R: hi + 1 },
-    window: [lo, hi + 1],
+    pointers: { lo, "hi+1": hi + 1 },
+    window: null,
     states: { [lo]: "current", [hi + 1]: "current" },
     aux: [
       { label: "query", value: `sum(${lo}..${hi})` },
       { label: "formula", value: `prefix[${hi + 1}] − prefix[${lo}]` },
     ],
-    message: `sum(${lo}..${hi}) = prefix[${hi + 1}] − prefix[${lo}] = ${prefix[hi + 1]} − ${prefix[lo]}.`,
+    message: `sum(${lo}..${hi}) = prefix[${hi + 1}] − prefix[${lo}] = ${prefix[hi + 1]} − ${prefix[lo]}: only these two prefix cells are read.`,
   });
 
   steps.push({
     values: [...prefix],
-    pointers: {},
-    window: [lo, hi + 1],
+    pointers: { lo, "hi+1": hi + 1 },
+    window: null,
     states: { [lo]: "found", [hi + 1]: "found" },
     aux: [
       {
@@ -80,7 +82,7 @@ export default {
   id: "prefix-sum",
   category: "Array Patterns",
   title: "Prefix Sum",
-  subtitle: "Prefix Sums: range sum queries in O(1) time",
+  subtitle: "Range sum queries in O(1) time after one O(n) pass",
   complexity: [
     { operation: "Build prefix array", time: "O(n)", space: "O(n)" },
     { operation: "Range sum query", time: "O(1)", space: "O(1)" },

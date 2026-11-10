@@ -31,39 +31,41 @@ function generateSteps() {
       return;
     }
     const pivot = a[hi].value;
-    if (hi - lo >= 2) {
-      steps.push(
-        snap(
-          a,
-          mark((r) => (r[hi] = "pivot")),
-          `Partitioning: [${lo}..${hi}], pivot: ${pivot}.`,
-          {
-            pointers: { lo, hi },
-            aux: [{ label: "pivot", value: pivot }],
-          },
-        ),
-      );
-    }
-    let i = lo;
+    steps.push(
+      snap(
+        a,
+        mark((r) => (r[hi] = "pivot")),
+        `Partitioning: [${lo}..${hi}], pivot: ${pivot}.`,
+        {
+          pointers: { lo, hi },
+          aux: [{ label: "pivot", value: pivot }],
+        },
+      ),
+    );
+    let i = lo - 1;
     for (let j = lo; j < hi; j++) {
       const aux = [{ label: "pivot", value: pivot }];
       if (a[j].value <= pivot) {
+        i++;
+        const moved = i !== j;
         [a[i], a[j]] = [a[j], a[i]];
         steps.push(
           snap(
             a,
             mark((r) => {
               r[hi] = "pivot";
-              r[i] = "swap";
+              r[j] = moved ? "swap" : "compare";
+              r[i] = moved ? "swap" : "compare";
             }),
-            `${a[i].value} ≤ ${pivot}: goes to the left side.`,
+            moved
+              ? `${a[i].value} ≤ ${pivot}: goes to the left side, swapped with ${a[j].value}.`
+              : `${a[i].value} ≤ ${pivot}: already on the left side, no swap needed.`,
             {
               pointers: { i, j },
               aux,
             },
           ),
         );
-        i++;
       } else {
         steps.push(
           snap(
@@ -71,31 +73,31 @@ function generateSteps() {
             mark((r) => {
               r[hi] = "pivot";
               r[j] = "compare";
-              r[i] = "active";
             }),
             `${a[j].value} > ${pivot}: stays on the right side.`,
             {
-              pointers: { i, j },
+              pointers: { i: i >= lo ? i : null, j },
               aux,
             },
           ),
         );
       }
     }
-    [a[i], a[hi]] = [a[hi], a[i]];
-    sorted.add(i);
+    const p = i + 1;
+    [a[p], a[hi]] = [a[hi], a[p]];
+    sorted.add(p);
     steps.push(
       snap(
         a,
         mark(() => {}),
-        `The pivot (${pivot}) is placed at its final position ${i}.`,
+        `The pivot (${pivot}) is placed at its final position ${p}.`,
         {
-          pointers: { i },
+          pointers: { p },
         },
       ),
     );
-    qs(lo, i - 1);
-    qs(i + 1, hi);
+    qs(lo, p - 1);
+    qs(p + 1, hi);
   };
 
   qs(0, a.length - 1);
@@ -116,7 +118,7 @@ export default {
   complexity: [
     { operation: "Average case", time: "O(n log n)", space: "O(log n)" },
     {
-      operation: "Worst case (sorted, bad pivot)",
+      operation: "Worst case (sorted or all-equal input)",
       time: "O(n²)",
       space: "O(n)",
     },
@@ -126,7 +128,7 @@ export default {
   description: [
     "<b>Quick sort</b> selects a pivot element and partitions the array so that every element less than or equal to the pivot comes before it and every larger element comes after. The pivot is then in its final position, and the algorithm recurses on the two sub-arrays.",
     "<b>Lomuto partitioning</b> (pivot = last element) is easy to implement; the Hoare scheme (two pointers from both ends) is faster in practice because it performs fewer swaps. Both give <code>O(n)</code> partitioning time.",
-    "With a good pivot choice (median of three or random) the average runtime is <code>O(n log n)</code>. The worst case is <code>O(n²)</code> when the pivot is always the minimum or maximum, which happens on sorted input with a naive pivot strategy.",
+    "With a good pivot choice (median of three or random) the average runtime is <code>O(n log n)</code>. The worst case is <code>O(n²)</code> when the pivot is always the minimum or maximum, which happens on sorted input with a naive pivot strategy. Many equal elements cause it too, whatever the pivot: this partition puts every duplicate of the pivot on the same side (a three-way partition avoids that).",
     "Quick sort is <b>cache-friendly</b>: it scans the array sequentially within a partition and needs no auxiliary array. This is why it is faster in practice than merge sort on random data, even though both are O(n log n).",
   ],
   code: {
@@ -154,11 +156,11 @@ function partition(arr, lo, hi) {
   return i + 1; // final position of the pivot
 }
 
-quickSort([10, 7, 8, 9, 1, 5]); // [1,5,7,8,9,10]
+quickSort([10, 7, 8, 9, 1, 5]); // [1, 5, 7, 8, 9, 10]
 `,
     csharp: `
 // Quick sort: partition around a pivot, then sort recursively
-void QuickSort(int[] arr, int lo, int hi) {
+public void QuickSort(int[] arr, int lo, int hi) {
     if (lo >= hi) return;
     int p = Partition(arr, lo, hi);
     QuickSort(arr, lo, p - 1);
@@ -166,7 +168,7 @@ void QuickSort(int[] arr, int lo, int hi) {
 }
 
 // Lomuto partitioning: pivot is the last element
-int Partition(int[] arr, int lo, int hi) {
+private int Partition(int[] arr, int lo, int hi) {
     int pivot = arr[hi];
     int i = lo - 1;
     for (int j = lo; j < hi; j++) {
@@ -179,40 +181,36 @@ int Partition(int[] arr, int lo, int hi) {
     return i + 1; // final position of the pivot
 }
 
-int[] data = { 10, 7, 8, 9, 1, 5 };
-QuickSort(data, 0, data.Length - 1);
+// int[] data = { 10, 7, 8, 9, 1, 5 };
+// QuickSort(data, 0, data.Length - 1) → [1, 5, 7, 8, 9, 10]
 `,
     go: `
 // Quick sort: partition around a pivot, then sort recursively
-package main
-
 func quickSort(arr []int, lo, hi int) {
-	if lo >= hi {
-		return
-	}
-	p := partition(arr, lo, hi)
-	quickSort(arr, lo, p-1)
-	quickSort(arr, p+1, hi)
+    if lo >= hi {
+        return
+    }
+    p := partition(arr, lo, hi)
+    quickSort(arr, lo, p-1)
+    quickSort(arr, p+1, hi)
 }
 
 // Lomuto partitioning: pivot is the last element
 func partition(arr []int, lo, hi int) int {
-	pivot := arr[hi]
-	i := lo - 1
-	for j := lo; j < hi; j++ {
-		if arr[j] <= pivot {
-			i++
-			arr[i], arr[j] = arr[j], arr[i]
-		}
-	}
-	arr[i+1], arr[hi] = arr[hi], arr[i+1]
-	return i + 1 // final position of the pivot
+    pivot := arr[hi]
+    i := lo - 1
+    for j := lo; j < hi; j++ {
+        if arr[j] <= pivot {
+            i++
+            arr[i], arr[j] = arr[j], arr[i]
+        }
+    }
+    arr[i+1], arr[hi] = arr[hi], arr[i+1]
+    return i + 1 // final position of the pivot
 }
 
-func main() {
-	data := []int{10, 7, 8, 9, 1, 5}
-	quickSort(data, 0, len(data)-1)
-}
+// data := []int{10, 7, 8, 9, 1, 5}
+// quickSort(data, 0, len(data)-1) → [1, 5, 7, 8, 9, 10]
 `,
   },
   leetcode: [
@@ -235,10 +233,10 @@ func main() {
       url: "https://leetcode.com/problems/sort-colors/",
     },
     {
-      num: 148,
-      title: "Sort List",
+      num: 2161,
+      title: "Partition Array According to Given Pivot",
       diff: "medium",
-      url: "https://leetcode.com/problems/sort-list/",
+      url: "https://leetcode.com/problems/partition-array-according-to-given-pivot/",
     },
     {
       num: 973,

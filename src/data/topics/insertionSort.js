@@ -33,21 +33,42 @@ function generateSteps() {
       }),
     );
 
-    let j = i;
-    while (j > 0 && a[j - 1].value > keyVal) {
-      [a[j - 1], a[j]] = [a[j], a[j - 1]];
-      j--;
+    let j = i - 1;
+    while (j >= 0 && a[j].value > keyVal) {
+      [a[j], a[j + 1]] = [a[j + 1], a[j]];
       const st = {};
       for (let k = 0; k <= i; k++) st[k] = "done";
       st[j] = "swap";
       st[j + 1] = "compare";
       steps.push(
-        snap(a, st, `${a[j + 1].value} > ${keyVal}: the key shifts left.`, {
-          pointers: { j },
-          aux: [{ label: "key", value: keyVal }],
-        }),
+        snap(
+          a,
+          st,
+          `${a[j + 1].value} > ${keyVal}: ${a[j + 1].value} shifts one step right, the gap for the key moves to index ${j}.`,
+          {
+            pointers: { j },
+            aux: [{ label: "key", value: keyVal }],
+          },
+        ),
       );
+      j--;
     }
+
+    const placed = {};
+    for (let k = 0; k <= i; k++) placed[k] = "done";
+    steps.push(
+      snap(
+        a,
+        placed,
+        j + 1 === i
+          ? `${a[i - 1].value} ≤ ${keyVal}: nothing to shift, the key stays at index ${i}.`
+          : `Key ${keyVal} is inserted into the gap at index ${j + 1}.`,
+        {
+          pointers: { "j+1": j + 1 },
+          aux: [{ label: "key", value: keyVal }],
+        },
+      ),
+    );
   }
 
   const allDone = Object.fromEntries(a.map((_, i) => [i, "done"]));
@@ -99,7 +120,7 @@ insertionSort([12, 11, 13, 5, 6]); // [5, 6, 11, 12, 13]
 `,
     csharp: `
 // Insertion sort: build sorted prefix by inserting one element at a time
-void InsertionSort(int[] arr) {
+public void InsertionSort(int[] arr) {
     for (int i = 1; i < arr.Length; i++) {
         int key = arr[i];
         int j = i - 1;
@@ -111,29 +132,23 @@ void InsertionSort(int[] arr) {
     }
 }
 
-int[] data = { 12, 11, 13, 5, 6 };
-InsertionSort(data); // [5, 6, 11, 12, 13]
+// InsertionSort(new[] { 12, 11, 13, 5, 6 }) → [5, 6, 11, 12, 13]
 `,
     go: `
 // Insertion sort: build sorted prefix by inserting one element at a time
-package main
-
 func insertionSort(arr []int) {
-	for i := 1; i < len(arr); i++ {
-		key := arr[i]
-		j := i - 1
-		for j >= 0 && arr[j] > key {
-			arr[j+1] = arr[j] // shift larger element right
-			j--
-		}
-		arr[j+1] = key // insert key into the gap
-	}
+    for i := 1; i < len(arr); i++ {
+        key := arr[i]
+        j := i - 1
+        for j >= 0 && arr[j] > key {
+            arr[j+1] = arr[j] // shift larger element right
+            j--
+        }
+        arr[j+1] = key // insert key into the gap
+    }
 }
 
-func main() {
-	data := []int{12, 11, 13, 5, 6}
-	insertionSort(data) // [5, 6, 11, 12, 13]
-}
+// insertionSort([]int{12, 11, 13, 5, 6}) → [5, 6, 11, 12, 13]
 `,
   },
   leetcode: [
@@ -156,16 +171,16 @@ func main() {
       url: "https://leetcode.com/problems/count-of-smaller-numbers-after-self/",
     },
     {
-      num: 35,
-      title: "Search Insert Position",
-      diff: "easy",
-      url: "https://leetcode.com/problems/search-insert-position/",
+      num: 1649,
+      title: "Create Sorted Array through Instructions",
+      diff: "hard",
+      url: "https://leetcode.com/problems/create-sorted-array-through-instructions/",
     },
     {
-      num: 57,
-      title: "Insert Interval",
+      num: 75,
+      title: "Sort Colors",
       diff: "medium",
-      url: "https://leetcode.com/problems/insert-interval/",
+      url: "https://leetcode.com/problems/sort-colors/",
     },
     {
       num: 1051,

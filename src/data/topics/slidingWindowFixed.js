@@ -125,6 +125,7 @@ export default {
   ],
   code: {
     javascript: `
+// Assumes k <= a.length.
 function maxSumFixedWindow(a, k) {
   // Build the first window.
   let sum = 0;
@@ -142,6 +143,7 @@ function maxSumFixedWindow(a, k) {
 maxSumFixedWindow([2, 1, 5, 1, 3, 2, 7, 1], 3); // 12
 `,
     csharp: `
+// Assumes k <= a.Length.
 public int MaxSumFixedWindow(int[] a, int k) {
     // Build the first window.
     int sum = 0;
@@ -155,33 +157,30 @@ public int MaxSumFixedWindow(int[] a, int k) {
     }
     return best;
 }
+
+// MaxSumFixedWindow(new[] { 2, 1, 5, 1, 3, 2, 7, 1 }, 3) → 12
 `,
     go: `
-package main
-
-import "fmt"
-
+// Assumes k <= len(a).
 func maxSumFixedWindow(a []int, k int) int {
-	// Build the first window.
-	sum := 0
-	for i := 0; i < k; i++ {
-		sum += a[i]
-	}
+    // Build the first window.
+    sum := 0
+    for i := 0; i < k; i++ {
+        sum += a[i]
+    }
 
-	best := sum
-	// Slide: remove the leaving element, add the entering one.
-	for right := k; right < len(a); right++ {
-		sum += a[right] - a[right-k]
-		if sum > best {
-			best = sum
-		}
-	}
-	return best
+    best := sum
+    // Slide: remove the leaving element, add the entering one.
+    for right := k; right < len(a); right++ {
+        sum += a[right] - a[right-k]
+        if sum > best {
+            best = sum
+        }
+    }
+    return best
 }
 
-func main() {
-	fmt.Println(maxSumFixedWindow([]int{2, 1, 5, 1, 3, 2, 7, 1}, 3)) // 12
-}
+// maxSumFixedWindow([]int{2, 1, 5, 1, 3, 2, 7, 1}, 3) → 12
 `,
   },
   leetcode: [
