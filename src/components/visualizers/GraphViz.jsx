@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { AnimatePresence, m } from "framer-motion";
+import { placeSublabels, sublabelAttrs } from "./labelPlacement.js";
 import { Legend } from "./shared.jsx";
 import {
   GRAPH_NODE_FILL as NODE_FILL,
@@ -47,6 +48,10 @@ export default function GraphViz({ step, steps = [], topic }) {
   const hasSublabels =
     Object.keys(nodeLabels).length > 0 ||
     Object.values(graph.nodes).some((n) => n.sub != null);
+  const sublabelSides = useMemo(
+    () => placeSublabels(graph, steps, R),
+    [graph, steps, R],
+  );
   // Only list "rejected" for topics that actually use it (so the legend
   // stays the same for every step of a topic).
   const usesBad = useMemo(
@@ -196,11 +201,15 @@ export default function GraphViz({ step, steps = [], topic }) {
               </text>
               {hasSublabels && sub != null && sub !== "" && (
                 <text
-                  x={n.x}
-                  y={n.y + R + 16}
-                  textAnchor="middle"
+                  {...sublabelAttrs(n, R, sublabelSides[id])}
                   className="text-sm tabular-nums"
-                  fill="var(--color-tone-400)"
+                  fill="var(--color-tone-300)"
+                  // Background-colored outline keeps the text readable if an
+                  // edge still runs behind it.
+                  stroke="var(--color-tone-950)"
+                  strokeWidth="4"
+                  strokeLinejoin="round"
+                  paintOrder="stroke"
                 >
                   {sub}
                 </text>
