@@ -78,7 +78,7 @@ function generateSteps() {
 
 export default {
   id: "binary-search",
-  category: "Array Patterns",
+  category: "Searching",
   title: "Binary Search",
   subtitle: "Binary Search – halving search in a sorted array",
   complexity: [

@@ -128,7 +128,7 @@ function generateSteps() {
 export default {
   id: "combinations",
   category: "Backtracking",
-  title: "Backtracking: Combinations",
+  title: "Combinations",
   subtitle: "Choose k of n elements, always extending with a larger element",
   complexity: [
     {

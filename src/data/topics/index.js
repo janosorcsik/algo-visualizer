@@ -13,8 +13,6 @@ export const topicsMeta = [
     title: "Sliding Window (Variable)",
   },
   { id: "two-pointers", category: "Array Patterns", title: "Two Pointers" },
-  { id: "binary-search", category: "Array Patterns", title: "Binary Search" },
-  { id: "linear-search", category: "Array Patterns", title: "Linear Search" },
   { id: "prefix-sum", category: "Array Patterns", title: "Prefix Sum" },
   {
     id: "kadane",
@@ -24,18 +22,12 @@ export const topicsMeta = [
   {
     id: "greedy-jump",
     category: "Array Patterns",
-    title: "Greedy: Jump Game",
+    title: "Jump Game (Greedy)",
   },
   {
     id: "merge-intervals",
     category: "Array Patterns",
     title: "Merge Intervals",
-  },
-  // Strings
-  {
-    id: "valid-anagram",
-    category: "Strings",
-    title: "Valid Anagram (Char Count)",
   },
   // Sorting
   { id: "bubble-sort", category: "Sorting", title: "Bubble Sort" },
@@ -45,17 +37,21 @@ export const topicsMeta = [
   { id: "quick-sort", category: "Sorting", title: "Quick Sort" },
   { id: "heap-sort", category: "Sorting", title: "Heap Sort" },
   { id: "bucket-sort", category: "Sorting", title: "Bucket Sort" },
-  // Stack Patterns
+  // Searching
+  { id: "linear-search", category: "Searching", title: "Linear Search" },
+  { id: "binary-search", category: "Searching", title: "Binary Search" },
+  // Stacks & Queues
   {
     id: "stack-parentheses",
-    category: "Stack Patterns",
-    title: "Stack: Parentheses Matching",
+    category: "Stacks & Queues",
+    title: "Valid Parentheses (Stack)",
   },
   {
     id: "monotonic-stack",
-    category: "Stack Patterns",
+    category: "Stacks & Queues",
     title: "Monotonic Stack",
   },
+  { id: "queue", category: "Stacks & Queues", title: "Queue" },
   // Linked Lists
   {
     id: "linked-list-reverse",
@@ -67,33 +63,39 @@ export const topicsMeta = [
     category: "Linked Lists",
     title: "Fast & Slow Pointers",
   },
-  // Data Structures
-  { id: "queue", category: "Data Structures", title: "Queue" },
-  { id: "hash-map", category: "Data Structures", title: "Hash Map" },
+  // Hashing
+  { id: "hash-map", category: "Hashing", title: "Hash Map" },
+  {
+    id: "valid-anagram",
+    category: "Hashing",
+    title: "Valid Anagram (Char Count)",
+  },
   // Trees
   {
     id: "tree-traversal",
     category: "Trees",
-    title: "Tree Traversals (inorder DFS)",
+    title: "Tree Traversals (Inorder DFS)",
   },
   {
     id: "level-order",
     category: "Trees",
     title: "Level Order Traversal (BFS)",
   },
-  { id: "heap", category: "Trees", title: "Heap (min-heap)" },
-  { id: "trie", category: "Trees", title: "Trie (Prefix Tree)" },
   { id: "bst", category: "Trees", title: "Binary Search Tree (BST)" },
-  { id: "segment-tree", category: "Trees", title: "Segment Tree" },
+  { id: "heap", category: "Trees", title: "Heap (Min-Heap)" },
   { id: "two-heaps", category: "Trees", title: "Two Heaps (Median)" },
+  { id: "trie", category: "Trees", title: "Trie (Prefix Tree)" },
+  { id: "segment-tree", category: "Trees", title: "Segment Tree" },
   // Graphs
-  { id: "bfs", category: "Graphs", title: "BFS: Breadth-First Search" },
-  { id: "dfs", category: "Graphs", title: "DFS: Depth-First Search" },
+  { id: "bfs", category: "Graphs", title: "Breadth-First Search (BFS)" },
+  { id: "dfs", category: "Graphs", title: "Depth-First Search (DFS)" },
   { id: "iterative-dfs", category: "Graphs", title: "Iterative DFS (Stack)" },
+  { id: "flood-fill", category: "Graphs", title: "Flood Fill (Grid BFS)" },
+  { id: "cycle-detection", category: "Graphs", title: "Cycle Detection (DFS)" },
   { id: "topo-sort", category: "Graphs", title: "Topological Sort (Kahn)" },
-  { id: "union-find", category: "Graphs", title: "Union-Find (DSU)" },
   { id: "dijkstra", category: "Graphs", title: "Dijkstra Shortest Path" },
   { id: "bellman-ford", category: "Graphs", title: "Bellman–Ford" },
+  { id: "union-find", category: "Graphs", title: "Union-Find (DSU)" },
   {
     id: "kruskal-mst",
     category: "Graphs",
@@ -104,14 +106,11 @@ export const topicsMeta = [
     category: "Graphs",
     title: "Minimum Spanning Tree (Prim)",
   },
-  { id: "cycle-detection", category: "Graphs", title: "Cycle Detection (DFS)" },
-  // Matrix
-  { id: "flood-fill", category: "Matrix", title: "Matrix: Flood Fill" },
   // Dynamic Programming
   {
     id: "climbing-stairs",
     category: "Dynamic Programming",
-    title: "DP basics: Climbing Stairs",
+    title: "Climbing Stairs (DP Basics)",
   },
   {
     id: "house-robber",
@@ -127,7 +126,7 @@ export const topicsMeta = [
   {
     id: "unique-paths",
     category: "Dynamic Programming",
-    title: "2D DP: Unique Paths",
+    title: "Unique Paths (2D DP)",
   },
   {
     id: "knapsack",
@@ -155,16 +154,16 @@ export const topicsMeta = [
     title: "Longest Palindromic Substring",
   },
   // Backtracking
-  { id: "subsets", category: "Backtracking", title: "Backtracking: Subsets" },
+  { id: "subsets", category: "Backtracking", title: "Subsets" },
   {
     id: "permutations",
     category: "Backtracking",
-    title: "Backtracking: Permutations",
+    title: "Permutations",
   },
   {
     id: "combinations",
     category: "Backtracking",
-    title: "Backtracking: Combinations",
+    title: "Combinations",
   },
   { id: "combination-sum", category: "Backtracking", title: "Combination Sum" },
   { id: "n-queens", category: "Backtracking", title: "N-Queens" },
@@ -173,20 +172,19 @@ export const topicsMeta = [
     category: "Backtracking",
     title: "Word Search (Grid DFS)",
   },
-  // Bit Manipulation
-  {
-    id: "single-number",
-    category: "Bit Manipulation",
-    title: "Bit Manipulation: XOR",
-  },
-  // Math
+  // Math & Bits
   {
     id: "gcd-euclid",
-    category: "Math",
-    title: "GCD: Euclid's Algorithm",
+    category: "Math & Bits",
+    title: "GCD (Euclid's Algorithm)",
   },
-  { id: "sieve", category: "Math", title: "Sieve of Eratosthenes" },
-  { id: "fast-pow", category: "Math", title: "Fast Exponentiation" },
+  { id: "sieve", category: "Math & Bits", title: "Sieve of Eratosthenes" },
+  { id: "fast-pow", category: "Math & Bits", title: "Fast Exponentiation" },
+  {
+    id: "single-number",
+    category: "Math & Bits",
+    title: "Single Number (XOR)",
+  },
 ];
 
 // Lazy loaders: each returns a dynamic import so the topic's full data (code
@@ -195,13 +193,10 @@ export const topicLoaders = {
   "sliding-window-fixed": () => import("./slidingWindowFixed.js"),
   "sliding-window": () => import("./slidingWindow.js"),
   "two-pointers": () => import("./twoPointers.js"),
-  "binary-search": () => import("./binarySearch.js"),
-  "linear-search": () => import("./linearSearch.js"),
   "prefix-sum": () => import("./prefixSum.js"),
   kadane: () => import("./kadane.js"),
   "greedy-jump": () => import("./greedyJump.js"),
   "merge-intervals": () => import("./mergeIntervals.js"),
-  "valid-anagram": () => import("./anagram.js"),
   "bubble-sort": () => import("./bubbleSort.js"),
   "selection-sort": () => import("./selectionSort.js"),
   "insertion-sort": () => import("./insertionSort.js"),
@@ -209,30 +204,33 @@ export const topicLoaders = {
   "quick-sort": () => import("./quickSort.js"),
   "heap-sort": () => import("./heapSort.js"),
   "bucket-sort": () => import("./bucketSort.js"),
+  "linear-search": () => import("./linearSearch.js"),
+  "binary-search": () => import("./binarySearch.js"),
   "stack-parentheses": () => import("./stack.js"),
   "monotonic-stack": () => import("./monotonicStack.js"),
+  queue: () => import("./queue.js"),
   "linked-list-reverse": () => import("./linkedList.js"),
   "fast-slow-pointers": () => import("./fastSlowPointers.js"),
-  queue: () => import("./queue.js"),
   "hash-map": () => import("./hashMap.js"),
+  "valid-anagram": () => import("./anagram.js"),
   "tree-traversal": () => import("./treeTraversal.js"),
   "level-order": () => import("./levelOrder.js"),
-  heap: () => import("./heap.js"),
-  trie: () => import("./trie.js"),
   bst: () => import("./bst.js"),
-  "segment-tree": () => import("./segmentTree.js"),
+  heap: () => import("./heap.js"),
   "two-heaps": () => import("./twoHeaps.js"),
+  trie: () => import("./trie.js"),
+  "segment-tree": () => import("./segmentTree.js"),
   bfs: () => import("./bfs.js"),
   dfs: () => import("./dfs.js"),
   "iterative-dfs": () => import("./iterativeDfs.js"),
+  "flood-fill": () => import("./floodFill.js"),
+  "cycle-detection": () => import("./cycleDetection.js"),
   "topo-sort": () => import("./topoSort.js"),
-  "union-find": () => import("./unionFind.js"),
   dijkstra: () => import("./dijkstra.js"),
   "bellman-ford": () => import("./bellmanFord.js"),
+  "union-find": () => import("./unionFind.js"),
   "kruskal-mst": () => import("./kruskal.js"),
   "prim-mst": () => import("./prim.js"),
-  "cycle-detection": () => import("./cycleDetection.js"),
-  "flood-fill": () => import("./floodFill.js"),
   "climbing-stairs": () => import("./climbingStairs.js"),
   "house-robber": () => import("./houseRobber.js"),
   "coin-change": () => import("./coinChange.js"),
@@ -249,28 +247,26 @@ export const topicLoaders = {
   "combination-sum": () => import("./combinationSum.js"),
   "n-queens": () => import("./nQueens.js"),
   "word-search": () => import("./wordSearch.js"),
-  "single-number": () => import("./singleNumber.js"),
   "gcd-euclid": () => import("./gcd.js"),
   sieve: () => import("./sieve.js"),
   "fast-pow": () => import("./fastPow.js"),
+  "single-number": () => import("./singleNumber.js"),
 };
 
 // Sidebar organization: categories are rolled up into a few large sections so
 // related topics live together and the nav stays scannable.
 const CATEGORY_GROUPS = {
-  "Array Patterns": "Fundamentals",
-  Strings: "Fundamentals",
+  "Array Patterns": "Array Patterns",
   Sorting: "Sorting & Searching",
-  "Stack Patterns": "Data Structures",
+  Searching: "Sorting & Searching",
+  "Stacks & Queues": "Data Structures",
   "Linked Lists": "Data Structures",
-  "Data Structures": "Data Structures",
+  Hashing: "Data Structures",
   Trees: "Trees & Graphs",
   Graphs: "Trees & Graphs",
-  Matrix: "Trees & Graphs",
   "Dynamic Programming": "Dynamic Programming",
   Backtracking: "Backtracking",
-  "Bit Manipulation": "Math & Bits",
-  Math: "Math & Bits",
+  "Math & Bits": "Math & Bits",
 };
 
 // Ordered list of { group, categories: [{ category, topics }] } for the nav.

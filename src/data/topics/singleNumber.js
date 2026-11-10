@@ -66,8 +66,8 @@ function generateSteps() {
 
 export default {
   id: "single-number",
-  category: "Bit Manipulation",
-  title: "Bit Manipulation: XOR",
+  category: "Math & Bits",
+  title: "Single Number (XOR)",
   subtitle: "Single Number – the element that appears once in O(1) space",
   complexity: [
     { operation: "Single pass (XOR)", time: "O(n)", space: "O(1)" },

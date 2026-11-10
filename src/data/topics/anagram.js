@@ -97,7 +97,7 @@ function generateSteps() {
 
 export default {
   id: "valid-anagram",
-  category: "Strings",
+  category: "Hashing",
   title: "Valid Anagram (Char Count)",
   subtitle: "One counter up, the other down: all zeros = anagram",
   viz: "hash",

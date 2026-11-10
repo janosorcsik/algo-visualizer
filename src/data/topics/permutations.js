@@ -143,7 +143,7 @@ function generateSteps() {
 export default {
   id: "permutations",
   category: "Backtracking",
-  title: "Backtracking: Permutations",
+  title: "Permutations",
   subtitle: "All orderings via choose → recurse → un-choose",
   complexity: [
     {

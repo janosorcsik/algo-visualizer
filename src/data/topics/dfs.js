@@ -57,7 +57,7 @@ function generateSteps() {
 export default {
   id: "dfs",
   category: "Graphs",
-  title: "DFS: Depth-First Search",
+  title: "Depth-First Search (DFS)",
   subtitle: "Depth-First Search with recursion: go as deep as possible",
   complexity: [
     { operation: "Traversal", time: "O(V + E)", space: "O(V)" },

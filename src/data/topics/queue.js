@@ -81,7 +81,7 @@ function generateSteps() {
 
 export default {
   id: "queue",
-  category: "Data Structures",
+  category: "Stacks & Queues",
   title: "Queue",
   subtitle: "FIFO queue with a circular buffer for O(1) enqueue and dequeue",
   viz: "array",

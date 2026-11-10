@@ -91,8 +91,8 @@ function generateSteps() {
 
 export default {
   id: "flood-fill",
-  category: "Matrix",
-  title: "Matrix: Flood Fill",
+  category: "Graphs",
+  title: "Flood Fill (Grid BFS)",
   subtitle: "Number of Islands: counting islands on a grid",
   complexity: [
     { operation: "Fill (BFS / DFS)", time: "O(R·C)", space: "O(R·C)" },

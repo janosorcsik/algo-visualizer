@@ -72,8 +72,8 @@ function generateSteps() {
 
 export default {
   id: "stack-parentheses",
-  category: "Stack Patterns",
-  title: "Stack: Parentheses Matching",
+  category: "Stacks & Queues",
+  title: "Valid Parentheses (Stack)",
   subtitle: "Valid Parentheses: a LIFO stack in action",
   complexity: [
     { operation: "Push", time: "O(1)", space: "O(1)" },

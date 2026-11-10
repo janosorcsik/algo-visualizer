@@ -138,7 +138,7 @@ function generateSteps() {
 export default {
   id: "subsets",
   category: "Backtracking",
-  title: "Backtracking: Subsets",
+  title: "Subsets",
   subtitle: "Enumerating all subsets with a decision tree",
   complexity: [
     { operation: "Subsets of n elements", time: "O(n · 2ⁿ)", space: "O(n)" },

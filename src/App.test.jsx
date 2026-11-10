@@ -29,7 +29,7 @@ describe("routing", () => {
   test("opens the topic named in the URL hash", async () => {
     window.location.hash = "#/bfs";
     render(<App />);
-    expect(await heading("BFS: Breadth-First Search")).toBeTruthy();
+    expect(await heading("Breadth-First Search (BFS)")).toBeTruthy();
   });
 
   test("falls back to the first topic for an unknown hash", async () => {
@@ -107,7 +107,7 @@ describe("player", () => {
     const user = userEvent.setup();
     window.location.hash = "#/stack-parentheses";
     render(<App />);
-    await heading("Stack: Parentheses Matching");
+    await heading("Valid Parentheses (Stack)");
 
     const slider = /** @type {HTMLInputElement} */ (
       screen.getByRole("slider", { name: "Step position" })

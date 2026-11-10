@@ -72,7 +72,7 @@ function generateSteps() {
 export default {
   id: "unique-paths",
   category: "Dynamic Programming",
-  title: "2D DP: Unique Paths",
+  title: "Unique Paths (2D DP)",
   subtitle:
     "How many paths can the robot take to reach the bottom-right corner of the grid?",
   complexity: [

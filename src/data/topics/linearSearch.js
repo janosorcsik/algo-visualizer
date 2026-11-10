@@ -66,7 +66,7 @@ function generateSteps() {
 
 export default {
   id: "linear-search",
-  category: "Array Patterns",
+  category: "Searching",
   title: "Linear Search",
   subtitle: "Element by element until the target is found – no preconditions",
   viz: "array",

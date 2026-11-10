@@ -77,7 +77,7 @@ function generateSteps() {
 
 export default {
   id: "fast-pow",
-  category: "Math",
+  category: "Math & Bits",
   title: "Fast Exponentiation",
   subtitle: "Square-and-multiply: xⁿ in O(log n)",
   complexity: [

@@ -105,7 +105,7 @@ function generateSteps() {
 export default {
   id: "tree-traversal",
   category: "Trees",
-  title: "Tree Traversals (inorder DFS)",
+  title: "Tree Traversals (Inorder DFS)",
   subtitle: "Preorder, inorder and postorder: recursive depth-first traversals",
   complexity: [
     {

@@ -59,7 +59,7 @@ function generateSteps() {
 export default {
   id: "climbing-stairs",
   category: "Dynamic Programming",
-  title: "DP basics: Climbing Stairs",
+  title: "Climbing Stairs (DP Basics)",
   subtitle: "Climbing Stairs – the first dynamic programming problem",
   complexity: [
     { operation: "Naive recursion", time: "O(2ⁿ)", space: "O(n) call stack" },

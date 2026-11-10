@@ -70,7 +70,7 @@ function generateSteps() {
 export default {
   id: "bfs",
   category: "Graphs",
-  title: "BFS: Breadth-First Search",
+  title: "Breadth-First Search (BFS)",
   subtitle: "Breadth-First Search with a queue for shortest paths",
   complexity: [
     { operation: "Traversal", time: "O(V + E)", space: "O(V)" },

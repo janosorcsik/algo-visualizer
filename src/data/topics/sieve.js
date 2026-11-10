@@ -92,7 +92,7 @@ function generateSteps() {
 
 export default {
   id: "sieve",
-  category: "Math",
+  category: "Math & Bits",
   title: "Sieve of Eratosthenes",
   subtitle: "All primes up to n by crossing out multiples",
   complexity: [

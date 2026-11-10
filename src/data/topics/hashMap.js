@@ -116,7 +116,7 @@ function generateSteps() {
 
 export default {
   id: "hash-map",
-  category: "Data Structures",
+  category: "Hashing",
   title: "Hash Map",
   subtitle: "Key–value store with a hash function: O(1) average operations",
   viz: "hash",

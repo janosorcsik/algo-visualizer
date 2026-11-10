@@ -134,7 +134,7 @@ function generateSteps() {
 export default {
   id: "heap",
   category: "Trees",
-  title: "Heap (min-heap)",
+  title: "Heap (Min-Heap)",
   subtitle: "Insert with sift-up, extract-min with sift-down",
   complexity: [
     { operation: "Push (sift-up)", time: "O(log n)", space: "O(1)" },

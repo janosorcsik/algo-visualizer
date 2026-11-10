@@ -58,8 +58,8 @@ function generateSteps() {
 
 export default {
   id: "gcd-euclid",
-  category: "Math",
-  title: "GCD: Euclid's Algorithm",
+  category: "Math & Bits",
+  title: "GCD (Euclid's Algorithm)",
   subtitle: "gcd(a, b) = gcd(b, a mod b), a logarithmic reduction",
   complexity: [
     {

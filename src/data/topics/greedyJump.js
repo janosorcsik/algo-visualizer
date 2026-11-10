@@ -77,7 +77,7 @@ function generateSteps() {
 export default {
   id: "greedy-jump",
   category: "Array Patterns",
-  title: "Greedy: Jump Game",
+  title: "Jump Game (Greedy)",
   subtitle: "Greedy strategy – can we reach the last index?",
   complexity: [
     { operation: "Reachability (Jump Game I)", time: "O(n)", space: "O(1)" },

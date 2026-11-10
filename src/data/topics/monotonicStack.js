@@ -57,7 +57,7 @@ function generateSteps() {
 
 export default {
   id: "monotonic-stack",
-  category: "Stack Patterns",
+  category: "Stacks & Queues",
   title: "Monotonic Stack",
   subtitle: "Daily Temperatures: finding the next greater element",
   complexity: [
