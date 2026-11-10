@@ -1,6 +1,6 @@
 import { Component } from "react";
 
-// Catches render errors in a topic so one broken visualizer doesn't blank the
+// Catches render errors below it so one broken visualizer doesn't blank the
 // whole app. Reset it by changing its `key`.
 export default class ErrorBoundary extends Component {
   state = { error: null };

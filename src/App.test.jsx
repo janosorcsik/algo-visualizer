@@ -36,7 +36,18 @@ describe("routing", () => {
     window.location.hash = "#/does-not-exist";
     render(<App />);
     expect(await heading("Sliding Window (Fixed)")).toBeTruthy();
+    expect(window.location.hash).toBe("#/sliding-window-fixed");
   });
+
+  test.each(["#/constructor", "#/__proto__", "#/toString", "#/%E0%A4%A"])(
+    "survives the hostile hash %s",
+    async (hash) => {
+      window.location.hash = hash;
+      render(<App />);
+      expect(await heading("Sliding Window (Fixed)")).toBeTruthy();
+      expect(window.location.hash).toBe("#/sliding-window-fixed");
+    },
+  );
 
   test("follows hash changes (links, back/forward)", async () => {
     render(<App />);

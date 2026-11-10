@@ -4,14 +4,28 @@ import { topicsMeta, topicLoaders, groups } from "./data/topics/index.js";
 import TopicView from "./components/TopicView.jsx";
 import CommandPalette from "./components/CommandPalette.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
+import ErrorNotice from "./components/ErrorNotice.jsx";
 import { useModal } from "./lib/useModal.js";
 
 // The active topic lives in the URL hash (#/dijkstra) so it survives a
 // reload, can be shared, and works with the browser's back button.
 const topicHref = (id) => `#/${id}`;
 function idFromHash() {
-  const id = decodeURIComponent(window.location.hash.replace(/^#\/?/, ""));
-  return topicLoaders[id] ? id : topicsMeta[0].id;
+  let id = "";
+  try {
+    id = decodeURIComponent(window.location.hash.replace(/^#\/?/, ""));
+  } catch {
+    // A malformed percent-escape is just another unknown topic.
+  }
+  // hasOwn: a plain lookup would also accept inherited keys ("constructor").
+  return Object.hasOwn(topicLoaders, id) ? id : topicsMeta[0].id;
+}
+// An unknown hash shows the first topic; make the URL agree with the page.
+function normalizeHash(id) {
+  const { hash } = window.location;
+  if (hash && hash !== topicHref(id)) {
+    window.history.replaceState(null, "", topicHref(id));
+  }
 }
 
 function TopicButton({ topic, isActive, onSelect }) {
@@ -96,37 +110,6 @@ function Sidebar({ activeId, onSelect = undefined, onSearch }) {
   );
 }
 
-function ErrorNotice({ message, onRetry = undefined }) {
-  return (
-    <div
-      role="alert"
-      className="flex min-h-96 flex-col items-center justify-center gap-4 text-center"
-    >
-      <p className="max-w-sm text-sm text-pretty text-foreground-muted">
-        {message}
-      </p>
-      <div className="flex gap-2">
-        {onRetry && (
-          <button
-            type="button"
-            onClick={onRetry}
-            className="rounded-lg bg-sys-blue px-4 py-2 text-sm font-semibold text-foreground-inverted transition-colors duration-150 hover:bg-sys-blue/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-blue"
-          >
-            Try again
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={() => window.location.reload()}
-          className="rounded-lg bg-fill px-4 py-2 text-sm text-foreground-secondary inset-ring inset-ring-separator transition-[color,background-color] duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-blue"
-        >
-          Reload page
-        </button>
-      </div>
-    </div>
-  );
-}
-
 export default function App() {
   const [activeId, setActiveId] = useState(idFromHash);
   const [activeTopic, setActiveTopic] = useState(null);
@@ -151,7 +134,12 @@ export default function App() {
   // The hash is the source of truth: links and the palette write to it, and
   // this listener (also fired by back/forward) updates the state.
   useEffect(() => {
-    const onHash = () => setActiveId(idFromHash());
+    const onHash = () => {
+      const id = idFromHash();
+      normalizeHash(id);
+      setActiveId(id);
+    };
+    normalizeHash(idFromHash());
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
