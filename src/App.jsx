@@ -28,15 +28,27 @@ function normalizeHash(id) {
   }
 }
 
+const SHORTCUT_HINT = /Mac|iPhone|iPad/.test(navigator.platform)
+  ? "⌘K"
+  : "Ctrl K";
+
 function TopicButton({ topic, isActive, onSelect }) {
+  const ref = useRef(null);
+  // Keep the active topic visible in the long list (deep links, palette,
+  // back/forward).
+  useEffect(() => {
+    if (isActive) ref.current?.scrollIntoView({ block: "nearest" });
+  }, [isActive]);
+
   return (
     <li>
       <a
+        ref={ref}
         href={topicHref(topic.id)}
         onClick={() => onSelect?.(topic.id)}
         aria-current={isActive ? "page" : undefined}
         data-active={isActive || undefined}
-        className="relative block w-full rounded-lg px-3 py-3 text-left text-sm text-foreground-muted transition-[color,background-color] duration-150 ease-out hover:text-foreground not-data-active:hover:bg-fill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-blue data-active:bg-fill-strong data-active:font-medium data-active:text-foreground lg:py-2"
+        className="relative block w-full scroll-my-12 rounded-lg px-3 py-3 text-left text-sm text-foreground-muted transition-[color,background-color] duration-150 ease-out hover:text-foreground not-data-active:hover:bg-fill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-blue data-active:bg-fill-strong data-active:font-medium data-active:text-foreground lg:py-2"
       >
         <span className="relative block truncate" title={topic.title}>
           {topic.title}
@@ -72,7 +84,7 @@ function Sidebar({ activeId, onSelect = undefined, onSearch }) {
         </svg>
         <span className="flex-1">Search…</span>
         <kbd className="rounded border border-separator px-1.5 py-0.5 text-xs">
-          ⌘K
+          {SHORTCUT_HINT}
         </kbd>
       </button>
 
