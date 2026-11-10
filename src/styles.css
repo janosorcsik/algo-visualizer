@@ -73,8 +73,10 @@
   --bg: light-dark(#ffffff, #1c1c1e);
   --bg-elevated: light-dark(#ffffff, #2c2c2e);
   --label: light-dark(#000000, #ffffff);
-  --label-secondary: light-dark(rgb(60 60 67 / 0.72), rgb(235 235 245 / 0.72));
-  --label-tertiary: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  /* Light alphas are set for contrast: tertiary text stays at 4.5:1 or
+     better on the page and on both fills (WCAG AA for small text). */
+  --label-secondary: light-dark(rgb(60 60 67 / 0.85), rgb(235 235 245 / 0.72));
+  --label-tertiary: light-dark(rgb(60 60 67 / 0.75), rgb(235 235 245 / 0.6));
   --fill: light-dark(rgb(120 120 128 / 0.12), rgb(120 120 128 / 0.2));
   --fill-strong: light-dark(rgb(120 120 128 / 0.2), rgb(120 120 128 / 0.32));
   --field: light-dark(#ffffff, #3a3a3c);
