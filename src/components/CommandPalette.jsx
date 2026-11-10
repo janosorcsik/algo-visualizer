@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
-import { cn } from "../lib/cn.js";
+import { clsx } from "clsx";
 import { useModal } from "../lib/useModal.js";
 
 const optionId = (id) => `palette-option-${id}`;
@@ -147,7 +147,7 @@ export default function CommandPalette({ open, topics, onSelect, onClose }) {
                           setHighlight(i);
                         }
                       }}
-                      className={cn(
+                      className={clsx(
                         "flex w-full cursor-pointer items-baseline justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm",
                         i === highlight
                           ? "bg-fill-strong text-foreground"
