@@ -76,16 +76,16 @@ export default {
   subtitle:
     "How many paths can the robot take to reach the bottom-right corner of the grid?",
   complexity: [
-    { operation: "2D tabulation", time: "O(R·C)", space: "O(R·C)" },
-    { operation: "Row-optimized DP", time: "O(R·C)", space: "O(C)" },
-    { operation: "Combinatorial formula", time: "O(min(R, C))", space: "O(1)" },
+    { operation: "2D tabulation", time: "O(m·n)", space: "O(m·n)" },
+    { operation: "Row-optimized DP", time: "O(m·n)", space: "O(n)" },
+    { operation: "Combinatorial formula", time: "O(min(m, n))", space: "O(1)" },
   ],
   viz: "matrix",
   matrixMode: "values",
   description: [
-    "The <b>two-dimensional DP</b> is a natural fit for grids: let <code>dp[r][c]</code> be the number of ways to reach the given cell. Since the robot can only move right or down, every cell can be entered from exactly two directions: <code>dp[r][c] = dp[r-1][c] + dp[r][c-1]</code>.",
+    "The <b>two-dimensional DP</b> is a natural fit for grids: let <code>dp[r][c]</code> be the number of ways to reach the given cell. Since the robot can only move right or down, every cell can be entered from at most two directions, from above or from the left: <code>dp[r][c] = dp[r-1][c] + dp[r][c-1]</code>.",
     "The <b>base cases</b> are the first row and first column: they can only be reached in one way (all the way right, or all the way down respectively), so every cell there holds <code>1</code>. Filling the table row by row ensures every required value is already computed when needed.",
-    "<b>Space optimization:</b> a cell only uses its own row and the row above it, so storing <i>a single row</i> is enough: <code>row[c] += row[c-1]</code> updated each row. This reduces memory from O(R·C) to O(C). This trick works for almost every grid-based DP.",
+    "<b>Space optimization:</b> a cell only uses its own row and the row above it, so storing <i>a single row</i> is enough: <code>row[c] += row[c-1]</code> updated each row. For an <code>m × n</code> grid this reduces memory from O(m·n) to O(n). This trick works for almost every grid-based DP.",
   ],
   code: {
     javascript: `
@@ -112,6 +112,16 @@ function uniquePathsOneRow(m, n) {
   }
   return row[n - 1];
 }
+
+// Combinatorial formula: of the m+n-2 moves, choose the k along the shorter side.
+function uniquePathsFormula(m, n) {
+  const k = Math.min(m, n) - 1;
+  let paths = 1;
+  for (let i = 1; i <= k; i++) {
+    paths = (paths * (m + n - 2 - k + i)) / i; // C(m+n-2, k), always an integer
+  }
+  return paths;
+}
 `,
     csharp: `
 public int UniquePaths(int m, int n) {
@@ -128,10 +138,52 @@ public int UniquePaths(int m, int n) {
     }
     return dp[m - 1, n - 1];
 }
+
+// O(n) space: rolling a single row is sufficient.
+public int UniquePathsOneRow(int m, int n) {
+    var row = new int[n];
+    Array.Fill(row, 1);
+    for (int r = 1; r < m; r++) {
+        for (int c = 1; c < n; c++) {
+            row[c] += row[c - 1]; // row[c] = from above, row[c-1] = from the left
+        }
+    }
+    return row[n - 1];
+}
+
+// Combinatorial formula: of the m+n-2 moves, choose the k along the shorter side.
+public int UniquePathsFormula(int m, int n) {
+    int k = Math.Min(m, n) - 1;
+    long paths = 1;
+    for (int i = 1; i <= k; i++) {
+        paths = paths * (m + n - 2 - k + i) / i; // C(m+n-2, k), always an integer
+    }
+    return (int)paths;
+}
 `,
     go: `
 func uniquePaths(m, n int) int {
-    // Space-optimized: rolling a single row is sufficient.
+    // dp[r][c] = number of ways to reach cell (r, c)
+    dp := make([][]int, m)
+    for r := range dp {
+        dp[r] = make([]int, n)
+        dp[r][0] = 1 // first column
+    }
+    for c := range dp[0] {
+        dp[0][c] = 1 // first row
+    }
+
+    for r := 1; r < m; r++ {
+        for c := 1; c < n; c++ {
+            // We can only arrive from above or from the left.
+            dp[r][c] = dp[r-1][c] + dp[r][c-1]
+        }
+    }
+    return dp[m-1][n-1]
+}
+
+// O(n) space: rolling a single row is sufficient.
+func uniquePathsOneRow(m, n int) int {
     row := make([]int, n)
     for c := range row {
         row[c] = 1 // first row: every cell reachable in 1 way
@@ -144,6 +196,16 @@ func uniquePaths(m, n int) int {
         }
     }
     return row[n-1]
+}
+
+// Combinatorial formula: of the m+n-2 moves, choose the k along the shorter side.
+func uniquePathsFormula(m, n int) int {
+    k := min(m, n) - 1
+    paths := 1
+    for i := 1; i <= k; i++ {
+        paths = paths * (m + n - 2 - k + i) / i // C(m+n-2, k), always an integer
+    }
+    return paths
 }
 `,
   },

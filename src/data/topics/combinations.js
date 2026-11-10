@@ -112,7 +112,9 @@ function generateSteps() {
 
     nodeState[nodeId] = "visited";
     snap(
-      `${NODE_LABELS[nodeId]}: all extensions explored. Backtrack to the parent.`,
+      nodeId === "•"
+        ? `${NODE_LABELS[nodeId]}: every first element explored. The search is complete.`
+        : `${NODE_LABELS[nodeId]}: all extensions explored. Backtrack to the parent.`,
     );
   };
 
@@ -141,87 +143,83 @@ export default {
   graph: GRAPH,
   description: [
     "<b>Combinations</b> pick <code>k</code> elements out of <code>n</code> where <i>order does not matter</i>: {1,2} and {2,1} are the same. To avoid duplicates, only ever extend the current set with elements larger than the last chosen one.",
-    "This yields a decision tree where each level adds one element and every leaf at depth <code>k</code> is a valid combination. Compare with <b>subsets</b> (include/exclude every element → 2ⁿ leaves) and permutations (order matters → n! leaves); here we get exactly <code>C(n,k)</code> leaves.",
+    "This yields a decision tree where each level adds one element and every leaf at depth <code>k</code> is a valid combination. Compare with <b>subsets</b> (skip/include every element → 2ⁿ leaves) and permutations (order matters → n! leaves); here we get exactly <code>C(n,k)</code> leaves.",
     "<b>Pruning:</b> if fewer elements remain than we still need, the branch cannot succeed. For example, with n = 4, k = 2 no branch starts with 4, because the first element can be at most <code>n − k + 1 = 3</code>. This pruning turns a naive search into an efficient one.",
   ],
   code: {
     javascript: `
 function combine(n, k) {
-  const results = [];
+  const result = [];
   const path = [];
 
-  function dfs(start) {
+  function backtrack(start) {
     if (path.length === k) {
-      results.push([...path]);
+      result.push([...path]);
       return;
     }
     // Pruning: i can be at most n - (k - path.length) + 1,
     // otherwise not enough elements remain.
     for (let i = start; i <= n - (k - path.length) + 1; i++) {
-      path.push(i);   // choose
-      dfs(i + 1);     // explore with larger elements only
-      path.pop();     // un-choose (backtrack)
+      path.push(i);       // choose
+      backtrack(i + 1);   // explore with larger elements only
+      path.pop();         // un-choose (backtrack)
     }
   }
 
-  dfs(1);
-  return results;
+  backtrack(1);
+  return result;
 }
 
 combine(4, 2); // [[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]]
 `,
     csharp: `
 public IList<IList<int>> Combine(int n, int k) {
-    var results = new List<IList<int>>();
+    var result = new List<IList<int>>();
     var path = new List<int>();
 
-    void Dfs(int start) {
+    void Backtrack(int start) {
         if (path.Count == k) {
-            results.Add(new List<int>(path));
+            result.Add(new List<int>(path));
             return;
         }
         // Pruning: stop when not enough elements remain.
         for (int i = start; i <= n - (k - path.Count) + 1; i++) {
-            path.Add(i);   // choose
-            Dfs(i + 1);    // explore with larger elements only
-            path.RemoveAt(path.Count - 1); // backtrack
+            path.Add(i);                   // choose
+            Backtrack(i + 1);              // explore with larger elements only
+            path.RemoveAt(path.Count - 1); // un-choose (backtrack)
         }
     }
 
-    Dfs(1);
-    return results;
+    Backtrack(1);
+    return result;
 }
+
+// Combine(4, 2) → [[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]]
 `,
     go: `
-package main
-
-import "fmt"
-
 func combine(n, k int) [][]int {
-	results := [][]int{}
-	path := []int{}
+    result := [][]int{}
+    path := []int{}
 
-	var dfs func(start int)
-	dfs = func(start int) {
-		if len(path) == k {
-			results = append(results, append([]int{}, path...))
-			return
-		}
-		// Pruning: stop when not enough elements remain.
-		for i := start; i <= n-(k-len(path))+1; i++ {
-			path = append(path, i) // choose
-			dfs(i + 1)             // explore with larger elements only
-			path = path[:len(path)-1] // backtrack
-		}
-	}
+    var backtrack func(start int)
+    backtrack = func(start int) {
+        if len(path) == k {
+            result = append(result, append([]int{}, path...))
+            return
+        }
+        // Pruning: stop when not enough elements remain.
+        for i := start; i <= n-(k-len(path))+1; i++ {
+            path = append(path, i)    // choose
+            backtrack(i + 1)          // explore with larger elements only
+            path = path[:len(path)-1] // un-choose (backtrack)
+        }
+    }
 
-	dfs(1)
-	return results
+    backtrack(1)
+    return result
 }
 
-func main() {
-	fmt.Println(combine(4, 2)) // [[1 2] [1 3] [1 4] [2 3] [2 4] [3 4]]
-}
+// combine(4, 2) → [[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]]
 `,
   },
   leetcode: [

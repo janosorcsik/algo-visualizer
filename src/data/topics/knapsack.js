@@ -1,5 +1,5 @@
-const WEIGHTS = [1, 3, 4, 5];
-const VALUES = [1, 4, 5, 7];
+const WEIGHTS = [1, 2, 3, 5];
+const VALUES = [1, 3, 6, 8];
 const CAP = 7;
 
 function generateSteps() {
@@ -7,27 +7,40 @@ function generateSteps() {
   const n = WEIGHTS.length;
   const dp = Array.from({ length: n + 1 }, () => new Array(CAP + 1).fill(null));
 
-  const snapshot = () => dp.map((row) => [...row]);
+  // Display grid: row 0 holds the capacities and column 0 the items
+  // (weight/value) as headers, dp[i][c] is shown at display cell (i+1, c+1).
+  const buildGrid = () => [
+    ["w/v", ...dp[0].map((_, c) => c)],
+    ...dp.map((row, i) => [
+      i === 0 ? "–" : `${WEIGHTS[i - 1]}/${VALUES[i - 1]}`,
+      ...row,
+    ]),
+  ];
+
+  const key = (i, c) => `${i + 1},${c + 1}`; // dp coords → display coords
+  const itemHeader = (i) => `${i + 1},0`;
+  const capHeader = (c) => `0,${c + 1}`;
+
+  const inputs = [
+    { label: "weights", value: `[${WEIGHTS.join(", ")}]` },
+    { label: "values", value: `[${VALUES.join(", ")}]` },
+    { label: "capacity", value: CAP },
+  ];
 
   steps.push({
-    grid: snapshot(),
-    aux: [
-      { label: "weights", value: "[1, 3, 4, 5]" },
-      { label: "values", value: "[1, 4, 5, 7]" },
-      { label: "capacity", value: CAP },
-    ],
-    message:
-      "Which items should we take to maximize value within a weight limit of 7?",
+    grid: buildGrid(),
+    aux: inputs,
+    message: `Which items should we take to maximize value within capacity ${CAP}? Rows are the items (weight/value), columns the capacities 0–${CAP}.`,
   });
 
   // Row 0: with 0 items the value is always 0 — filled in one step.
   for (let c = 0; c <= CAP; c++) dp[0][c] = 0;
   steps.push({
-    grid: snapshot(),
+    grid: buildGrid(),
     cellState: Object.fromEntries(
-      Array.from({ length: CAP + 1 }, (_, c) => [`0,${c}`, "visited"]),
+      Array.from({ length: CAP + 1 }, (_, c) => [key(0, c), "visited"]),
     ),
-    aux: [{ label: "formula", value: "dp[0][w] = 0" }],
+    aux: [...inputs, { label: "formula", value: "dp[0][w] = 0" }],
     message:
       "Base case: with 0 items the achievable value is 0 at any capacity.",
   });
@@ -37,16 +50,17 @@ function generateSteps() {
     const vi = VALUES[i - 1];
 
     // Item does not fit (w < weight): copy from above, grouped in one step.
-    const copyStates = {};
+    const copyStates = { [itemHeader(i)]: "done" };
     for (let c = 0; c < wi && c <= CAP; c++) {
       dp[i][c] = dp[i - 1][c];
-      copyStates[`${i},${c}`] = "visited";
-      copyStates[`${i - 1},${c}`] = "frontier";
+      copyStates[key(i, c)] = "visited";
+      copyStates[key(i - 1, c)] = "frontier";
     }
     steps.push({
-      grid: snapshot(),
-      cellState: { ...copyStates },
+      grid: buildGrid(),
+      cellState: copyStates,
       aux: [
+        ...inputs,
         { label: "item", value: `#${i} (weight ${wi}, value ${vi})` },
         {
           label: "formula",
@@ -62,13 +76,16 @@ function generateSteps() {
       const take = dp[i - 1][c - wi] + vi;
       dp[i][c] = Math.max(skip, take);
       steps.push({
-        grid: snapshot(),
+        grid: buildGrid(),
         cellState: {
-          [`${i},${c}`]: "current",
-          [`${i - 1},${c}`]: "frontier",
-          [`${i - 1},${c - wi}`]: "frontier",
+          [key(i, c)]: "current",
+          [key(i - 1, c)]: "frontier",
+          [key(i - 1, c - wi)]: "frontier",
+          [itemHeader(i)]: "done",
+          [capHeader(c)]: "done",
         },
         aux: [
+          ...inputs,
           { label: "item", value: `#${i} (weight ${wi}, value ${vi})` },
           {
             label: "formula",
@@ -80,11 +97,24 @@ function generateSteps() {
     }
   }
 
+  // Walk back from the corner: a value that differs from the row above
+  // means that row's item was taken.
+  const taken = [];
+  for (let i = n, c = CAP; i > 0; i--) {
+    if (dp[i][c] !== dp[i - 1][c]) {
+      taken.unshift(i);
+      c -= WEIGHTS[i - 1];
+    }
+  }
+
   steps.push({
-    grid: snapshot(),
-    cellState: { [`${n},${CAP}`]: "done" },
-    aux: [{ label: "result", value: dp[n][CAP] }],
-    message: `Done! Max value: ${dp[n][CAP]}. The items with weight 3 and 4 (values 4 + 5) fit.`,
+    grid: buildGrid(),
+    cellState: {
+      ...Object.fromEntries(taken.map((i) => [itemHeader(i), "path"])),
+      [key(n, CAP)]: "done",
+    },
+    aux: [...inputs, { label: "result", value: dp[n][CAP] }],
+    message: `Done! Max value: ${dp[n][CAP]}. Take the highlighted items: weights ${taken.map((i) => WEIGHTS[i - 1]).join(" + ")} (values ${taken.map((i) => VALUES[i - 1]).join(" + ")}).`,
   });
 
   return steps;
@@ -96,7 +126,7 @@ export default {
   title: "0/1 Knapsack Problem",
   subtitle: "Maximum value under a weight limit, each item used at most once",
   complexity: [
-    { operation: "2D DP table", time: "O(n·W)", space: "O(n·W)" },
+    { operation: "2D tabulation", time: "O(n·W)", space: "O(n·W)" },
     { operation: "1D space-optimized", time: "O(n·W)", space: "O(W)" },
   ],
   viz: "matrix",
@@ -105,11 +135,11 @@ export default {
     "The <b>0/1 knapsack</b> problem: given <code>n</code> items with weights and values, and a capacity <code>W</code>, select the subset whose total value is maximized while keeping the total weight at most <code>W</code>. Each item is either taken (1) or skipped (0).",
     "The 2D DP table: <code>dp[i][w]</code> = the maximum value using the first <code>i</code> items with capacity <code>w</code>. For each item there are two choices: <b>skip it</b> (<code>dp[i][w] = dp[i-1][w]</code>), or if it fits, take it (<code>dp[i-1][w-weight] + value</code>). We take the maximum of the two.",
     "The 1D space optimization iterates the weight dimension <b>backwards</b> for each item. The reverse direction guarantees that <code>dp[w - weight]</code> still reflects the state <i>without</i> the current item, so no item is counted twice.",
-    'The 0/1 knapsack pattern appears in <b>subset-sum</b>, Partition Equal Subset Sum, Target Sum, and Last Stone Weight II. Each one asks: "can I select a subset that exactly reaches a target value or weight?"',
+    "The 0/1 knapsack pattern appears in <b>subset-sum</b>, Partition Equal Subset Sum, Target Sum, and Last Stone Weight II. Each one asks which subset sums are reachable: can a subset hit the target exactly, how many subsets do, or how close can one get?",
   ],
   code: {
     javascript: `
-// 0/1 knapsack: maximum value under a weight limit
+// 0/1 knapsack: maximum value within the capacity
 function knapsack(weights, values, capacity) {
   const n = weights.length;
   // dp[i][w] = max value using the first i items with capacity w
@@ -137,12 +167,12 @@ function knapsackOpt(weights, values, capacity) {
   return dp[capacity];
 }
 
-const w = [1, 3, 4, 5], v = [1, 4, 5, 7];
-knapsack(w, v, 7);    // 9
-knapsackOpt(w, v, 7); // 9
+const w = [1, 2, 3, 5], v = [1, 3, 6, 8];
+knapsack(w, v, 7);    // 11
+knapsackOpt(w, v, 7); // 11
 `,
     csharp: `
-// 0/1 knapsack: maximum value under a weight limit
+// 0/1 knapsack: maximum value within the capacity
 public int Knapsack(int[] weights, int[] values, int capacity) {
     int n = weights.Length;
     // dp[i, w] = max value using the first i items with capacity w
@@ -167,9 +197,13 @@ public int KnapsackOpt(int[] weights, int[] values, int capacity) {
             dp[w] = Math.Max(dp[w], dp[w - weights[i]] + values[i]);
     return dp[capacity];
 }
+
+// int[] w = { 1, 2, 3, 5 }, v = { 1, 3, 6, 8 };
+// Knapsack(w, v, 7)    → 11
+// KnapsackOpt(w, v, 7) → 11
 `,
     go: `
-// 0/1 knapsack: maximum value under a weight limit
+// 0/1 knapsack: maximum value within the capacity
 func knapsack(weights, values []int, capacity int) int {
     n := len(weights)
     // dp[i][w] = max value using the first i items with capacity w
@@ -203,6 +237,10 @@ func knapsackOpt(weights, values []int, capacity int) int {
     }
     return dp[capacity]
 }
+
+// w, v := []int{1, 2, 3, 5}, []int{1, 3, 6, 8}
+// knapsack(w, v, 7)    → 11
+// knapsackOpt(w, v, 7) → 11
 `,
   },
   leetcode: [
@@ -231,10 +269,10 @@ func knapsackOpt(weights, values []int, capacity int) int {
       url: "https://leetcode.com/problems/last-stone-weight-ii/",
     },
     {
-      num: 698,
-      title: "Partition to K Equal Sum Subsets",
+      num: 2915,
+      title: "Length of the Longest Subsequence That Sums to Target",
       diff: "medium",
-      url: "https://leetcode.com/problems/partition-to-k-equal-sum-subsets/",
+      url: "https://leetcode.com/problems/length-of-the-longest-subsequence-that-sums-to-target/",
     },
     {
       num: 879,

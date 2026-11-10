@@ -1,5 +1,5 @@
-const WEIGHTS = [1, 3, 4, 5];
-const VALUES = [1, 4, 5, 7];
+const WEIGHTS = [1, 2, 3, 5];
+const VALUES = [1, 3, 6, 8];
 const CAP = 7;
 
 function generateSteps() {
@@ -7,27 +7,40 @@ function generateSteps() {
   const n = WEIGHTS.length;
   const dp = Array.from({ length: n + 1 }, () => new Array(CAP + 1).fill(null));
 
-  const snapshot = () => dp.map((row) => [...row]);
+  // Display grid: row 0 holds the capacities and column 0 the items
+  // (weight/value) as headers, dp[i][c] is shown at display cell (i+1, c+1).
+  const buildGrid = () => [
+    ["w/v", ...dp[0].map((_, c) => c)],
+    ...dp.map((row, i) => [
+      i === 0 ? "–" : `${WEIGHTS[i - 1]}/${VALUES[i - 1]}`,
+      ...row,
+    ]),
+  ];
+
+  const key = (i, c) => `${i + 1},${c + 1}`; // dp coords → display coords
+  const itemHeader = (i) => `${i + 1},0`;
+  const capHeader = (c) => `0,${c + 1}`;
+
+  const inputs = [
+    { label: "weights", value: `[${WEIGHTS.join(", ")}]` },
+    { label: "values", value: `[${VALUES.join(", ")}]` },
+    { label: "capacity", value: CAP },
+  ];
 
   steps.push({
-    grid: snapshot(),
-    aux: [
-      { label: "weights", value: "[1, 3, 4, 5]" },
-      { label: "values", value: "[1, 4, 5, 7]" },
-      { label: "capacity", value: CAP },
-    ],
-    message:
-      "Unbounded knapsack: same items as the 0/1 version, but each item can be taken ANY number of times.",
+    grid: buildGrid(),
+    aux: inputs,
+    message: `Unbounded knapsack: same items as the 0/1 version, but each item can be taken ANY number of times. Rows are the items (weight/value), columns the capacities 0–${CAP}.`,
   });
 
   // Row 0: with 0 items the value is always 0 — filled in one step.
   for (let c = 0; c <= CAP; c++) dp[0][c] = 0;
   steps.push({
-    grid: snapshot(),
+    grid: buildGrid(),
     cellState: Object.fromEntries(
-      Array.from({ length: CAP + 1 }, (_, c) => [`0,${c}`, "visited"]),
+      Array.from({ length: CAP + 1 }, (_, c) => [key(0, c), "visited"]),
     ),
-    aux: [{ label: "formula", value: "dp[0][w] = 0" }],
+    aux: [...inputs, { label: "formula", value: "dp[0][w] = 0" }],
     message:
       "Base case: with 0 items the achievable value is 0 at any capacity.",
   });
@@ -37,16 +50,17 @@ function generateSteps() {
     const vi = VALUES[i - 1];
 
     // Item does not fit (w < weight): copy from above, grouped in one step.
-    const copyStates = {};
+    const copyStates = { [itemHeader(i)]: "done" };
     for (let c = 0; c < wi && c <= CAP; c++) {
       dp[i][c] = dp[i - 1][c];
-      copyStates[`${i},${c}`] = "visited";
-      copyStates[`${i - 1},${c}`] = "frontier";
+      copyStates[key(i, c)] = "visited";
+      copyStates[key(i - 1, c)] = "frontier";
     }
     steps.push({
-      grid: snapshot(),
-      cellState: { ...copyStates },
+      grid: buildGrid(),
+      cellState: copyStates,
       aux: [
+        ...inputs,
         { label: "item", value: `#${i} (weight ${wi}, value ${vi})` },
         {
           label: "formula",
@@ -62,15 +76,18 @@ function generateSteps() {
       const take = dp[i][c - wi] + vi;
       dp[i][c] = Math.max(skip, take);
       steps.push({
-        grid: snapshot(),
+        grid: buildGrid(),
         cellState: {
-          [`${i},${c}`]: "current",
-          [`${i - 1},${c}`]: "frontier",
+          [key(i, c)]: "current",
+          [key(i - 1, c)]: "frontier",
           // KEY DIFFERENCE vs 0/1: the take-source is in the SAME row —
           // after taking item i it is still available.
-          [`${i},${c - wi}`]: "frontier",
+          [key(i, c - wi)]: "frontier",
+          [itemHeader(i)]: "done",
+          [capHeader(c)]: "done",
         },
         aux: [
+          ...inputs,
           { label: "item", value: `#${i} (weight ${wi}, value ${vi})` },
           {
             label: "formula",
@@ -82,11 +99,38 @@ function generateSteps() {
     }
   }
 
+  // Walk back from the corner: a value that differs from the row above
+  // means that row's item was taken — stay in the row, it may be taken again.
+  const taken = [];
+  for (let i = n, c = CAP; i > 0;) {
+    if (dp[i][c] === dp[i - 1][c]) {
+      i--;
+    } else {
+      taken.unshift(i);
+      c -= WEIGHTS[i - 1];
+    }
+  }
+
+  // 0/1 answer for the same input, to show what reuse buys.
+  const zeroOne = new Array(CAP + 1).fill(0);
+  WEIGHTS.forEach((w, i) => {
+    for (let c = CAP; c >= w; c--) {
+      zeroOne[c] = Math.max(zeroOne[c], zeroOne[c - w] + VALUES[i]);
+    }
+  });
+
   steps.push({
-    grid: snapshot(),
-    cellState: { [`${n},${CAP}`]: "done" },
-    aux: [{ label: "result", value: dp[n][CAP] }],
-    message: `Done! Max value: ${dp[n][CAP]}, e.g., weight 3 + weight 4 (4 + 5), or take the weight-1 item repeatedly where it helps.`,
+    grid: buildGrid(),
+    cellState: {
+      ...Object.fromEntries(taken.map((i) => [itemHeader(i), "path"])),
+      [key(n, CAP)]: "done",
+    },
+    aux: [...inputs, { label: "result", value: dp[n][CAP] }],
+    message: `Done! Max value: ${dp[n][CAP]}, from the highlighted items: weights ${taken.map((i) => WEIGHTS[i - 1]).join(" + ")} (values ${taken.map((i) => VALUES[i - 1]).join(" + ")}). ${
+      dp[n][CAP] > zeroOne[CAP]
+        ? `Without reuse, the 0/1 version only reaches ${zeroOne[CAP]}.`
+        : "Here the 0/1 version reaches the same value."
+    }`,
   });
 
   return steps;
@@ -98,7 +142,7 @@ export default {
   title: "Unbounded Knapsack",
   subtitle: "Maximum value under a weight limit, where items can repeat",
   complexity: [
-    { operation: "2D DP table", time: "O(n·W)", space: "O(n·W)" },
+    { operation: "2D tabulation", time: "O(n·W)", space: "O(n·W)" },
     { operation: "1D space-optimized", time: "O(n·W)", space: "O(W)" },
   ],
   viz: "matrix",
@@ -107,7 +151,7 @@ export default {
     "The <b>unbounded knapsack</b> is the 0/1 knapsack's sibling: same weights, values and capacity, but every item may be taken any number of times.",
     "Only <i>one index</i> changes in the recurrence. 0/1: <code>dp[i][w] = max(dp[i-1][w], dp[i-1][w-weight] + value)</code>. Unbounded: <code>dp[i][w] = max(dp[i-1][w], <b>dp[i][w-weight]</b> + value)</code>. The take-branch reads from the same row, because after taking item <code>i</code> it is still available.",
     "In the 1D version this flips the loop direction: 0/1 iterates capacity <b>backwards</b> (to avoid reuse), unbounded iterates forwards (to allow reuse). One arrow in the table corresponds to one loop direction in the code.",
-    "This is exactly the structure of <b>Coin Change</b> (fewest/most coins, unlimited supply), Coin Change II (count the ways) and rod cutting.",
+    "This is exactly the structure of <b>Coin Change</b> (fewest coins, unlimited supply), Coin Change II (count the ways) and rod cutting. The sibling topic <b>Coin Change</b> covers those two questions on a 1D table; this topic maximizes value with unlimited reuse.",
   ],
   code: {
     javascript: `
@@ -138,9 +182,9 @@ function unboundedKnapsackOpt(weights, values, capacity) {
   return dp[capacity];
 }
 
-const w = [1, 3, 4, 5], v = [1, 4, 5, 7];
-unboundedKnapsack(w, v, 7);    // 9
-unboundedKnapsackOpt(w, v, 7); // 9
+const w = [1, 2, 3, 5], v = [1, 3, 6, 8];
+unboundedKnapsack(w, v, 7);    // 13
+unboundedKnapsackOpt(w, v, 7); // 13
 `,
     csharp: `
 // Unbounded knapsack: each item can be taken any number of times
@@ -167,6 +211,10 @@ public int UnboundedKnapsackOpt(int[] weights, int[] values, int capacity) {
             dp[w] = Math.Max(dp[w], dp[w - weights[i]] + values[i]);
     return dp[capacity];
 }
+
+// int[] w = { 1, 2, 3, 5 }, v = { 1, 3, 6, 8 };
+// UnboundedKnapsack(w, v, 7)    → 13
+// UnboundedKnapsackOpt(w, v, 7) → 13
 `,
     go: `
 // Unbounded knapsack: each item can be taken any number of times
@@ -202,32 +250,30 @@ func unboundedKnapsackOpt(weights, values []int, capacity int) int {
     }
     return dp[capacity]
 }
+
+// w, v := []int{1, 2, 3, 5}, []int{1, 3, 6, 8}
+// unboundedKnapsack(w, v, 7)    → 13
+// unboundedKnapsackOpt(w, v, 7) → 13
 `,
   },
   leetcode: [
     {
-      num: 322,
-      title: "Coin Change",
+      num: 343,
+      title: "Integer Break",
       diff: "medium",
-      url: "https://leetcode.com/problems/coin-change/",
+      url: "https://leetcode.com/problems/integer-break/",
     },
     {
-      num: 518,
-      title: "Coin Change II",
-      diff: "medium",
-      url: "https://leetcode.com/problems/coin-change-ii/",
+      num: 1449,
+      title: "Form Largest Integer With Digits That Add up to Target",
+      diff: "hard",
+      url: "https://leetcode.com/problems/form-largest-integer-with-digits-that-add-up-to-target/",
     },
     {
-      num: 279,
-      title: "Perfect Squares",
-      diff: "medium",
-      url: "https://leetcode.com/problems/perfect-squares/",
-    },
-    {
-      num: 983,
-      title: "Minimum Cost For Tickets",
-      diff: "medium",
-      url: "https://leetcode.com/problems/minimum-cost-for-tickets/",
+      num: 2312,
+      title: "Selling Pieces of Wood",
+      diff: "hard",
+      url: "https://leetcode.com/problems/selling-pieces-of-wood/",
     },
   ],
   generateSteps,

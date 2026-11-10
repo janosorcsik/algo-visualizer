@@ -109,6 +109,7 @@ export default {
     javascript: `
 function rob(nums) {
   const n = nums.length;
+  if (n === 0) return 0;
   if (n === 1) return nums[0];
 
   // dp[i] = maximum loot from the first i+1 houses
@@ -122,10 +123,20 @@ function rob(nums) {
   }
   return dp[n - 1];
 }
+
+// O(1) space variant: only the last two values are needed.
+function robO1(nums) {
+  let prev = 0, cur = 0; // dp[i-2], dp[i-1]
+  for (const x of nums) {
+    [prev, cur] = [cur, Math.max(cur, prev + x)];
+  }
+  return cur;
+}
 `,
     csharp: `
 public int Rob(int[] nums) {
     int n = nums.Length;
+    if (n == 0) return 0;
     if (n == 1) return nums[0];
 
     // dp[i] = maximum loot from the first i+1 houses
@@ -139,10 +150,22 @@ public int Rob(int[] nums) {
     }
     return dp[n - 1];
 }
+
+// O(1) space variant: only the last two values are needed.
+public int RobO1(int[] nums) {
+    int prev = 0, cur = 0; // dp[i-2], dp[i-1]
+    foreach (int x in nums) {
+        (prev, cur) = (cur, Math.Max(cur, prev + x));
+    }
+    return cur;
+}
 `,
     go: `
 func rob(nums []int) int {
     n := len(nums)
+    if n == 0 {
+        return 0
+    }
     if n == 1 {
         return nums[0]
     }
@@ -157,6 +180,15 @@ func rob(nums []int) int {
         dp[i] = max(dp[i-1], dp[i-2]+nums[i])
     }
     return dp[n-1]
+}
+
+// O(1) space variant: only the last two values are needed.
+func robO1(nums []int) int {
+    prev, cur := 0, 0 // dp[i-2], dp[i-1]
+    for _, x := range nums {
+        prev, cur = cur, max(cur, prev+x)
+    }
+    return cur
 }
 `,
   },
@@ -192,10 +224,10 @@ func rob(nums []int) int {
       url: "https://leetcode.com/problems/solving-questions-with-brainpower/",
     },
     {
-      num: 121,
-      title: "Best Time to Buy and Sell Stock",
-      diff: "easy",
-      url: "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
+      num: 3186,
+      title: "Maximum Total Damage With Spell Casting",
+      diff: "medium",
+      url: "https://leetcode.com/problems/maximum-total-damage-with-spell-casting/",
     },
   ],
   generateSteps,

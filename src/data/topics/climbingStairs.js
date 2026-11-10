@@ -64,17 +64,24 @@ export default {
   complexity: [
     { operation: "Naive recursion", time: "O(2ⁿ)", space: "O(n) call stack" },
     { operation: "Memoization", time: "O(n)", space: "O(n)" },
-    { operation: "Tabulation (space-optimized)", time: "O(n)", space: "O(1)" },
+    { operation: "Tabulation", time: "O(n)", space: "O(n)" },
+    {
+      operation: "Space-optimized (two variables)",
+      time: "O(n)",
+      space: "O(1)",
+    },
   ],
   viz: "array",
   description: [
     "The essence of <b>dynamic programming</b> is recognizing overlapping subproblems: the number of ways to reach stair <code>n</code> comes from the solutions for stairs <code>n−1</code> and <code>n−2</code>. Naive recursion would recompute the same subproblems an exponential number of times.",
     "Two remedies exist: <b>memoization</b> (top-down: recursion + cache) and tabulation (bottom-up: filling the DP table from the ground up). The visualization shows tabulation: <code>dp[i] = dp[i-1] + dp[i-2]</code>.",
-    "Does the formula look familiar? Climbing Stairs is the <b>Fibonacci sequence</b> in disguise. Since only the last two values are needed, the table can be replaced with two variables: O(1) space.",
+    "Does the recurrence look familiar? Climbing Stairs is the <b>Fibonacci sequence</b> in disguise. Since only the last two values are needed, the table can be replaced with two variables: O(1) space.",
   ],
   code: {
     javascript: `
 function climbStairs(n) {
+  if (n <= 1) return 1;
+
   // dp[i] = number of ways to reach stair i
   const dp = new Array(n + 1).fill(0);
   dp[0] = 1; // base case: ground floor
@@ -89,11 +96,11 @@ function climbStairs(n) {
 
 // O(1) space variant: only the last two values are needed.
 function climbStairsO1(n) {
-  let prev = 1, curr = 1;
+  let prev = 1, cur = 1;
   for (let i = 2; i <= n; i++) {
-    [prev, curr] = [curr, prev + curr];
+    [prev, cur] = [cur, prev + cur];
   }
-  return curr;
+  return cur;
 }
 `,
     csharp: `
@@ -110,6 +117,15 @@ public int ClimbStairs(int n) {
         dp[i] = dp[i - 1] + dp[i - 2];
     }
     return dp[n];
+}
+
+// O(1) space variant: only the last two values are needed.
+public int ClimbStairsO1(int n) {
+    int prev = 1, cur = 1;
+    for (int i = 2; i <= n; i++) {
+        (prev, cur) = (cur, prev + cur);
+    }
+    return cur;
 }
 `,
     go: `
@@ -128,6 +144,15 @@ func climbStairs(n int) int {
         dp[i] = dp[i-1] + dp[i-2]
     }
     return dp[n]
+}
+
+// O(1) space variant: only the last two values are needed.
+func climbStairsO1(n int) int {
+    prev, cur := 1, 1
+    for i := 2; i <= n; i++ {
+        prev, cur = cur, prev+cur
+    }
+    return cur
 }
 `,
   },

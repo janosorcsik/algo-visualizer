@@ -4,14 +4,16 @@ const AMOUNT = 7;
 function generateSteps() {
   const steps = [];
   const dp = new Array(AMOUNT + 1).fill(null);
+  const picked = new Array(AMOUNT + 1).fill(null); // best coin per amount
+  const coinsLabel = `[${COINS.join(", ")}]`;
 
   steps.push({
     values: [...dp],
     aux: [
-      { label: "coins", value: "[1, 2, 5]" },
-      { label: "target", value: AMOUNT },
+      { label: "coins", value: coinsLabel },
+      { label: "amount", value: AMOUNT },
     ],
-    message: `What is the minimum number of coins needed to make amount ${AMOUNT} using denominations [1, 2, 5]?`,
+    message: `What is the minimum number of coins needed to make amount ${AMOUNT} using denominations ${coinsLabel}?`,
   });
 
   dp[0] = 0;
@@ -52,6 +54,7 @@ function generateSteps() {
       }
     }
     dp[i] = best;
+    picked[i] = bestCoin;
     steps.push({
       values: [...dp],
       pointers: { i },
@@ -67,11 +70,17 @@ function generateSteps() {
     });
   }
 
+  // Walk back through the best coins to list the ones actually used.
+  const used = [];
+  for (let rest = AMOUNT; rest > 0; rest -= picked[rest])
+    used.push(picked[rest]);
+  used.sort((a, b) => b - a);
+
   steps.push({
     values: [...dp],
     states: { [AMOUNT]: "found" },
     aux: [{ label: "result", value: dp[AMOUNT] }],
-    message: `Done! ${AMOUNT} = 5 + 2, so the minimum is ${dp[AMOUNT]} coins.`,
+    message: `Done! ${AMOUNT} = ${used.join(" + ")}, so the minimum is ${dp[AMOUNT]} coins.`,
   });
 
   return steps;
@@ -93,9 +102,9 @@ export default {
   viz: "array",
   description: [
     "The coin change question: given denominations, what is the <b>minimum number of coins</b> needed to reach a target amount? The recurrence: <code>dp[i] = min(dp[i - coin] + 1)</code> for every <code>coin ≤ i</code>. The table is filled from 0 to the amount, so the time is O(amount × denominations).",
-    "Coins are <b>reusable</b> (unbounded knapsack). Unlike the 0/1 knapsack, there is no need to iterate the capacity backwards to prevent reusing an item. Every coin is available at every amount.",
+    "Coins are <b>reusable</b> (unbounded knapsack). Unlike the 0/1 knapsack, there is no need to iterate the capacity backwards to prevent reusing an item. Every coin is available at every amount. The sibling topic <b>Unbounded Knapsack</b> uses the same unlimited reuse to maximize value under a capacity; here we minimize the coin count or count the ways, on a 1D table.",
     "The <b>counting variant</b> (Coin Change II) asks for the number of distinct combinations. Here the order of loops matters: if coins are in the outer loop, we get combinations (order does not matter); reversed, we would count permutations.",
-    'This pattern generalizes: <b>Word Break</b>, Decode Ways, and any "minimum operations / how many ways to reach a state" problem are built on this same recurrence and bottom-up DP.',
+    'This pattern generalizes: <b>Word Break</b>, Decode Ways, and any "minimum operations / how many ways to reach a state" problem use the same bottom-up shape: <code>dp[i]</code> is built from a few smaller, already solved states.',
   ],
   code: {
     javascript: `
@@ -155,6 +164,9 @@ public int Change(int amount, int[] coins) {
             dp[i] += dp[i - coin];
     return dp[amount];
 }
+
+// CoinChange(new[] { 1, 2, 5 }, 7) → 2 (5 + 2)
+// Change(5, new[] { 1, 2, 5 })     → 4
 `,
     go: `
 // Coin Change: minimum coin count for an amount
@@ -190,6 +202,9 @@ func change(amount int, coins []int) int {
     }
     return dp[amount]
 }
+
+// coinChange([]int{1, 2, 5}, 7) → 2 (5 + 2)
+// change(5, []int{1, 2, 5})     → 4
 `,
   },
   leetcode: [

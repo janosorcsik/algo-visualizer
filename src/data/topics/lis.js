@@ -15,6 +15,7 @@ function generateSteps() {
   const steps = [];
   const n = NUMS.length;
   const dp = new Array(n).fill(1);
+  const prev = new Array(n).fill(-1); // predecessor chosen for each index
 
   steps.push({
     grid: makeGrid(new Array(n).fill(null)),
@@ -64,6 +65,7 @@ function generateSteps() {
       if (dp[j] > dp[bestJ]) bestJ = j;
     }
     dp[i] = dp[bestJ] + 1;
+    prev[i] = bestJ;
     steps.push({
       grid: makeGrid(dp),
       cellState: {
@@ -91,17 +93,9 @@ function generateSteps() {
     message: `The answer is the maximum of dp: ${dp[maxI]}, at i=${maxI} (${NUMS[maxI]}).`,
   });
 
-  // Backtrack: find the actual LIS elements
-  const lisIdx = [maxI];
-  let need = dp[maxI] - 1;
-  let limit = NUMS[maxI];
-  for (let j = maxI - 1; j >= 0 && need > 0; j--) {
-    if (dp[j] === need && NUMS[j] < limit) {
-      lisIdx.unshift(j);
-      limit = NUMS[j];
-      need--;
-    }
-  }
+  // Trace back: follow the predecessors to find the actual LIS elements
+  const lisIdx = [];
+  for (let j = maxI; j !== -1; j = prev[j]) lisIdx.unshift(j);
   const found = {};
   for (const idx of lisIdx) {
     found[numsCell(idx)] = "path";
@@ -113,7 +107,7 @@ function generateSteps() {
     aux: [
       { label: "LIS", value: `[${lisIdx.map((idx) => NUMS[idx]).join(", ")}]` },
     ],
-    message: `Done! LIS length is ${dp[maxI]}: [${lisIdx.map((idx) => NUMS[idx]).join(", ")}].`,
+    message: `Done! Following the predecessors back from i=${maxI} gives the LIS of length ${dp[maxI]}: [${lisIdx.map((idx) => NUMS[idx]).join(", ")}].`,
   });
 
   return steps;
@@ -145,6 +139,7 @@ export default {
 // LIS: O(n^2) DP — dp[i] = longest increasing subsequence ending at i
 function lisDP(nums) {
   const n = nums.length;
+  if (n === 0) return 0;
   const dp = new Array(n).fill(1); // every element is length 1 on its own
   let best = 1;
   for (let i = 1; i < n; i++) {
@@ -179,6 +174,7 @@ lisFast(nums); // 4
 // LIS: O(n^2) DP — dp[i] = longest increasing subsequence ending at i
 public int LengthOfLIS(int[] nums) {
     int n = nums.Length;
+    if (n == 0) return 0;
     var dp = new int[n];
     Array.Fill(dp, 1); // every element is length 1 on its own
     int best = 1;
@@ -206,6 +202,10 @@ public int LengthOfLISFast(int[] nums) {
     }
     return tails.Count;
 }
+
+// var nums = new[] { 10, 9, 2, 5, 3, 7, 101, 18 };
+// LengthOfLIS(nums)     → 4
+// LengthOfLISFast(nums) → 4
 `,
     go: `
 import "sort"
@@ -213,6 +213,9 @@ import "sort"
 // LIS: O(n^2) DP — dp[i] = longest increasing subsequence ending at i
 func lisDP(nums []int) int {
     n := len(nums)
+    if n == 0 {
+        return 0
+    }
     dp := make([]int, n)
     for i := range dp {
         dp[i] = 1 // every element is length 1 on its own
@@ -245,6 +248,10 @@ func lisFast(nums []int) int {
     }
     return len(tails)
 }
+
+// nums := []int{10, 9, 2, 5, 3, 7, 101, 18}
+// lisDP(nums)   → 4
+// lisFast(nums) → 4
 `,
   },
   leetcode: [

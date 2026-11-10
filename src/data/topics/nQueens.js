@@ -3,6 +3,9 @@ const N = 4;
 function generateSteps() {
   const steps = [];
   const queens = []; // queens[r] = column of the queen placed in row r
+  const cols = new Set(); // used columns
+  const diag = new Set(); // used r − c diagonals
+  const anti = new Set(); // used r + c anti-diagonals
 
   const buildGrid = () =>
     Array.from({ length: N }, (_, r) =>
@@ -17,28 +20,43 @@ function generateSteps() {
     return { ...st, ...extra };
   };
 
+  const num = (x) => String(x).replace("-", "−");
+  const fmtSet = (set) =>
+    set.size > 0 ? `{${[...set].map(num).join(", ")}}` : "–";
+
   const snap = (message, extra = {}) => {
     steps.push({
       grid: buildGrid(),
       cellState: queenState(extra),
-      aux: [{ label: "queens placed", value: `${queens.length}/${N}` }],
+      aux: [
+        { label: "queens placed", value: `${queens.length}/${N}` },
+        { label: "cols", value: fmtSet(cols) },
+        { label: "r−c", value: fmtSet(diag) },
+        { label: "r+c", value: fmtSet(anti) },
+      ],
       message,
     });
   };
 
-  // Returns the attacking queen [row, col, reason] or null if (r, c) is safe.
+  // Same three lookups as the code. Returns [row, col, reason] of the queen
+  // that owns the taken key, or null if (r, c) is safe.
   const findConflict = (r, c) => {
-    for (let pr = 0; pr < queens.length; pr++) {
-      const pc = queens[pr];
-      if (pc === c) return [pr, pc, "in the same column"];
-      if (Math.abs(pr - r) === Math.abs(pc - c))
-        return [pr, pc, "on the same diagonal"];
+    if (cols.has(c)) {
+      return [queens.indexOf(c), c, `column ${c} is taken`];
+    }
+    if (diag.has(r - c)) {
+      const pr = queens.findIndex((pc, row) => row - pc === r - c);
+      return [pr, queens[pr], `diagonal r−c = ${num(r - c)} is taken`];
+    }
+    if (anti.has(r + c)) {
+      const pr = queens.findIndex((pc, row) => row + pc === r + c);
+      return [pr, queens[pr], `anti-diagonal r+c = ${r + c} is taken`];
     }
     return null;
   };
 
   snap(
-    `${N}-Queens: place one queen per row so that no two queens share a column or a diagonal. Try each column left to right, backtrack on dead ends.`,
+    `${N}-Queens: place one queen per row so that no two queens share a column or a diagonal. Three sets (used columns, r−c and r+c diagonals) answer "is this square safe?" in O(1). The animation stops at the first solution.`,
   );
 
   const solve = (r) => {
@@ -49,15 +67,20 @@ function generateSteps() {
       if (conflict) {
         const [ar, ac, reason] = conflict;
         snap(
-          `Row ${r}, column ${c}: attacked by the queen at (${ar}, ${ac}) ${reason}. Skip.`,
+          `Row ${r}, column ${c}: ${reason} by the queen at (${ar}, ${ac}). Skip.`,
           { [`${r},${c}`]: "bad", [`${ar},${ac}`]: "frontier" },
         );
         continue;
       }
 
       queens.push(c);
+      cols.add(c);
+      diag.add(r - c);
+      anti.add(r + c);
       snap(
-        `Row ${r}, column ${c} is safe. Place a queen and move to row ${r + 1}.`,
+        r === N - 1
+          ? `Row ${r}, column ${c} is safe. Place the last queen: all ${N} rows are filled.`
+          : `Row ${r}, column ${c} is safe. Place a queen, add its three keys to the sets and move to row ${r + 1}.`,
         {
           [`${r},${c}`]: "current",
         },
@@ -65,10 +88,13 @@ function generateSteps() {
 
       if (solve(r + 1)) return true;
 
-      const removed = queens.pop();
+      queens.pop();
+      cols.delete(c);
+      diag.delete(r - c);
+      anti.delete(r + c);
       snap(
-        `Dead end below: no column works in row ${r + 1}. Backtrack: remove the queen from (${r}, ${removed}) and keep trying.`,
-        { [`${r},${removed}`]: "bad" },
+        `Dead end: with a queen at (${r}, ${c}), no column of row ${r + 1} leads to a solution. Backtrack: remove the queen and its three keys, then keep trying.`,
+        { [`${r},${c}`]: "bad" },
       );
     }
     return false; // no column works in this row — caller must backtrack
@@ -84,7 +110,7 @@ function generateSteps() {
     grid: buildGrid(),
     cellState: doneState,
     aux: [{ label: "solution", value: `columns [${queens.join(", ")}]` }],
-    message: `Solution found! Queens at columns [${queens.join(", ")}], and no two attack each other.`,
+    message: `First solution found! Queens at columns [${queens.join(", ")}], and no two attack each other. The code samples keep backtracking from here to collect every solution.`,
   });
 
   return steps;
@@ -104,71 +130,73 @@ export default {
   viz: "matrix",
   matrixMode: "values",
   description: [
-    "<b>Backtracking</b> = depth-first search over partial solutions: extend the current state one choice at a time, and as soon as a constraint is violated, undo the choice and try the next one. For N-Queens, place <i>exactly one queen per row</i>. That eliminates row conflicts by construction, so only columns and diagonals need checking.",
-    "The <b>O(1) safety check</b>: keep three sets: used columns, used <code>r+c</code> anti-diagonals and used <code>r−c</code> main diagonals. Two cells share a diagonal exactly when their <code>r+c</code> (or <code>r−c</code>) values are equal, so a candidate square is safe iff none of its three keys are taken.",
-    "<b>Pitfalls:</b> forgetting to remove the choice from all three sets when backtracking corrupts every later branch, so always mirror each <i>do</i> with an <i>undo</i>. When to use? Whenever you must enumerate all valid configurations under constraints (Sudoku, permutations, combinations) and pruning invalid branches early keeps the exponential tree manageable.",
+    "<b>Backtracking</b> = depth-first search over partial solutions: extend the current state one choice at a time, and as soon as a constraint is violated, un-choose it and try the next one. For N-Queens, place <i>exactly one queen per row</i>. That eliminates row conflicts by construction, so only columns and diagonals need checking.",
+    "The <b>O(1) safety check</b>: keep three sets: used columns, used <code>r+c</code> anti-diagonals and used <code>r−c</code> main diagonals. Two cells share a diagonal exactly when their <code>r+c</code> (or <code>r−c</code>) values are equal, so a candidate square is safe iff none of its three keys are taken. The animation shows these three sets and stops at the first solution; the code samples keep backtracking and collect all of them.",
+    "<b>Pitfalls:</b> forgetting to remove the choice from all three sets when backtracking corrupts every later branch, so always mirror each <i>choose</i> with an <i>un-choose</i>. When to use? Whenever you must enumerate all valid configurations under constraints (Sudoku, permutations, combinations) and pruning invalid branches early keeps the exponential tree manageable.",
   ],
   code: {
     javascript: `
 function solveNQueens(n) {
-  const results = [];
+  const result = [];
   const queens = []; // queens[r] = column of the queen in row r
   const cols = new Set(), diag = new Set(), anti = new Set();
 
   const backtrack = (r) => {
     if (r === n) {
-      results.push(queens.map((c) => ".".repeat(c) + "Q" + ".".repeat(n - c - 1)));
+      result.push(queens.map((c) => ".".repeat(c) + "Q" + ".".repeat(n - c - 1)));
       return;
     }
     for (let c = 0; c < n; c++) {
       if (cols.has(c) || diag.has(r - c) || anti.has(r + c)) continue;
-      // Do the choice...
+      // Choose...
       queens.push(c);
       cols.add(c); diag.add(r - c); anti.add(r + c);
       backtrack(r + 1);
-      // ...and undo it (backtrack).
+      // ...and un-choose (backtrack).
       queens.pop();
       cols.delete(c); diag.delete(r - c); anti.delete(r + c);
     }
   };
 
   backtrack(0);
-  return results;
+  return result;
 }
 `,
     csharp: `
-private readonly IList<IList<string>> results = new List<IList<string>>();
-private readonly List<int> queens = new();
-private readonly HashSet<int> cols = new(), diag = new(), anti = new();
-
 public IList<IList<string>> SolveNQueens(int n) {
-    Backtrack(0, n);
-    return results;
-}
+    var result = new List<IList<string>>();
+    var queens = new List<int>(); // queens[r] = column of the queen in row r
+    var cols = new HashSet<int>();
+    var diag = new HashSet<int>();
+    var anti = new HashSet<int>();
 
-private void Backtrack(int r, int n) {
-    if (r == n) {
-        results.Add(queens
-            .Select(c => new string('.', c) + "Q" + new string('.', n - c - 1))
-            .ToList());
-        return;
+    void Backtrack(int r) {
+        if (r == n) {
+            result.Add(queens
+                .Select(c => new string('.', c) + "Q" + new string('.', n - c - 1))
+                .ToList());
+            return;
+        }
+        for (int c = 0; c < n; c++) {
+            if (cols.Contains(c) || diag.Contains(r - c) || anti.Contains(r + c))
+                continue;
+            // Choose...
+            queens.Add(c);
+            cols.Add(c); diag.Add(r - c); anti.Add(r + c);
+            Backtrack(r + 1);
+            // ...and un-choose (backtrack).
+            queens.RemoveAt(queens.Count - 1);
+            cols.Remove(c); diag.Remove(r - c); anti.Remove(r + c);
+        }
     }
-    for (int c = 0; c < n; c++) {
-        if (cols.Contains(c) || diag.Contains(r - c) || anti.Contains(r + c))
-            continue;
-        // Do the choice...
-        queens.Add(c);
-        cols.Add(c); diag.Add(r - c); anti.Add(r + c);
-        Backtrack(r + 1, n);
-        // ...and undo it (backtrack).
-        queens.RemoveAt(queens.Count - 1);
-        cols.Remove(c); diag.Remove(r - c); anti.Remove(r + c);
-    }
+
+    Backtrack(0);
+    return result;
 }
 `,
     go: `
 func solveNQueens(n int) [][]string {
-    var results [][]string
+    var result [][]string
     queens := make([]int, 0, n) // queens[r] = column of the queen in row r
     cols := map[int]bool{}
     diag := map[int]bool{}
@@ -186,18 +214,18 @@ func solveNQueens(n int) [][]string {
                 row[c] = 'Q'
                 board[i] = string(row)
             }
-            results = append(results, board)
+            result = append(result, board)
             return
         }
         for c := 0; c < n; c++ {
             if cols[c] || diag[r-c] || anti[r+c] {
                 continue
             }
-            // Do the choice...
+            // Choose...
             queens = append(queens, c)
             cols[c], diag[r-c], anti[r+c] = true, true, true
             backtrack(r + 1)
-            // ...and undo it (backtrack).
+            // ...and un-choose (backtrack).
             queens = queens[:len(queens)-1]
             delete(cols, c)
             delete(diag, r-c)
@@ -206,7 +234,7 @@ func solveNQueens(n int) [][]string {
     }
 
     backtrack(0)
-    return results
+    return result
 }
 `,
   },

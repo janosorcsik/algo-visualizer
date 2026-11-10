@@ -3,8 +3,8 @@ const NUMS = [1, 2, 3];
 // Decision tree: at each level we decide whether to skip (×) or include the next number.
 // Left child = skip, right child = include.
 const TREE = {
-  "{}": ["×1", "1"],
-  "×1": ["××", "×2"],
+  "{}": ["×", "1"],
+  "×": ["××", "×2"],
   1: ["1×", "12"],
   "××": ["×××", "××3"],
   "×2": ["×2×", "×23"],
@@ -14,7 +14,7 @@ const TREE = {
 
 const NODE_LABELS = {
   "{}": "{}",
-  "×1": "{}",
+  "×": "{}",
   1: "{1}",
   "××": "{}",
   "×2": "{2}",
@@ -38,7 +38,7 @@ const GRAPH = {
   nodes: {
     // Each parent sits at the mean x of its children; levels share a y.
     "{}": { x: 333, y: 48 },
-    "×1": { x: 169, y: 144 },
+    "×": { x: 169, y: 144 },
     1: { x: 497, y: 144 },
     "××": { x: 87, y: 240 },
     "×2": { x: 251, y: 240 },
@@ -54,10 +54,10 @@ const GRAPH = {
     123: { x: 620, y: 336 },
   },
   edges: [
-    ["{}", "×1"],
+    ["{}", "×"],
     ["{}", "1"],
-    ["×1", "××"],
-    ["×1", "×2"],
+    ["×", "××"],
+    ["×", "×2"],
     ["1", "1×"],
     ["1", "12"],
     ["××", "×××"],
@@ -114,12 +114,13 @@ function generateSteps() {
 
     const [excl, incl] = TREE[nodeId];
 
-    // Branch 1: skip NUMS[idx] (nothing to modify)
+    // Branch 1: skip NUMS[idx] (nothing to choose)
+    nodeState[nodeId] = "frontier";
     edgeState[`${nodeId}-${excl}`] = "active";
     dfs(excl, idx + 1);
     edgeState[`${nodeId}-${excl}`] = "used";
 
-    // Branch 2: include NUMS[idx] (modify → recurse → undo)
+    // Branch 2: include NUMS[idx] (choose → recurse → un-choose)
     path.push(NUMS[idx]);
     edgeState[`${nodeId}-${incl}`] = "active";
     dfs(incl, idx + 1);
@@ -127,11 +128,13 @@ function generateSteps() {
     path.pop();
 
     nodeState[nodeId] = "visited";
-    snap(`Undo: ${NUMS[idx]} removed, backtracking from node ${nodeId}.`);
+    snap(`Un-choose: ${NUMS[idx]} removed, backtracking from node ${nodeId}.`);
   };
 
   dfs("{}", 0);
-  snap(`Done! 2³ = ${results.length} subsets collected from the tree leaves.`);
+  snap(
+    `Done! 2${"⁰¹²³⁴⁵⁶⁷⁸⁹"[NUMS.length]} = ${results.length} subsets collected from the tree leaves.`,
+  );
   return steps;
 }
 
@@ -149,14 +152,14 @@ export default {
     },
     {
       operation: "With pruning (problem-dependent)",
-      time: "< O(2ⁿ) typically",
+      time: "≤ O(n · 2ⁿ)",
       space: "O(n)",
     },
   ],
   viz: "graph",
   graph: GRAPH,
   description: [
-    "The essence of backtracking is the <b>modify → recurse → undo</b> pattern: add an element to the partial solution (<code>path.push</code>), recurse, then on the way back undo the modification (<code>path.pop</code>). The same array is reused throughout.",
+    "The essence of backtracking is the <b>choose → recurse → un-choose</b> pattern: add an element to the partial solution (<code>path.push</code>), recurse, then on the way back un-choose it (<code>path.pop</code>). The same array is reused throughout.",
     "Subset generation is a <b>binary decision tree</b>. At each level we decide about one number: skip (×) or include. The tree has depth <code>n</code>, <code>2ⁿ</code> leaves, and each leaf corresponds to exactly one subset.",
     "The same skeleton works for permutations, combinations, and Combination Sum. Only the <i>set of decisions</i> and the <i>pruning condition</i> change. If a branch provably cannot lead to a solution, we turn back immediately.",
   ],
@@ -173,9 +176,9 @@ function subsets(nums) {
     }
     backtrack(i + 1);   // branch 1: skip nums[i]
 
-    path.push(nums[i]); // modify
+    path.push(nums[i]); // choose
     backtrack(i + 1);   // branch 2: include nums[i]
-    path.pop();         // undo
+    path.pop();         // un-choose
   };
 
   backtrack(0);
@@ -194,9 +197,9 @@ public IList<IList<int>> Subsets(int[] nums) {
         }
         Backtrack(i + 1);    // branch 1: skip nums[i]
 
-        path.Add(nums[i]);   // modify
+        path.Add(nums[i]);   // choose
         Backtrack(i + 1);    // branch 2: include nums[i]
-        path.RemoveAt(path.Count - 1); // undo
+        path.RemoveAt(path.Count - 1); // un-choose
     }
 
     Backtrack(0);
@@ -216,9 +219,9 @@ func subsets(nums []int) [][]int {
         }
         backtrack(i + 1) // branch 1: skip nums[i]
 
-        path = append(path, nums[i]) // modify
+        path = append(path, nums[i]) // choose
         backtrack(i + 1)             // branch 2: include nums[i]
-        path = path[:len(path)-1]    // undo
+        path = path[:len(path)-1]    // un-choose
     }
 
     backtrack(0)

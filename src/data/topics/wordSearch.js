@@ -40,7 +40,7 @@ function generateSteps() {
   };
 
   snap(
-    `Word Search: find "${WORD}" in the grid via DFS. Scan for the first letter '${WORD[0]}', then extend the path through neighbors, backtracking on dead ends.`,
+    `Word Search: find "${WORD}" in the grid via DFS. Scan for the first letter '${WORD[0]}', then extend the path through neighbors, backtracking on dead ends. Highlighted cells are the ones the code marks with '#'.`,
   );
 
   const dfs = (r, c, idx) => {
@@ -55,8 +55,11 @@ function generateSteps() {
       return true;
     }
 
+    const inGrid = DIRS.filter(
+      ([dr, dc]) => r + dr >= 0 && r + dr < R && c + dc >= 0 && c + dc < C,
+    ).length;
     snap(
-      `Matched '${GRID[r][c]}' at (${r}, ${c}). Now looking for '${WORD[idx + 1]}' among the 4 neighbors.`,
+      `Matched '${GRID[r][c]}' at (${r}, ${c}) and marked it. Now looking for '${WORD[idx + 1]}' among its ${inGrid} neighbors.`,
     );
 
     for (const [dr, dc] of DIRS) {
@@ -76,7 +79,7 @@ function generateSteps() {
 
     // Dead end: no neighbor continues the word — unwind this cell.
     snap(
-      `Dead end at (${r}, ${c}): no unvisited neighbor has '${WORD[idx + 1]}'. Un-mark the cell and backtrack.`,
+      `Dead end at (${r}, ${c}): no unmarked neighbor has '${WORD[idx + 1]}'. Un-mark the cell (restore its letter) and backtrack.`,
       { [`${r},${c}`]: "bad" },
     );
     path.pop();
@@ -122,10 +125,14 @@ export default {
   subtitle:
     "Does the word exist in the letter grid, reading through adjacent cells without reusing any?",
   complexity: [
-    { operation: "DFS from every cell", time: "O(R·C·3^L)", space: "O(L)" },
     {
-      operation: "Multi-word search (Trie, LC 212)",
-      time: "O(R·C·3^L)",
+      operation: "DFS from every cell (n = word length)",
+      time: "O(R·C·3ⁿ)",
+      space: "O(n)",
+    },
+    {
+      operation: "Multi-word search (Trie, LC 212; n = longest word)",
+      time: "O(R·C·3ⁿ)",
       space: "O(Σ|w|)",
     },
   ],
@@ -247,10 +254,10 @@ func exist(board [][]byte, word string) bool {
       url: "https://leetcode.com/problems/word-search-ii/",
     },
     {
-      num: 130,
-      title: "Surrounded Regions",
+      num: 1219,
+      title: "Path with Maximum Gold",
       diff: "medium",
-      url: "https://leetcode.com/problems/surrounded-regions/",
+      url: "https://leetcode.com/problems/path-with-maximum-gold/",
     },
     {
       num: 980,

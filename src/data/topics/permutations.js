@@ -120,6 +120,7 @@ function generateSteps() {
       edgeState[`${nodeId}-${childId}`] = "active";
 
       // Recurse
+      nodeState[nodeId] = "frontier";
       dfs();
 
       // Un-choose
@@ -136,7 +137,7 @@ function generateSteps() {
   };
 
   dfs();
-  snap(`Done! 3! = ${results.length} permutations collected.`);
+  snap(`Done! ${NUMS.length}! = ${results.length} permutations collected.`);
   return steps;
 }
 
@@ -161,8 +162,8 @@ export default {
   viz: "graph",
   graph: GRAPH,
   description: [
-    "Permutations use the same modify → recurse → undo skeleton as subsets, but the branching is different: at every level we may pick <b>any still-unused number</b>, not just decide about the next one. A <code>used[]</code> boolean array (or a hash set) tracks which numbers are already in the path. The alternative is swap-based backtracking, which swaps <code>nums[i]</code> into the current position and swaps it back afterwards.",
-    "The tree has <code>n</code> at the first level, <code>n−1</code> at the second, and so on, giving <b>n! leaves</b>, each a complete ordering. Since copying each leaf costs O(n), the total is O(n · n!); the recursion stack only needs O(n).",
+    "Permutations use the same choose → recurse → un-choose skeleton as subsets, but the branching is different: at every level we may pick <b>any still-unused number</b>, not just decide about the next one. A <code>used[]</code> boolean array (or a hash set) tracks which numbers are already in the path. The alternative is swap-based backtracking, which swaps <code>nums[i]</code> into the current position and swaps it back afterwards.",
+    "The root has <code>n</code> choices, every node below it <code>n−1</code>, and so on, giving <b>n! leaves</b>, each a complete ordering. Since copying each leaf costs O(n), the total is O(n · n!); the recursion stack only needs O(n).",
     "<b>Pitfalls:</b> forget to reset <code>used[i] = false</code> (or to swap back) and entire branches disappear; push <code>path</code> itself instead of a copy and every result mutates later. For inputs with duplicates (LC 47), sort first and skip <code>nums[i] === nums[i-1]</code> when the previous equal value is unused at this level.",
   ],
   code: {
@@ -234,9 +235,9 @@ func permute(nums []int) [][]int {
             if used[i] {
                 continue // already placed → skip
             }
-            used[i] = true          // choose
+            used[i] = true // choose
             path = append(path, n)
-            backtrack()             // recurse
+            backtrack()               // recurse
             path = path[:len(path)-1] // un-choose
             used[i] = false
         }

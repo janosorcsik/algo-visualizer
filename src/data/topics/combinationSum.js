@@ -110,29 +110,29 @@ function generateSteps() {
     snap(
       path.length === 0
         ? `Target ${TARGET}. Try candidates in order; the same number may be reused, so we recurse with the SAME start index.`
-        : `Chose ${path[path.length - 1]} → path = ${fmt(path)}, remaining = ${rem}. Try candidates from index ${start} (no going back → no duplicate combos).`,
+        : `Chose ${path[path.length - 1]} → path = ${fmt(path)}, remaining = ${rem}. Try candidates from index ${start} (no going back → no duplicate combinations).`,
     );
 
     for (let i = start; i < CANDIDATES.length; i++) {
       const c = CANDIDATES[i];
+      const childId = [...path, c].join("");
 
-      // Choose
-      path.push(c);
-      const childId = idOf();
-      edgeState[`${nodeId}-${childId}`] = "active";
-
-      if (rem - c < 0) {
-        // Prune: overshoot, and since candidates are sorted, so would every later one
+      if (c > rem) {
+        // Prune before choosing: overshoot, and since candidates are sorted, so would every later one
         nodeState[childId] = "bad";
         edgeState[`${nodeId}-${childId}`] = "bad";
         snap(
-          `Prune! ${c} > remaining ${rem} → ${fmt(path)} overshoots. Candidates are sorted, so stop this whole level.`,
+          `Prune! ${c} > remaining ${rem} → adding it to ${fmt(path)} would overshoot. Candidates are sorted, so stop this whole level.`,
         );
-        path.pop(); // un-choose the failed pick
         break;
       }
 
+      // Choose
+      path.push(c);
+      edgeState[`${nodeId}-${childId}`] = "active";
+
       // Recurse: start stays i, so c may be reused
+      nodeState[nodeId] = "frontier";
       dfs(i, rem - c);
 
       // Un-choose
@@ -166,7 +166,7 @@ export default {
       space: "O(T/m)",
     },
     {
-      operation: "Combination Sum II (no reuse, skip dupes)",
+      operation: "Combination Sum II (no reuse, skip duplicates)",
       time: "O(2ⁿ)",
       space: "O(n)",
     },
@@ -250,9 +250,9 @@ func combinationSum(candidates []int, target int) [][]int {
             if candidates[i] > remaining {
                 break // prune whole level
             }
-            path = append(path, candidates[i]) // choose
+            path = append(path, candidates[i])    // choose
             backtrack(i, remaining-candidates[i]) // same i → reuse
-            path = path[:len(path)-1]          // un-choose
+            path = path[:len(path)-1]             // un-choose
         }
     }
 

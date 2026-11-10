@@ -26,7 +26,7 @@ function generateSteps() {
   steps.push({
     grid: buildGrid(),
     aux: [{ label: "goal", value: `"${SRC}" → "${DST}"` }],
-    message: `Edit distance "${SRC}" → "${DST}": dp[i][j] = minimum operations to turn the first i chars of the source into the first j chars of the target.`,
+    message: `Edit distance "${SRC}" → "${DST}": dp[i][j] = minimum operations to turn the first i characters of the source into the first j characters of the target.`,
   });
 
   // Base cases.
@@ -37,7 +37,7 @@ function generateSteps() {
     grid: buildGrid(),
     cellState: rowState,
     aux: [{ label: "base case", value: "dp[0][j] = j" }],
-    message: `Row 0: turning an empty string into the first j chars of "${DST}" takes exactly j inserts.`,
+    message: `Row 0: turning an empty string into the first j characters of "${DST}" takes exactly j inserts.`,
   });
 
   for (let i = 0; i <= m; i++) dp[i][0] = i;
@@ -47,7 +47,7 @@ function generateSteps() {
     grid: buildGrid(),
     cellState: colState,
     aux: [{ label: "base case", value: "dp[i][0] = i" }],
-    message: `Column 0: turning the first i chars of "${SRC}" into an empty string takes exactly i deletes.`,
+    message: `Column 0: turning the first i characters of "${SRC}" into an empty string takes exactly i deletes.`,
   });
 
   for (let i = 1; i <= m; i++) {
@@ -106,11 +106,34 @@ function generateSteps() {
     }
   }
 
+  // Trace back from the corner to list the edits behind the result.
+  const ops = [];
+  const pathState = {};
+  let i = m;
+  let j = n;
+  while (i > 0 || j > 0) {
+    pathState[key(i, j)] = "path";
+    if (i > 0 && j > 0 && SRC[i - 1] === DST[j - 1]) {
+      i--;
+      j--;
+    } else if (i > 0 && j > 0 && dp[i][j] === dp[i - 1][j - 1] + 1) {
+      ops.unshift(`replace '${SRC[i - 1]}'→'${DST[j - 1]}'`);
+      i--;
+      j--;
+    } else if (i > 0 && dp[i][j] === dp[i - 1][j] + 1) {
+      ops.unshift(`delete '${SRC[i - 1]}'`);
+      i--;
+    } else {
+      ops.unshift(`insert '${DST[j - 1]}'`);
+      j--;
+    }
+  }
+
   steps.push({
     grid: buildGrid(),
-    cellState: { [key(m, n)]: "done" },
+    cellState: { ...pathState, [key(0, 0)]: "path", [key(m, n)]: "done" },
     aux: [{ label: "result", value: dp[m][n] }],
-    message: `Done! "${SRC}" → "${DST}" needs ${dp[m][n]} operations (replace 'h'→'r', delete 'r', delete 'e').`,
+    message: `Done! "${SRC}" → "${DST}" needs ${dp[m][n]} operations (${ops.join(", ")}). The highlighted cells trace them back from the corner.`,
   });
 
   return steps;
@@ -134,7 +157,7 @@ export default {
   viz: "matrix",
   matrixMode: "values",
   description: [
-    "<b>Levenshtein distance</b> extends the two-string DP idea with a three-way choice: <code>dp[i][j]</code> is the minimum number of edits to turn the first <code>i</code> chars of the source into the first <code>j</code> chars of the target. If the current characters match, they cost nothing: <code>dp[i][j] = dp[i-1][j-1]</code>. Otherwise pay 1 for the cheapest option: <code>1 + min(replace = dp[i-1][j-1], delete = dp[i-1][j], insert = dp[i][j-1])</code>.",
+    "<b>Levenshtein distance</b> extends the two-string DP idea with a three-way choice: <code>dp[i][j]</code> is the minimum number of edits to turn the first <code>i</code> characters of the source into the first <code>j</code> characters of the target. If the current characters match, they cost nothing: <code>dp[i][j] = dp[i-1][j-1]</code>. Otherwise pay 1 for the cheapest option: <code>1 + min(replace = dp[i-1][j-1], delete = dp[i-1][j], insert = dp[i][j-1])</code>.",
     "<b>When to use?</b> Any problem about transforming one sequence into another with unit-cost operations: spell checking, diff tools, fuzzy search, DNA alignment. Variants only change the cost function: LC 712 charges ASCII values instead of 1, and LC 161 asks whether the distance is exactly 1 (solvable in O(n) without a table).",
     "<b>Pitfalls:</b> the base cases matter. They are <code>dp[0][j] = j</code> (j inserts) and <code>dp[i][0] = i</code> (i deletes), not zeros like in LCS. Also remember which axis is which: <i>delete</i> consumes a source char (move up), and <i>insert</i> produces a target char (move left). Mixing them up gives a table that is silently transposed.",
   ],
@@ -162,6 +185,22 @@ function minDistance(src, dst) {
   }
   return dp[m][n];
 }
+
+// O(n) space: only the previous row is ever read.
+function minDistanceTwoRows(src, dst) {
+  const m = src.length, n = dst.length;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j); // j inserts
+  for (let i = 1; i <= m; i++) {
+    const cur = [i]; // i deletes
+    for (let j = 1; j <= n; j++) {
+      cur[j] = src[i - 1] === dst[j - 1]
+        ? prev[j - 1] // free copy
+        : 1 + Math.min(prev[j - 1], prev[j], cur[j - 1]); // replace / delete / insert
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
 `,
     csharp: `
 public int MinDistance(string src, string dst) {
@@ -185,11 +224,54 @@ public int MinDistance(string src, string dst) {
     }
     return dp[m, n];
 }
+
+// O(n) space: only the previous row is ever read.
+public int MinDistanceTwoRows(string src, string dst) {
+    int m = src.Length, n = dst.Length;
+    var prev = new int[n + 1];
+    for (int j = 0; j <= n; j++) prev[j] = j; // j inserts
+    for (int i = 1; i <= m; i++) {
+        var cur = new int[n + 1];
+        cur[0] = i; // i deletes
+        for (int j = 1; j <= n; j++) {
+            cur[j] = src[i - 1] == dst[j - 1]
+                ? prev[j - 1] // free copy
+                : 1 + Math.Min(prev[j - 1], Math.Min(prev[j], cur[j - 1])); // replace / delete / insert
+        }
+        prev = cur;
+    }
+    return prev[n];
+}
 `,
     go: `
 func minDistance(src, dst string) int {
     m, n := len(src), len(dst)
-    // Two-row optimization: only the previous row is ever read.
+    // dp[i][j] = min edits to turn src[0..i) into dst[0..j)
+    dp := make([][]int, m+1)
+    for i := range dp {
+        dp[i] = make([]int, n+1)
+        dp[i][0] = i // i deletes
+    }
+    for j := 0; j <= n; j++ {
+        dp[0][j] = j // j inserts
+    }
+
+    for i := 1; i <= m; i++ {
+        for j := 1; j <= n; j++ {
+            if src[i-1] == dst[j-1] {
+                dp[i][j] = dp[i-1][j-1] // free copy
+            } else {
+                // replace = dp[i-1][j-1], delete = dp[i-1][j], insert = dp[i][j-1]
+                dp[i][j] = 1 + min(dp[i-1][j-1], dp[i-1][j], dp[i][j-1])
+            }
+        }
+    }
+    return dp[m][n]
+}
+
+// O(n) space: only the previous row is ever read.
+func minDistanceTwoRows(src, dst string) int {
+    m, n := len(src), len(dst)
     prev := make([]int, n+1)
     cur := make([]int, n+1)
     for j := 0; j <= n; j++ {
