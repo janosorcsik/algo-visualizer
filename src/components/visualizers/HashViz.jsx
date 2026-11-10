@@ -109,10 +109,10 @@ export default function HashViz({ step, topic }) {
 
       <Legend
         items={[
-          ["var(--color-tone-400)", "insert"],
-          ["var(--color-rose-400)", "collision"],
-          ["var(--color-amber-400)", "lookup"],
-          ["var(--color-emerald-400)", "hit"],
+          { label: "insert", className: CHIP_STATE.active },
+          { label: "collision", className: CHIP_STATE.bad },
+          { label: "lookup", className: CHIP_STATE.current },
+          { label: "hit", className: CHIP_STATE.done },
         ]}
       />
     </div>

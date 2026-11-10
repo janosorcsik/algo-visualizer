@@ -11,14 +11,24 @@ function edgeKey(a, b) {
   return `${a}-${b}`;
 }
 
+const DEFAULT_FILL = "var(--color-tone-900)";
+const DEFAULT_STROKE = "var(--color-tone-700)";
+
+// Legend swatches reuse the node colors so they can't drift from the drawing.
+const swatch = (label, state) => ({
+  label,
+  round: true,
+  color: NODE_FILL[state] ?? DEFAULT_FILL,
+  border: NODE_STROKE[state] ?? DEFAULT_STROKE,
+});
 const BASE_LEGEND = [
-  ["var(--color-tone-800)", "unvisited"],
-  ["var(--color-amber-400)", "current"],
-  ["var(--color-tone-300)", "frontier"],
-  ["var(--color-tone-600)", "visited"],
-  ["var(--color-emerald-400)", "done"],
+  swatch("unvisited"),
+  swatch("current", "current"),
+  swatch("frontier", "frontier"),
+  swatch("visited", "visited"),
+  swatch("done", "done"),
 ];
-const BAD_LEGEND = ["var(--color-rose-400)", "rejected"];
+const BAD_LEGEND = swatch("rejected", "bad");
 
 export default function GraphViz({ step, steps = [], topic }) {
   const graph = topic.graph;
@@ -62,22 +72,20 @@ export default function GraphViz({ step, steps = [], topic }) {
       >
         {directed && (
           <defs>
-            {["var(--color-tone-700)", ...Object.values(EDGE_STROKE)].map(
-              (c) => (
-                <marker
-                  key={c}
-                  id={`arrow-${c.replace(/[^a-z0-9]/gi, "")}`}
-                  viewBox="0 0 10 10"
-                  refX="9"
-                  refY="5"
-                  markerWidth="7"
-                  markerHeight="7"
-                  orient="auto-start-reverse"
-                >
-                  <path d="M0 0L10 5L0 10z" fill={c} />
-                </marker>
-              ),
-            )}
+            {[DEFAULT_STROKE, ...Object.values(EDGE_STROKE)].map((c) => (
+              <marker
+                key={c}
+                id={`arrow-${c.replace(/[^a-z0-9]/gi, "")}`}
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto-start-reverse"
+              >
+                <path d="M0 0L10 5L0 10z" fill={c} />
+              </marker>
+            ))}
           </defs>
         )}
 
@@ -163,8 +171,8 @@ export default function GraphViz({ step, steps = [], topic }) {
                 cx={n.x}
                 cy={n.y}
                 r={R}
-                fill={NODE_FILL[st] ?? "var(--color-tone-900)"}
-                stroke={NODE_STROKE[st] ?? "var(--color-tone-700)"}
+                fill={NODE_FILL[st] ?? DEFAULT_FILL}
+                stroke={NODE_STROKE[st] ?? DEFAULT_STROKE}
                 strokeWidth={st ? 2.5 : 1.5}
                 className="transition-[fill,stroke] duration-200"
               />

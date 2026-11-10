@@ -55,11 +55,11 @@ export default function MatrixViz({ step, topic }) {
       {!valuesMode && (
         <Legend
           items={[
-            ["var(--color-tone-900)", "water"],
-            ["var(--color-tone-800)", "land"],
-            ["var(--color-amber-400)", "current"],
-            ["var(--color-tone-300)", "frontier"],
-            ["var(--color-tone-600)", "visited"],
+            { label: "water", className: BINARY_BASE[0] },
+            { label: "land", className: BINARY_BASE[1] },
+            { label: "current", className: STATE_CLS.current },
+            { label: "frontier", className: STATE_CLS.frontier },
+            { label: "visited", className: STATE_CLS.visited },
           ]}
         />
       )}

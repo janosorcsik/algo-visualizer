@@ -88,9 +88,9 @@ export default function BucketViz({ step }) {
 
       <Legend
         items={[
-          ["var(--color-amber-400)", "current"],
-          ["var(--color-tone-400)", "in bucket sort"],
-          ["var(--color-emerald-400)", "sorted"],
+          { label: "current", className: ITEM_STATE.active },
+          { label: "compared", className: ITEM_STATE.compare },
+          { label: "sorted", className: ITEM_STATE.done },
         ]}
       />
     </div>
