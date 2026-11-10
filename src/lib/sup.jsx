@@ -32,7 +32,10 @@ const SUP_CLASS = "[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿ]";
 const SUB_CLASS = "[₀₁₂₃₄₅₆₇₈₉]";
 const SUP_RUN = new RegExp(`^${SUP_CLASS}+$`);
 const SUB_RUN = new RegExp(`^${SUB_CLASS}+$`);
-const TOKEN_RE = new RegExp(`(${SUP_CLASS}+|${SUB_CLASS}+|×)`);
+// Exponents with no Unicode superscript form are written as x^(…).
+const CARET = "\\^\\(([^()]*)\\)";
+const CARET_RUN = new RegExp(`^${CARET}$`);
+const TOKEN_RE = new RegExp(`(${SUP_CLASS}+|${SUB_CLASS}+|\\^\\([^()]*\\))`);
 
 const toAscii = (run, map) => [...run].map((c) => map[c]).join("");
 
@@ -42,13 +45,12 @@ export function sup(text) {
   const parts = String(text).split(TOKEN_RE);
   if (parts.length === 1) return text;
   return parts.map((part, i) => {
-    if (part === "×") {
-      return <span key={i}>×</span>;
-    }
     if (SUP_RUN.test(part))
       return <sup key={i}>{toAscii(part, SUP_CHARS)}</sup>;
     if (SUB_RUN.test(part))
       return <sub key={i}>{toAscii(part, SUB_CHARS)}</sub>;
+    const caret = CARET_RUN.exec(part);
+    if (caret) return <sup key={i}>{caret[1]}</sup>;
     return part;
   });
 }
@@ -64,5 +66,5 @@ export function supHtml(html) {
       new RegExp(`${SUB_CLASS}+`, "g"),
       (run) => `<sub>${toAscii(run, SUB_CHARS)}</sub>`,
     )
-    .replaceAll("×", '<span class="times">×</span>');
+    .replace(new RegExp(CARET, "g"), "<sup>$1</sup>");
 }
