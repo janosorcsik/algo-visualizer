@@ -122,8 +122,38 @@ export default function Player({ topic }) {
 
   const step = steps[index];
   const Viz = VIZ[topic.viz];
-  // If any step has aux data, reserve the row for every step so the stage doesn't jump.
-  const hasAux = useMemo(() => steps.some((s) => s.aux?.length), [steps]);
+  // Every step's chips and message are laid out invisibly in the same grid
+  // cell as the visible ones, so each row is always as tall as its tallest
+  // content at the current width and the controls below never move while
+  // stepping.
+  const auxSizers = useMemo(() => {
+    const unique = new Map();
+    for (const s of steps) {
+      if (s.aux?.length) unique.set(JSON.stringify(s.aux), s.aux);
+    }
+    return [...unique].map(([key, aux]) => (
+      <div
+        key={key}
+        aria-hidden="true"
+        className="invisible col-start-1 row-start-1"
+      >
+        <AuxChips aux={aux} />
+      </div>
+    ));
+  }, [steps]);
+  const messageSizers = useMemo(
+    () =>
+      [...new Set(steps.map((s) => s.message))].map((message) => (
+        <p
+          key={message}
+          aria-hidden="true"
+          className="invisible col-start-1 row-start-1 max-w-prose text-base leading-snug"
+        >
+          {sup(message)}
+        </p>
+      )),
+    [steps],
+  );
 
   return (
     <div
@@ -139,28 +169,47 @@ export default function Player({ topic }) {
           </div>
         </div>
 
-        {hasAux && (
-          <div className="flex min-h-11.5 items-center justify-center px-4 pb-3">
-            <AuxChips aux={step.aux} />
+        {auxSizers.length > 0 && (
+          <div className="grid min-h-11.5 items-center px-4 pb-3">
+            {auxSizers}
+            <div className="col-start-1 row-start-1">
+              <AuxChips aux={step.aux} />
+            </div>
           </div>
         )}
       </div>
 
-      {/* min-h reserves two lines of text-base/snug so the controls below
-          don't jump when a step message wraps. */}
       <div className="flex min-h-17 items-center gap-3 bg-fill px-5 py-2.5">
-        <span
-          aria-label={`Step ${index + 1} of ${steps.length}`}
-          className="shrink-0 text-sm text-foreground-subtle tabular-nums"
-        >
-          {index + 1}/{steps.length}
+        {/* Sized by the last step's counter, so a second digit doesn't narrow
+            (and re-wrap) the message next to it. */}
+        <span className="grid shrink-0 text-sm text-foreground-subtle tabular-nums">
+          <span
+            aria-hidden="true"
+            className="invisible col-start-1 row-start-1"
+          >
+            {steps.length}/{steps.length}
+          </span>
+          <span className="col-start-1 row-start-1">
+            <span className="sr-only">Step </span>
+            {index + 1}
+            <span aria-hidden="true">/</span>
+            <span className="sr-only"> of </span>
+            {steps.length}
+          </span>
         </span>
-        {/* Announce step messages to screen readers when stepping manually;
-            during autoplay they would pile up, so the region goes quiet. */}
-        <div aria-live={playing ? "off" : "polite"} aria-atomic="true">
-          <p className="max-w-prose text-base leading-snug text-foreground">
-            {sup(step.message)}
-          </p>
+        <div className="grid items-center">
+          {messageSizers}
+          {/* Announce step messages to screen readers when stepping manually;
+              during autoplay they would pile up, so the region goes quiet. */}
+          <div
+            aria-live={playing ? "off" : "polite"}
+            aria-atomic="true"
+            className="col-start-1 row-start-1"
+          >
+            <p className="max-w-prose text-base leading-snug text-foreground">
+              {sup(step.message)}
+            </p>
+          </div>
         </div>
       </div>
 

@@ -56,10 +56,11 @@ export default function BucketViz({ step }) {
           <div key={b.id} className="flex flex-col items-center gap-1">
             {/* flex-col-reverse: items stack upward from the bucket floor.
                 min-h fits the fullest bucket (4 chips: 4×40 + 3×4 gap + 2×6
-                padding = 184px) so the layout never jumps as chips land. */}
+                padding + 1 border = 185px) so the layout never jumps as chips
+                land. */}
             <div
               className={cn(
-                "flex min-h-46 w-13 flex-col-reverse items-center gap-1 rounded-t-sm rounded-b-xl border-x border-b p-1.5 transition-colors duration-200",
+                "flex min-h-46.25 w-13 flex-col-reverse items-center gap-1 rounded-t-sm rounded-b-xl border-x border-b p-1.5 transition-colors duration-200",
                 b.id === activeBucket
                   ? "border-warning/50 bg-amber-500/5"
                   : "border-ink/15 bg-ink/2",
