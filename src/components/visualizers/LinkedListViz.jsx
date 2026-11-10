@@ -6,10 +6,15 @@ import { LIST_NODE_STATE as NODE_STATE } from "./states.js";
 const NODE = 46;
 const ARROW_W = 34;
 
+const NULL_W = 60;
+
 export default function LinkedListViz({ step }) {
-  const { nodes, arrows = [], pointers = {}, states = {} } = step;
+  const { nodes, arrows = [], pointers = {}, states = {}, headNull } = step;
   const slotW = NODE + ARROW_W;
-  const rowW = nodes.length * slotW + 60; // trailing null
+  // Steps that define headNull (the first node pointing back at null) reserve
+  // room for the leading "null ←" from the start, so the row never shifts.
+  const lead = headNull === undefined ? 0 : NULL_W;
+  const rowW = lead + nodes.length * slotW + NULL_W; // trailing null
 
   const byIndex = {};
   Object.entries(pointers).forEach(([label, idx]) => {
@@ -36,7 +41,7 @@ export default function LinkedListViz({ step }) {
               className="absolute top-0 flex flex-col items-center"
               initial={false}
               animate={{
-                transform: `translateX(${Number(idx) * slotW + NODE / 2}px) translateX(-50%)`,
+                transform: `translateX(${lead + Number(idx) * slotW + NODE / 2}px) translateX(-50%)`,
               }}
               transition={SPRING}
             >
@@ -57,6 +62,17 @@ export default function LinkedListViz({ step }) {
         </div>
 
         <div className="flex items-center">
+          {headNull !== undefined && (
+            <span
+              aria-hidden={!headNull}
+              className={cn(
+                "mr-3 w-12 shrink-0 text-right text-xs text-foreground-subtle transition-opacity duration-200",
+                !headNull && "opacity-0",
+              )}
+            >
+              null ←
+            </span>
+          )}
           {nodes.map((v, i) => (
             <div key={nodeKeys[i]} className="flex items-center">
               <div
@@ -90,7 +106,7 @@ function Arrow({ dir }) {
       viewBox="0 0 34 16"
       initial={false}
       animate={{
-        opacity: dir === "none" ? 0.15 : 1,
+        opacity: dir === "none" ? 0 : 1,
         transform: dir === "reversed" ? "rotate(180deg)" : "rotate(0deg)",
       }}
       transition={SPRING}
