@@ -50,7 +50,7 @@ export const GRAPH_NODE_STROKE = {
 
 export const GRAPH_EDGE_STROKE = {
   active: "var(--color-amber-400)",
-  used: "var(--color-tone-400)",
+  used: "var(--color-tone-300)",
   done: "var(--color-emerald-400)",
   bad: "var(--color-rose-400)",
 };

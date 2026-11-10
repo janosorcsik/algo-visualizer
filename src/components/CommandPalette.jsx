@@ -151,7 +151,7 @@ export default function CommandPalette({ open, topics, onSelect, onClose }) {
                         "flex w-full cursor-pointer items-baseline justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm",
                         i === highlight
                           ? "bg-fill-strong text-foreground"
-                          : "text-foreground-muted",
+                          : "text-foreground-secondary",
                       )}
                     >
                       <span className="truncate">{t.title}</span>

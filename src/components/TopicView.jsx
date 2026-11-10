@@ -16,7 +16,7 @@ export default function TopicView({ topic }) {
             {topic.title}
           </h1>
           {topic.subtitle && (
-            <p className="mt-1.5 max-w-prose text-base text-pretty text-foreground-muted">
+            <p className="mt-1.5 max-w-prose text-base text-pretty text-foreground-secondary">
               {sup(topic.subtitle)}
             </p>
           )}
@@ -96,7 +96,7 @@ export default function TopicView({ topic }) {
               <tbody className="divide-y divide-separator">
                 {topic.leetcode.map((lc) => (
                   <tr key={lc.num}>
-                    <td className="w-16 whitespace-nowrap py-2.5 pr-2 align-baseline text-foreground-muted tabular-nums">
+                    <td className="w-16 py-2.5 pr-2 align-baseline whitespace-nowrap text-foreground-secondary tabular-nums">
                       {lc.num}.
                     </td>
                     {/* max-w-0 lets the auto-layout cell shrink so the title can truncate. */}
@@ -106,7 +106,7 @@ export default function TopicView({ topic }) {
                         target="_blank"
                         rel="noreferrer"
                         title={lc.title}
-                        className="relative block rounded-sm text-foreground underline decoration-ink/30 underline-offset-2 transition-[text-decoration-color] duration-150 before:absolute before:-inset-x-1 before:-inset-y-2.5 hover:decoration-ink/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-blue active:text-foreground-muted"
+                        className="relative block rounded-sm text-foreground underline decoration-ink/30 underline-offset-2 transition-[text-decoration-color] duration-150 before:absolute before:-inset-x-1 before:-inset-y-2.5 hover:decoration-ink/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-blue active:text-foreground-secondary"
                       >
                         <span className="block truncate">{lc.title}</span>
                         <span className="sr-only"> (opens in a new tab)</span>

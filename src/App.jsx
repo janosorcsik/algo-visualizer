@@ -48,7 +48,7 @@ function TopicButton({ topic, isActive, onSelect }) {
         onClick={() => onSelect?.(topic.id)}
         aria-current={isActive ? "page" : undefined}
         data-active={isActive || undefined}
-        className="relative block w-full scroll-my-12 rounded-lg px-3 py-3 text-left text-sm text-foreground-muted transition-[color,background-color] duration-150 ease-out hover:text-foreground not-data-active:hover:bg-fill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-blue data-active:bg-fill-strong data-active:font-medium data-active:text-foreground lg:py-2"
+        className="relative block w-full scroll-my-12 rounded-lg px-3 py-3 text-left text-sm text-foreground-secondary transition-[color,background-color] duration-150 ease-out hover:text-foreground not-data-active:hover:bg-fill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-blue data-active:bg-fill-strong data-active:font-medium data-active:text-foreground lg:py-2"
       >
         <span className="relative block truncate" title={topic.title}>
           {topic.title}
@@ -227,7 +227,7 @@ export default function App() {
           aria-label="Open menu"
           aria-expanded={menuOpen}
           aria-controls="nav-drawer"
-          className="flex size-11 items-center justify-center rounded-lg text-foreground-muted transition-[color,background-color] duration-150 ease-out hover:bg-fill hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-blue"
+          className="flex size-11 items-center justify-center rounded-lg text-foreground-secondary transition-[color,background-color] duration-150 ease-out hover:bg-fill hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-blue"
         >
           <svg
             viewBox="0 0 16 16"

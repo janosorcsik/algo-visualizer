@@ -14,19 +14,13 @@
   --color-surface: var(--bg-elevated);
   --color-foreground: var(--label);
   --color-foreground-secondary: var(--label-secondary);
-  --color-foreground-muted: var(--label-secondary);
   --color-foreground-subtle: var(--label-tertiary);
   --color-foreground-inverted: #ffffff;
-  --color-foreground-inverted-hover: #ffffff;
   --color-fill: var(--fill);
   --color-fill-strong: var(--fill-strong);
-  --color-field: var(--field);
   --color-separator: var(--separator);
   --color-ink: var(--label);
   --color-sys-blue: var(--sys-blue);
-  --color-sys-green: var(--sys-green);
-  --color-sys-orange: var(--sys-orange);
-  --color-sys-red: var(--sys-red);
   --color-success: var(--sys-green);
   --color-warning: var(--sys-orange);
   --color-danger: var(--sys-red);
@@ -37,9 +31,7 @@
 
   /* Neutral ramp for visualizer shapes (light and dark mirrored). */
   --color-tone-100: var(--label);
-  --color-tone-200: var(--label);
   --color-tone-300: var(--label-secondary);
-  --color-tone-400: var(--label-secondary);
   --color-tone-500: var(--label-tertiary);
   --color-tone-600: light-dark(#aeaeb2, #636366);
   --color-tone-700: light-dark(#d1d1d6, #48484a);
@@ -79,7 +71,6 @@
   --label-tertiary: light-dark(rgb(60 60 67 / 0.75), rgb(235 235 245 / 0.6));
   --fill: light-dark(rgb(120 120 128 / 0.12), rgb(120 120 128 / 0.2));
   --fill-strong: light-dark(rgb(120 120 128 / 0.2), rgb(120 120 128 / 0.32));
-  --field: light-dark(#ffffff, #3a3a3c);
   --separator: light-dark(rgb(60 60 67 / 0.2), rgb(150 150 160 / 0.28));
   --sys-blue: light-dark(#007aff, #0a84ff);
   --sys-green: light-dark(#248a3d, #30d158);
@@ -149,10 +140,10 @@ sub {
   color: var(--label-tertiary);
 }
 .token.punctuation {
-  color: var(--color-foreground-muted);
+  color: var(--color-foreground-secondary);
 }
 .token.operator {
-  color: var(--color-foreground-muted);
+  color: var(--color-foreground-secondary);
 }
 .token.keyword {
   color: light-dark(#af52de, #bf5af2);

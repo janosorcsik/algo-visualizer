@@ -34,7 +34,7 @@ export default function HashViz({ step, topic }) {
               animate={{ opacity: 1, transform: "translateY(0px)" }}
               exit={{ opacity: 0, transition: { duration: 0.08 } }}
               transition={{ duration: 0.15, ease: "easeOut" }}
-              className="rounded-lg bg-fill px-3 py-1 text-xs text-tone-200 tabular-nums"
+              className="rounded-lg bg-fill px-3 py-1 text-xs text-tone-100 tabular-nums"
             >
               {hashLine}
             </m.span>
@@ -59,7 +59,7 @@ export default function HashViz({ step, topic }) {
                   "flex size-10 shrink-0 items-center justify-center rounded-lg text-sm tabular-nums transition-colors duration-200",
                   isActive
                     ? "bg-ink/15 text-tone-100 inset-ring-2 inset-ring-ink/40"
-                    : "bg-fill-strong text-tone-400",
+                    : "bg-fill-strong text-tone-300",
                 )}
               >
                 {b}
