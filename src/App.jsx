@@ -131,6 +131,18 @@ export default function App() {
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   useModal(menuOpen, drawerRef, closeMenu);
 
+  // The drawer only exists below the lg breakpoint. Close it when the
+  // viewport grows past that, or it would stay "open" while hidden.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const onChange = () => {
+      if (desktop.matches) setMenuOpen(false);
+    };
+    desktop.addEventListener("change", onChange);
+    return () => desktop.removeEventListener("change", onChange);
+  }, [menuOpen]);
+
   // The hash is the source of truth: links and the palette write to it, and
   // this listener (also fired by back/forward) updates the state.
   useEffect(() => {

@@ -16,12 +16,16 @@ export function useModal(open, ref, onClose) {
     if (!open) return;
     const node = ref.current;
     const previous = document.activeElement;
-    const { overflow } = document.body.style;
-    document.body.style.overflow = "hidden";
+    // Lock the root element: with `overflow-x: clip` on <html>, an overflow
+    // set on <body> no longer reaches the viewport.
+    const root = document.documentElement;
+    const { overflow } = root.style;
+    root.style.overflow = "hidden";
 
-    // Respect autoFocus inside the dialog; otherwise focus its first control.
+    // Respect autoFocus inside the dialog; otherwise focus its first control
+    // (without undoing a scroll position the dialog set up for itself).
     if (node && !node.contains(document.activeElement)) {
-      node.querySelector(FOCUSABLE)?.focus();
+      node.querySelector(FOCUSABLE)?.focus({ preventScroll: true });
     }
 
     const onKey = (e) => {
@@ -50,7 +54,7 @@ export function useModal(open, ref, onClose) {
 
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = overflow;
+      root.style.overflow = overflow;
       // Only restore focus if it is still ours to give back — another dialog
       // opening in the same moment (drawer → palette) keeps its own focus.
       const active = document.activeElement;

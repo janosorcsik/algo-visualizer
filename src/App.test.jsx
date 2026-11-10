@@ -91,14 +91,14 @@ describe("navigation drawer", () => {
     await user.click(menuButton);
     const drawer = await screen.findByRole("dialog", { name: "Navigation" });
     expect(drawer.contains(document.activeElement)).toBe(true);
-    expect(document.body.style.overflow).toBe("hidden");
+    expect(document.documentElement.style.overflow).toBe("hidden");
 
     await user.keyboard("{Shift>}{Tab}{/Shift}");
     expect(drawer.contains(document.activeElement)).toBe(true);
 
     await user.keyboard("{Escape}");
     expect(document.activeElement).toBe(menuButton);
-    expect(document.body.style.overflow).toBe("");
+    expect(document.documentElement.style.overflow).toBe("");
   });
 });
 
