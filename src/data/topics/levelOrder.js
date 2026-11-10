@@ -38,13 +38,15 @@ const CHILDREN = {
   13: [null, null],
 };
 
+const ROOT = "8";
+
 function generateSteps() {
   const steps = [];
   const nodeState = {};
   const edgeState = {};
   const levels = [];
-  let queue = ["8"];
-  nodeState["8"] = "frontier";
+  let queue = [ROOT];
+  nodeState[ROOT] = "frontier";
 
   const fmtLevels = () =>
     levels.length > 0
@@ -64,7 +66,7 @@ function generateSteps() {
   };
 
   snap(
-    "BFS starts: the root (8) is added to the queue. We proceed level by level.",
+    `BFS starts: the root (${ROOT}) is added to the queue. We proceed level by level.`,
   );
 
   while (queue.length > 0) {

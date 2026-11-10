@@ -132,10 +132,18 @@ function generateSteps() {
     );
   }
 
+  // Longest prefixes that at least two words have in common.
+  const prefixes = Object.keys(NODE_OF_PREFIX);
+  const users = (p) => WORDS.filter((w) => w.startsWith(p)).length;
+  const shared = prefixes.filter(
+    (p) =>
+      users(p) > 1 &&
+      !prefixes.some((q) => q !== p && q.startsWith(p) && users(q) > 1),
+  );
   snap(
     null,
     0,
-    `Trie complete: ${WORDS.length} words, shared prefixes (te, in) stored only once.`,
+    `Trie complete: ${WORDS.length} words, shared prefixes (${shared.join(", ")}) stored only once.`,
   );
   return steps;
 }
@@ -222,7 +230,7 @@ public class Trie {
     public void Insert(string word) {
         Node node = root;
         foreach (char ch in word) {
-            if (!node.Children.TryGetValue(ch, out Node next)) {
+            if (!node.Children.TryGetValue(ch, out Node? next)) {
                 next = new Node(); // new node if not present yet
                 node.Children[ch] = next;
             }
@@ -232,14 +240,14 @@ public class Trie {
     }
 
     public bool Search(string word) {
-        Node node = Walk(word);
+        Node? node = Walk(word);
         return node != null && node.IsEnd; // full word required
     }
 
     public bool StartsWith(string prefix) => Walk(prefix) != null;
 
-    private Node Walk(string s) {
-        Node node = root;
+    private Node? Walk(string s) {
+        Node? node = root;
         foreach (char ch in s) {
             if (!node.Children.TryGetValue(ch, out node)) return null;
         }

@@ -155,7 +155,7 @@ export default {
   description: [
     "A <b>minimum spanning tree (MST)</b> connects all V nodes with exactly V−1 edges of minimum total weight. Kruskal's algorithm is greedy on edges: sort every edge by weight, then take them cheapest-first. Accept an edge if it connects two different components, and reject it if its endpoints are already connected (it would close a cycle).",
     "The component check is exactly what <b>union-find</b> is built for: <code>find(a) === find(b)</code> means the edge would create a cycle; otherwise <code>union(a, b)</code> merges the two trees. The greedy choice is safe by the cut property: the cheapest edge crossing any cut between components always belongs to some MST. You can stop early once V−1 edges are accepted.",
-    '<b>When to use?</b> Kruskal shines on sparse graphs and when edges are given as a list (e.g. "connect all points at minimum cost"). Pitfalls: forgetting the V−1 early exit, and using it on a disconnected graph, where no spanning tree exists (you end with fewer than V−1 edges; check for it!). For dense graphs given as an adjacency matrix, Prim\'s O(V²) variant can be faster.',
+    '<b>When to use?</b> Kruskal shines on sparse graphs and when edges are given as a list (e.g. "connect all points at minimum cost"). Pitfall: a disconnected graph has no spanning tree (you end with fewer than V−1 edges; check for it!). For dense graphs given as an adjacency matrix, Prim\'s O(V²) variant can be faster.',
   ],
   code: {
     javascript: `
@@ -178,23 +178,23 @@ function kruskal(n, edges) {
   };
 
   edges.sort((a, b) => a[2] - b[2]); // cheapest edges first
-  let total = 0, used = 0;
   const mst = [];
+  let total = 0;
 
   for (const [u, v, w] of edges) {
     if (union(u, v)) {
-      total += w;
       mst.push([u, v, w]);
-      if (++used === n - 1) break; // early exit: tree complete
+      total += w;
+      if (mst.length === n - 1) break; // early exit: tree complete
     }
   }
-  // used < n - 1 => the graph is disconnected, no spanning tree
-  return used === n - 1 ? { total, mst } : null;
+  // fewer than n - 1 edges => the graph is disconnected, no spanning tree
+  return mst.length === n - 1 ? { mst, total } : null;
 }
 `,
     csharp: `
-private int[] parent;
-private int[] rank;
+private int[] parent = [];
+private int[] rank = [];
 
 private int Find(int x) {
     // path compression
@@ -211,22 +211,24 @@ private bool Union(int a, int b) {
     return true;
 }
 
-// returns -1 if the graph is disconnected
-public int Kruskal(int n, int[][] edges) {
+// returns null if the graph is disconnected
+public (List<int[]> Mst, int Total)? Kruskal(int n, int[][] edges) {
     parent = new int[n];
     rank = new int[n];
     for (int i = 0; i < n; i++) parent[i] = i;
 
     Array.Sort(edges, (a, b) => a[2] - b[2]); // cheapest first
-    int total = 0, used = 0;
+    var mst = new List<int[]>();
+    int total = 0;
 
     foreach (var e in edges) {
         if (Union(e[0], e[1])) {
+            mst.Add(e);
             total += e[2];
-            if (++used == n - 1) break; // early exit: tree complete
+            if (mst.Count == n - 1) break; // early exit: tree complete
         }
     }
-    return used == n - 1 ? total : -1;
+    return mst.Count == n - 1 ? (mst, total) : null;
 }
 `,
     go: `
@@ -266,27 +268,26 @@ func (d *dsu) union(a, b int) bool {
     return true
 }
 
-// returns -1 if the graph is disconnected
-func kruskal(n int, edges [][3]int) int {
+// ok is false if the graph is disconnected
+func kruskal(n int, edges [][3]int) (mst [][3]int, total int, ok bool) {
     sort.Slice(edges, func(i, j int) bool {
         return edges[i][2] < edges[j][2] // cheapest first
     })
 
     d := newDSU(n)
-    total, used := 0, 0
     for _, e := range edges {
         if d.union(e[0], e[1]) {
+            mst = append(mst, e)
             total += e[2]
-            used++
-            if used == n-1 {
+            if len(mst) == n-1 {
                 break // early exit: tree complete
             }
         }
     }
-    if used != n-1 {
-        return -1
+    if len(mst) != n-1 {
+        return nil, 0, false
     }
-    return total
+    return mst, total, true
 }
 `,
   },

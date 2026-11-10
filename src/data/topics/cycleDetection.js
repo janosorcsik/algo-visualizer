@@ -77,6 +77,9 @@ function generateSteps() {
         snap(
           `Edge ${u}→${v} points to a GRAY node → BACK EDGE! ${v} is still on the recursion path, so ${cycle.join(" → ")} is a directed cycle.`,
         );
+        snap(
+          "The code samples return true right here. The demo finishes the traversal anyway, to show how edges into BLACK nodes are handled.",
+        );
         // restore path coloring so the traversal can be finished for the demo
         for (const id of stack) nodeState[id] = "frontier";
         nodeState[u] = "frontier";
@@ -145,8 +148,8 @@ export default {
   graph: GRAPH,
   description: [
     "In a directed graph, a cycle exists exactly when DFS finds a <b>back edge</b>: an edge pointing to a node that is still on the current recursion path. We track this with three colors: WHITE = unvisited, GRAY = entered but not finished (on the recursion stack), BLACK = fully explored.",
-    "An edge into a <b>GRAY</b> node closes a cycle, but an edge into a BLACK node does not, because that path was already fully explored without finding a way back. This is why a simple visited set is not enough for directed graphs: it cannot tell gray from black. To report the cycle itself, keep the explicit path stack and slice it from the gray node you hit.",
-    "<b>When to use?</b> Dependency checking is the classic case: course prerequisites (LeetCode 207/210), build systems, deadlock detection. A topological order exists ⟺ there is no cycle. Pitfalls: for undirected graphs use a different rule (a visited neighbor that is not the parent, or union-find), and remember to start DFS from every white node, since the graph may be disconnected.",
+    "An edge into a <b>GRAY</b> node closes a cycle, but an edge into a BLACK node does not, because that path was already fully explored without finding a way back. This is why a simple visited set is not enough for directed graphs: it cannot tell gray from black. To report the cycle itself, keep the explicit path stack and slice it from the gray node you hit. <b>Topological Sort (Kahn)</b> detects cycles without DFS coloring: it repeatedly removes nodes with in-degree 0, and a cycle exists if some nodes are never removed.",
+    "<b>When to use?</b> Dependency checking is the classic case: course prerequisites (LeetCode 207), build systems, deadlock detection. A topological order exists ⟺ there is no cycle. Pitfalls: for undirected graphs use a different rule (a visited neighbor that is not the parent, or union-find), and remember to start DFS from every white node, since the graph may be disconnected.",
   ],
   code: {
     javascript: `
@@ -178,8 +181,8 @@ function hasCycle(n, edges) {
 `,
     csharp: `
 private const int White = 0, Gray = 1, Black = 2;
-private List<int>[] adj;
-private int[] color;
+private List<int>[] adj = [];
+private int[] color = [];
 
 public bool HasCycle(int n, int[][] edges) {
     adj = new List<int>[n];
@@ -254,10 +257,10 @@ func hasCycle(n int, edges [][2]int) bool {
       url: "https://leetcode.com/problems/course-schedule/",
     },
     {
-      num: 210,
-      title: "Course Schedule II",
+      num: 457,
+      title: "Circular Array Loop",
       diff: "medium",
-      url: "https://leetcode.com/problems/course-schedule-ii/",
+      url: "https://leetcode.com/problems/circular-array-loop/",
     },
     {
       num: 802,
@@ -266,10 +269,10 @@ func hasCycle(n int, edges [][2]int) bool {
       url: "https://leetcode.com/problems/find-eventual-safe-states/",
     },
     {
-      num: 684,
-      title: "Redundant Connection",
+      num: 1059,
+      title: "All Paths from Source Lead to Destination (premium)",
       diff: "medium",
-      url: "https://leetcode.com/problems/redundant-connection/",
+      url: "https://leetcode.com/problems/all-paths-from-source-lead-to-destination/",
     },
     {
       num: 2360,

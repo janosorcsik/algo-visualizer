@@ -1,6 +1,6 @@
 const INSERTS = [5, 15, 1, 3, 8, 12];
 
-// Two 7-node heap clusters side by side: max-heap (left) holds the SMALLER
+// Two 5-node heap clusters side by side: max-heap (left) holds the SMALLER
 // half, min-heap (right) holds the LARGER half of the stream.
 const GRAPH = {
   width: 560,
@@ -31,10 +31,43 @@ const GRAPH = {
 
 function generateSteps() {
   const steps = [];
-  // small: max-heap (kept sorted descending → root = max).
-  // large: min-heap (kept sorted ascending  → root = min).
+  // small: max-heap, large: min-heap. Real array heaps, same as the code,
+  // so the trees and the array chips match what the samples produce.
   const small = [];
   const large = [];
+  const desc = (a, b) => b - a;
+  const asc = (a, b) => a - b;
+
+  const push = (heap, compare, val) => {
+    heap.push(val);
+    let i = heap.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (compare(heap[i], heap[p]) >= 0) break;
+      [heap[i], heap[p]] = [heap[p], heap[i]];
+      i = p;
+    }
+  };
+
+  const pop = (heap, compare) => {
+    const top = heap[0];
+    const last = heap.pop();
+    if (heap.length) {
+      heap[0] = last;
+      let i = 0;
+      while (true) {
+        const l = 2 * i + 1;
+        const r = l + 1;
+        let best = i;
+        if (l < heap.length && compare(heap[l], heap[best]) < 0) best = l;
+        if (r < heap.length && compare(heap[r], heap[best]) < 0) best = r;
+        if (best === i) break;
+        [heap[i], heap[best]] = [heap[best], heap[i]];
+        i = best;
+      }
+    }
+    return top;
+  };
 
   const median = () => {
     if (!small.length && !large.length) return "–";
@@ -90,8 +123,7 @@ function generateSteps() {
     // Decide which heap the new value belongs to.
     const toSmall = !small.length || v <= small[0];
     if (toSmall) {
-      small.push(v);
-      small.sort((a, b) => b - a);
+      push(small, desc, v);
       snap({
         current: `L${small.indexOf(v)}`,
         message:
@@ -100,8 +132,7 @@ function generateSteps() {
             : `Insert ${v}: it is ≤ the max-heap root (${small[0]}), so it goes to the SMALL half.`,
       });
     } else {
-      large.push(v);
-      large.sort((a, b) => a - b);
+      push(large, asc, v);
       snap({
         current: `R${large.indexOf(v)}`,
         message: `Insert ${v}: it is greater than the max-heap root (${small[0]}), so it goes to the LARGE half.`,
@@ -110,17 +141,15 @@ function generateSteps() {
 
     // Rebalance: sizes may differ by at most 1.
     if (small.length > large.length + 1) {
-      const moved = small.shift();
-      large.push(moved);
-      large.sort((a, b) => a - b);
+      const moved = pop(small, desc);
+      push(large, asc, moved);
       snap({
         current: `R${large.indexOf(moved)}`,
         message: `Rebalance: the small half has 2 more elements, so move its max (${moved}) over to the large half. Median: ${median()}.`,
       });
     } else if (large.length > small.length + 1) {
-      const moved = large.shift();
-      small.push(moved);
-      small.sort((a, b) => b - a);
+      const moved = pop(large, asc);
+      push(small, desc, moved);
       snap({
         current: `L${small.indexOf(moved)}`,
         message: `Rebalance: the large half has 2 more elements, so move its min (${moved}) over to the small half. Median: ${median()}.`,
@@ -255,60 +284,56 @@ public class MedianFinder {
 }
 `,
     go: `
-package main
-
-import (
-	"container/heap"
-	"fmt"
-)
+import "container/heap"
 
 type MinHeap []int
 
-func (h MinHeap) Len() int            { return len(h) }
-func (h MinHeap) Less(i, j int) bool  { return h[i] < h[j] }
-func (h MinHeap) Swap(i, j int)       { h[i], h[j] = h[j], h[i] }
-func (h *MinHeap) Push(x any)         { *h = append(*h, x.(int)) }
-func (h *MinHeap) Pop() any           { old := *h; v := old[len(old)-1]; *h = old[:len(old)-1]; return v }
+func (h MinHeap) Len() int           { return len(h) }
+func (h MinHeap) Less(i, j int) bool { return h[i] < h[j] }
+func (h MinHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *MinHeap) Push(x any)        { *h = append(*h, x.(int)) }
+func (h *MinHeap) Pop() any {
+    old := *h
+    v := old[len(old)-1]
+    *h = old[:len(old)-1]
+    return v
+}
 
 type MaxHeap struct{ MinHeap }
 
 func (h MaxHeap) Less(i, j int) bool { return h.MinHeap[i] > h.MinHeap[j] }
 
 type MedianFinder struct {
-	small *MaxHeap // smaller half
-	large *MinHeap // larger half
+    small *MaxHeap // smaller half
+    large *MinHeap // larger half
+}
+
+func NewMedianFinder() *MedianFinder {
+    return &MedianFinder{small: &MaxHeap{}, large: &MinHeap{}}
 }
 
 func (m *MedianFinder) AddNum(num int) {
-	if m.small.Len() == 0 || num <= m.small.MinHeap[0] {
-		heap.Push(m.small, num)
-	} else {
-		heap.Push(m.large, num)
-	}
-	// Rebalance so sizes differ by at most 1.
-	if m.small.Len() > m.large.Len()+1 {
-		heap.Push(m.large, heap.Pop(m.small))
-	} else if m.large.Len() > m.small.Len()+1 {
-		heap.Push(m.small, heap.Pop(m.large))
-	}
+    if m.small.Len() == 0 || num <= m.small.MinHeap[0] {
+        heap.Push(m.small, num)
+    } else {
+        heap.Push(m.large, num)
+    }
+    // Rebalance so sizes differ by at most 1.
+    if m.small.Len() > m.large.Len()+1 {
+        heap.Push(m.large, heap.Pop(m.small))
+    } else if m.large.Len() > m.small.Len()+1 {
+        heap.Push(m.small, heap.Pop(m.large))
+    }
 }
 
 func (m *MedianFinder) FindMedian() float64 {
-	if m.small.Len() == m.large.Len() {
-		return float64(m.small.MinHeap[0]+(*m.large)[0]) / 2
-	}
-	if m.small.Len() > m.large.Len() {
-		return float64(m.small.MinHeap[0])
-	}
-	return float64((*m.large)[0])
-}
-
-func main() {
-	m := &MedianFinder{small: &MaxHeap{}, large: &MinHeap{}}
-	for _, v := range []int{5, 15, 1, 3, 8, 12} {
-		m.AddNum(v)
-	}
-	fmt.Println(m.FindMedian()) // 6.5
+    if m.small.Len() == m.large.Len() {
+        return float64(m.small.MinHeap[0]+(*m.large)[0]) / 2
+    }
+    if m.small.Len() > m.large.Len() {
+        return float64(m.small.MinHeap[0])
+    }
+    return float64((*m.large)[0])
 }
 `,
   },
@@ -332,10 +357,10 @@ func main() {
       url: "https://leetcode.com/problems/ipo/",
     },
     {
-      num: 1046,
-      title: "Last Stone Weight",
-      diff: "easy",
-      url: "https://leetcode.com/problems/last-stone-weight/",
+      num: 2102,
+      title: "Sequentially Ordinal Rank Tracker",
+      diff: "hard",
+      url: "https://leetcode.com/problems/sequentially-ordinal-rank-tracker/",
     },
   ],
   generateSteps,

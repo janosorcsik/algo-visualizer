@@ -53,17 +53,14 @@ function generateSteps() {
   let pq = [[start, 0]];
   nodeState[start] = "frontier";
 
-  const pqText = () => {
-    const best = {};
-    for (const [id, d] of pq) {
-      if (!finalized.has(id) && (best[id] === undefined || d < best[id]))
-        best[id] = d;
-    }
-    const items = Object.entries(best).sort((a, b) => a[1] - b[1]);
-    return items.length
-      ? items.map(([id, d]) => `${id}:${d}`).join(", ")
+  // every queued entry, stale ones included, exactly as the code keeps them
+  const pqText = () =>
+    pq.length
+      ? [...pq]
+          .sort((a, b) => a[1] - b[1])
+          .map(([id, d]) => `${id}:${d}`)
+          .join(", ")
       : "(empty)";
-  };
 
   const snap = (message) => {
     const labels = {};
@@ -83,7 +80,12 @@ function generateSteps() {
   while (pq.length > 0) {
     pq.sort((a, b) => a[1] - b[1]);
     const [node, d] = pq.shift();
-    if (finalized.has(node)) continue; // stale entry in the queue
+    if (finalized.has(node)) {
+      snap(
+        `Extract ${node} (dist = ${d}): ${node} is already finalized with distance ${dist[node]} → stale entry, skip it.`,
+      );
+      continue;
+    }
     finalized.add(node);
     nodeState[node] = "current";
     snap(
@@ -161,7 +163,7 @@ export default {
   code: {
     javascript: `
 function dijkstra(graph, start) {
-  // graph: node -> [[neighbor, weight], ...]
+  // graph: node -> [[neighbor, weight], ...] (every node has a key)
   const dist = new Map([[start, 0]]);
   const prev = new Map();
   // in production: use a real min-heap; sorted array used here for clarity
@@ -187,10 +189,12 @@ function dijkstra(graph, start) {
 }
 `,
     csharp: `
-public Dictionary<string, int> Dijkstra(
+// graph: node -> (neighbor, weight) list (every node has a key)
+public (Dictionary<string, int> Dist, Dictionary<string, string> Prev) Dijkstra(
     Dictionary<string, List<(string To, int W)>> graph, string start) {
 
     var dist = new Dictionary<string, int> { [start] = 0 };
+    var prev = new Dictionary<string, string>();
     var done = new HashSet<string>();
     // built-in min-heap: priority = distance
     var pq = new PriorityQueue<string, int>();
@@ -204,11 +208,12 @@ public Dictionary<string, int> Dijkstra(
             int nd = dist[node] + w;
             if (!dist.TryGetValue(nb, out int cur) || nd < cur) {
                 dist[nb] = nd; // relaxation
+                prev[nb] = node;
                 pq.Enqueue(nb, nd);
             }
         }
     }
-    return dist;
+    return (dist, prev);
 }
 `,
     go: `
@@ -220,10 +225,10 @@ type item struct {
 }
 type minHeap []item
 
-func (h minHeap) Len() int            { return len(h) }
-func (h minHeap) Less(i, j int) bool  { return h[i].dist < h[j].dist }
-func (h minHeap) Swap(i, j int)       { h[i], h[j] = h[j], h[i] }
-func (h *minHeap) Push(x any)         { *h = append(*h, x.(item)) }
+func (h minHeap) Len() int           { return len(h) }
+func (h minHeap) Less(i, j int) bool { return h[i].dist < h[j].dist }
+func (h minHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *minHeap) Push(x any)        { *h = append(*h, x.(item)) }
 func (h *minHeap) Pop() any {
     old := *h
     it := old[len(old)-1]
@@ -236,8 +241,9 @@ type edge struct {
     w  int
 }
 
-func dijkstra(graph map[string][]edge, start string) map[string]int {
+func dijkstra(graph map[string][]edge, start string) (map[string]int, map[string]string) {
     dist := map[string]int{start: 0}
+    prev := map[string]string{}
     done := map[string]bool{}
     pq := &minHeap{{start, 0}}
 
@@ -252,11 +258,12 @@ func dijkstra(graph map[string][]edge, start string) map[string]int {
             nd := cur.dist + e.w
             if old, ok := dist[e.to]; !ok || nd < old {
                 dist[e.to] = nd // relaxation
+                prev[e.to] = cur.node
                 heap.Push(pq, item{e.to, nd})
             }
         }
     }
-    return dist
+    return dist, prev
 }
 `,
   },

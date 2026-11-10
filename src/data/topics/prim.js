@@ -27,6 +27,7 @@ function generateSteps() {
   const steps = [];
   const inTree = new Set();
   const treeEdges = [];
+  const start = "A";
   let weight = 0;
 
   const frontierEdges = () =>
@@ -87,13 +88,13 @@ function generateSteps() {
   };
 
   snap(
-    "Prim's algorithm grows the MST from a single node. Start from A. Every edge crossing the tree boundary is a frontier edge.",
+    `Prim's algorithm grows the MST from a single node. Start from ${start}. Every edge crossing the tree boundary is a frontier edge.`,
   );
 
-  inTree.add("A");
+  inTree.add(start);
   snap(
-    "A joins the tree. Frontier edges: everything that connects A to the outside. Always pick the cheapest one.",
-    "A",
+    `${start} joins the tree. Frontier edges: everything that connects ${start} to the outside. Always pick the cheapest one.`,
+    start,
   );
 
   while (treeEdges.length < Object.keys(GRAPH.nodes).length - 1) {
@@ -177,6 +178,7 @@ function primMST(nodes, edges, start) {
         if (!inTree.has(nb) && (!best || w < best[2])) best = [node, nb, w];
       }
     }
+    if (!best) return null; // disconnected: no spanning tree
     const [a, b, w] = best;
     inTree.add(b);
     mst.push([a, b, w]);
@@ -185,10 +187,15 @@ function primMST(nodes, edges, start) {
   return { mst, total };
 }
 
-primMST(["A","B","C","D","E","F"], edges, "A"); // total: 17
+const edges = [
+  ["A", "B", 4], ["A", "D", 3], ["A", "E", 8], ["B", "C", 6],
+  ["B", "E", 2], ["C", "F", 5], ["D", "E", 1], ["E", "F", 7],
+];
+primMST(["A", "B", "C", "D", "E", "F"], edges, "A"); // { mst: [5 edges], total: 17 }
 `,
     csharp: `
-public (List<(string, string, int)> Mst, int Total) PrimMST(
+// returns null if the graph is disconnected
+public (List<(string, string, int)> Mst, int Total)? PrimMST(
     List<string> nodes, List<(string A, string B, int W)> edges, string start) {
     var adj = nodes.ToDictionary(n => n, _ => new List<(string, int)>());
     foreach (var (a, b, w) in edges) {
@@ -211,61 +218,69 @@ public (List<(string, string, int)> Mst, int Total) PrimMST(
         foreach (var (nb, w) in adj[e.To])
             if (!inTree.Contains(nb)) pq.Enqueue((e.To, nb, w), w);
     }
-    return (mst, total);
+    return inTree.Count < nodes.Count ? null : (mst, total);
 }
+
+// edges: A–B 4, A–D 3, A–E 8, B–C 6, B–E 2, C–F 5, D–E 1, E–F 7
+// PrimMST(["A", "B", "C", "D", "E", "F"], edges, "A") → (Mst: [5 edges], Total: 17)
 `,
     go: `
-package main
+import "container/heap"
 
-import (
-	"container/heap"
-	"fmt"
-)
+type edge struct {
+    from, to string
+    w        int
+}
 
-type edge struct{ from, to string; w int }
 type pq []edge
 
-func (p pq) Len() int            { return len(p) }
-func (p pq) Less(i, j int) bool  { return p[i].w < p[j].w }
-func (p pq) Swap(i, j int)       { p[i], p[j] = p[j], p[i] }
-func (p *pq) Push(x any)         { *p = append(*p, x.(edge)) }
-func (p *pq) Pop() any           { old := *p; e := old[len(old)-1]; *p = old[:len(old)-1]; return e }
-
-func primMST(adj map[string][]edge, start string, n int) int {
-	inTree := map[string]bool{start: true}
-	total := 0
-	q := &pq{}
-	for _, e := range adj[start] {
-		heap.Push(q, e)
-	}
-
-	for len(inTree) < n && q.Len() > 0 {
-		e := heap.Pop(q).(edge)
-		if inTree[e.to] {
-			continue // stale entry
-		}
-		inTree[e.to] = true
-		total += e.w
-		for _, next := range adj[e.to] {
-			if !inTree[next.to] {
-				heap.Push(q, next)
-			}
-		}
-	}
-	return total
+func (p pq) Len() int           { return len(p) }
+func (p pq) Less(i, j int) bool { return p[i].w < p[j].w }
+func (p pq) Swap(i, j int)      { p[i], p[j] = p[j], p[i] }
+func (p *pq) Push(x any)        { *p = append(*p, x.(edge)) }
+func (p *pq) Pop() any {
+    old := *p
+    e := old[len(old)-1]
+    *p = old[:len(old)-1]
+    return e
 }
 
-func main() {
-	adj := map[string][]edge{
-		"A": {{"A", "B", 4}, {"A", "D", 3}, {"A", "E", 8}},
-		"B": {{"B", "A", 4}, {"B", "C", 6}, {"B", "E", 2}},
-		"C": {{"C", "B", 6}, {"C", "F", 5}},
-		"D": {{"D", "A", 3}, {"D", "E", 1}},
-		"E": {{"E", "A", 8}, {"E", "B", 2}, {"E", "D", 1}, {"E", "F", 7}},
-		"F": {{"F", "C", 5}, {"F", "E", 7}},
-	}
-	fmt.Println(primMST(adj, "A", 6)) // 17
+// ok is false if the graph is disconnected
+func primMST(nodes []string, edges []edge, start string) (mst []edge, total int, ok bool) {
+    adj := map[string][]edge{}
+    for _, e := range edges {
+        adj[e.from] = append(adj[e.from], e)
+        adj[e.to] = append(adj[e.to], edge{e.to, e.from, e.w})
+    }
+
+    inTree := map[string]bool{start: true}
+    q := &pq{}
+    for _, e := range adj[start] {
+        heap.Push(q, e)
+    }
+
+    for len(inTree) < len(nodes) && q.Len() > 0 {
+        e := heap.Pop(q).(edge)
+        if inTree[e.to] {
+            continue // stale entry
+        }
+        inTree[e.to] = true
+        mst = append(mst, e)
+        total += e.w
+        for _, next := range adj[e.to] {
+            if !inTree[next.to] {
+                heap.Push(q, next)
+            }
+        }
+    }
+    if len(inTree) < len(nodes) {
+        return nil, 0, false
+    }
+    return mst, total, true
 }
+
+// edges: A–B 4, A–D 3, A–E 8, B–C 6, B–E 2, C–F 5, D–E 1, E–F 7
+// primMST([]string{"A", "B", "C", "D", "E", "F"}, edges, "A") → mst: [5 edges], total: 17, ok: true
 `,
   },
   leetcode: [
@@ -282,10 +297,10 @@ func main() {
       url: "https://leetcode.com/problems/find-critical-and-pseudo-critical-edges-in-minimum-spanning-tree/",
     },
     {
-      num: 684,
-      title: "Redundant Connection",
+      num: 1135,
+      title: "Connecting Cities With Minimum Cost (premium)",
       diff: "medium",
-      url: "https://leetcode.com/problems/redundant-connection/",
+      url: "https://leetcode.com/problems/connecting-cities-with-minimum-cost/",
     },
   ],
   generateSteps,

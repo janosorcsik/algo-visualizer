@@ -66,13 +66,14 @@ export default {
   ],
   viz: "graph",
   description: [
-    "DFS goes <b>as deep as possible</b> along a branch, only backtracking when it hits a dead end. Its natural implementation uses recursion (the call stack holds the path), but it can also be written with an explicit stack.",
+    "DFS goes <b>as deep as possible</b> along a branch, only backtracking when it hits a dead end. Its natural implementation uses recursion (the call stack holds the path), but it can also be written with an explicit stack. That variant has its own topic, <b>Iterative DFS (Stack)</b>: the same visit order, with the recursion replaced by a stack you manage yourself.",
     "Its total cost is the same as BFS, <b>O(V+E)</b>, but it is suited to different tasks: connected components, cycle detection, topological sorting, and all <i>backtracking</i> problems (permutations, constrained path finding).",
     '<b>Tip:</b> the "modify → recurse → undo" pattern is essential: whatever you change before the recursive call, symmetrically undo it afterward. By storing predecessor nodes, the path can be reconstructed here too (though it is not necessarily the shortest!).',
   ],
   code: {
     javascript: `
 function dfs(graph, start) {
+  // graph: node -> neighbor list (every node has a key)
   const visited = new Set();
   const order = [];
 
@@ -92,6 +93,7 @@ function dfs(graph, start) {
 private readonly HashSet<string> _visited = new();
 private readonly List<string> _order = new();
 
+// graph: node -> neighbor list (every node has a key)
 public List<string> Dfs(
     Dictionary<string, List<string>> graph, string start) {
     Visit(graph, start);

@@ -56,12 +56,29 @@ function generateSteps() {
     });
   };
 
-  snap("Initially every node is its own set: parent[x] = x, 8 components.");
+  // find that also shows which nodes path compression re-attached
+  const compress = (n) => {
+    const path = [];
+    for (let c = n; parent[c] !== c; c = parent[c]) path.push(c);
+    const root = find(n);
+    const moved = path.slice(0, -1);
+    if (moved.length > 0) {
+      snap(
+        `Path compression: find(${n}) walked ${[...path, root].join(" → ")}, so ${moved.join(", ")} now ${moved.length > 1 ? "point" : "points"} directly at the root ${root}.`,
+      );
+    }
+    return root;
+  };
+
+  snap(
+    `Initially every node is its own set: parent[x] = x, ${components} components.`,
+  );
 
   const unions = [
     ["A", "B"],
     ["C", "D"],
     ["B", "C"],
+    ["A", "D"],
     ["E", "F"],
     ["G", "H"],
     ["F", "G"],
@@ -76,17 +93,16 @@ function generateSteps() {
     nodeState[rb] = "current";
     snap(`union(${a}, ${b}): find(${a}) = ${ra}, find(${b}) = ${rb}.`);
 
-    if (ra === rb) {
-      nodeState[ra] = prevA ?? "visited";
+    // find with path compression, then union by rank
+    let x = compress(a);
+    let y = compress(b);
+    if (x === y) {
+      nodeState[x] = prevA ?? "visited";
       snap(
-        `${a} and ${b} share the same root (${ra}) → already in the same set, nothing to do.`,
+        `${a} and ${b} share the same root (${x}) → already in the same set, nothing to do.`,
       );
       continue;
     }
-
-    // actual union by rank (find with path compression)
-    let x = find(a);
-    let y = find(b);
     if (rank[x] < rank[y]) [x, y] = [y, x];
     parent[y] = x;
     if (rank[x] === rank[y]) rank[x]++;
@@ -103,7 +119,11 @@ function generateSteps() {
   }
 
   for (const id of nodes) nodeState[id] = "done";
-  snap("All nodes in one set: 1 component. The DSU forest is fully assembled.");
+  snap(
+    components === 1
+      ? "All nodes in one set: 1 component. The DSU forest is fully assembled."
+      : `All unions done: ${components} components remain.`,
+  );
   return steps;
 }
 

@@ -11,7 +11,7 @@ const GRAPH = {
   },
   // relaxation order = list order; the negative edge is deliberately last,
   // so its improvement only propagates in the NEXT round
-  edges: [
+  edges: /** @type {[string, string, number][]} */ ([
     ["S", "A", 4],
     ["S", "B", 5],
     ["A", "C", 3],
@@ -20,7 +20,7 @@ const GRAPH = {
     ["C", "E", 2],
     ["D", "E", 3],
     ["B", "A", -2],
-  ],
+  ]),
   width: 560,
   height: 320,
   directed: true,
@@ -82,8 +82,9 @@ function generateSteps() {
         edgeState[`${u}-${v}`] = "active";
         const prevNodeSt = nodeState[v];
         nodeState[v] = "frontier";
+        const sum = w < 0 ? `− ${-w}` : `+ ${w}`;
         snap(
-          `Relax ${u}→${v} (w=${w}): dist[${u}] + ${w} = ${dist[v]} improves dist[${v}]. Update and remember prev[${v}] = ${u}.`,
+          `Relax ${u}→${v} (w=${String(w).replace("-", "−")}): dist[${u}] ${sum} = ${dist[v]} improves dist[${v}]. Update and remember prev[${v}] = ${u}.`,
         );
         edgeState[`${u}-${v}`] = "used";
         nodeState[v] = prevNodeSt === "done" ? "done" : "visited";
@@ -107,17 +108,22 @@ function generateSteps() {
   snap(
     negCycle
       ? "Extra check pass: a distance still improves → a NEGATIVE CYCLE is reachable, shortest paths are undefined!"
-      : "Extra check pass: no edge improves any distance → no negative cycle reachable from S. Distances are final.",
+      : `Extra check pass: no edge improves any distance → no negative cycle reachable from ${start}. Distances are final.`,
   );
 
   // reconstruct and highlight the S→E shortest path
   const path = [];
   for (let at = target; at !== undefined; at = prev[at]) path.unshift(at);
   for (const id of path) nodeState[id] = "done";
-  for (let i = 0; i + 1 < path.length; i++)
-    edgeState[`${path[i]}-${path[i + 1]}`] = "done";
+  const negative = [];
+  for (let i = 0; i + 1 < path.length; i++) {
+    const [a, b] = [path[i], path[i + 1]];
+    edgeState[`${a}-${b}`] = "done";
+    const w = dist[b] - dist[a];
+    if (w < 0) negative.push(`${a}→${b} (−${-w})`);
+  }
   snap(
-    `Done! Shortest path: ${path.join(" → ")}, total cost ${dist[target]}. It goes through the negative edge B→A (−2)!`,
+    `Done! Shortest path: ${path.join(" → ")}, total cost ${dist[target]}.${negative.length > 0 ? ` It goes through the negative edge ${negative.join(", ")}!` : ""}`,
   );
 
   return steps;
@@ -152,7 +158,7 @@ export default {
     javascript: `
 function bellmanFord(n, edges, start) {
   // edges: array of [u, v, w] (directed)
-  const dist = new Array(n).fill(Infinity);
+  const dist = new Array(n).fill(Infinity); // Infinity = unreachable
   dist[start] = 0;
 
   // relax every edge, up to V-1 rounds
@@ -177,8 +183,9 @@ function bellmanFord(n, edges, start) {
 }
 `,
     csharp: `
-// returns null if a negative cycle is reachable from start
-public long[] BellmanFord(int n, int[][] edges, int start) {
+// returns null if a negative cycle is reachable from start;
+// unreachable nodes keep long.MaxValue
+public long[]? BellmanFord(int n, int[][] edges, int start) {
     var dist = new long[n];
     Array.Fill(dist, long.MaxValue);
     dist[start] = 0;
@@ -208,9 +215,10 @@ public long[] BellmanFord(int n, int[][] edges, int start) {
     go: `
 import "math"
 
-// returns (dist, true), or (nil, false) if a negative cycle is reachable
+// returns (dist, true), or (nil, false) if a negative cycle is reachable;
+// unreachable nodes keep math.MaxInt
 func bellmanFord(n int, edges [][3]int, start int) ([]int, bool) {
-    const inf = math.MaxInt32
+    const inf = math.MaxInt
     dist := make([]int, n)
     for i := range dist {
         dist[i] = inf
@@ -268,12 +276,6 @@ func bellmanFord(n int, edges [][3]int, start int) ([]int, bool) {
       title: "Path with Maximum Probability",
       diff: "medium",
       url: "https://leetcode.com/problems/path-with-maximum-probability/",
-    },
-    {
-      num: 1928,
-      title: "Minimum Cost to Reach Destination in Time",
-      diff: "hard",
-      url: "https://leetcode.com/problems/minimum-cost-to-reach-destination-in-time/",
     },
   ],
   generateSteps,

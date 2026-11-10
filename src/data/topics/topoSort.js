@@ -28,7 +28,7 @@ function generateSteps() {
   const steps = [];
   const nodes = Object.keys(GRAPH.nodes);
 
-  // Build adjacency list and in-degree (indegree)
+  // Build the adjacency list and the in-degrees
   const adj = {};
   const indeg = {};
   for (const id of nodes) {
@@ -127,7 +127,7 @@ export default {
   description: [
     '<b>Topological sort</b> lists the nodes of a directed acyclic graph (DAG) so that every edge points "left to right": if there is an edge <code>u → v</code>, then <code>u</code> appears before <code>v</code>. A typical model: courses and their prerequisites.',
     `<b>Kahn's algorithm</b> is built on in-degrees: we compute how many edges point to each node, then place the nodes with in-degree 0 into a queue. When we dequeue a node, we "remove" its outgoing edges: neighbors' in-degrees decrease, and any that reach 0 join the queue.`,
-    "<b>Cycle detection for free:</b> if the resulting order is shorter than the number of nodes (<code>order.length &lt; V</code>), the graph contains a cycle, because nodes inside the cycle never reach in-degree 0. Course Schedule problems are built on this check.",
+    "<b>Cycle detection for free:</b> if the resulting order is shorter than the number of nodes (<code>order.length &lt; V</code>), the graph contains a cycle, because nodes inside the cycle never reach in-degree 0. Course Schedule problems are built on this check. <b>Cycle Detection (DFS)</b> answers the same question with white/gray/black DFS coloring instead of in-degrees, and can also report the cycle itself.",
   ],
   code: {
     javascript: `
@@ -158,7 +158,7 @@ function topoSort(n, edges) {
 }
 `,
     csharp: `
-public int[] TopoSort(int n, int[][] edges) {
+public int[]? TopoSort(int n, int[][] edges) {
     var adj = new List<int>[n];
     var indeg = new int[n];
     for (int i = 0; i < n; i++) adj[i] = new List<int>();
@@ -223,16 +223,16 @@ func topoSort(n int, edges [][]int) []int {
   },
   leetcode: [
     {
-      num: 207,
-      title: "Course Schedule",
-      diff: "medium",
-      url: "https://leetcode.com/problems/course-schedule/",
-    },
-    {
       num: 210,
       title: "Course Schedule II",
       diff: "medium",
       url: "https://leetcode.com/problems/course-schedule-ii/",
+    },
+    {
+      num: 2115,
+      title: "Find All Possible Recipes from Given Supplies",
+      diff: "medium",
+      url: "https://leetcode.com/problems/find-all-possible-recipes-from-given-supplies/",
     },
     {
       num: 269,
@@ -247,10 +247,10 @@ func topoSort(n int, edges [][]int) []int {
       url: "https://leetcode.com/problems/minimum-height-trees/",
     },
     {
-      num: 802,
-      title: "Find Eventual Safe States",
-      diff: "medium",
-      url: "https://leetcode.com/problems/find-eventual-safe-states/",
+      num: 2050,
+      title: "Parallel Courses III",
+      diff: "hard",
+      url: "https://leetcode.com/problems/parallel-courses-iii/",
     },
     {
       num: 444,

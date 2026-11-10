@@ -113,6 +113,8 @@ export default {
 const DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 
 function numIslands(grid) {
+  // grid: rows of '1' (land) and '0' (water) characters
+  if (grid.length === 0) return 0;
   const R = grid.length, C = grid[0].length;
   const visited = new Set();
   let islands = 0;
@@ -149,6 +151,7 @@ private static readonly int[][] Dirs = {
 };
 
 public int NumIslands(char[][] grid) {
+    if (grid.Length == 0) return 0;
     int R = grid.Length, C = grid[0].Length, islands = 0;
     var visited = new bool[R, C];
 
@@ -183,6 +186,9 @@ public int NumIslands(char[][] grid) {
 var dirs = [4][2]int{{-1, 0}, {1, 0}, {0, -1}, {0, 1}}
 
 func numIslands(grid [][]byte) int {
+    if len(grid) == 0 {
+        return 0
+    }
     R, C := len(grid), len(grid[0])
     visited := make([][]bool, R)
     for i := range visited {

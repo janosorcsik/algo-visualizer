@@ -8,7 +8,8 @@ function generateSteps() {
   const visited = new Set();
   const order = [];
   // Explicit stack of [node, from] pairs — this replaces the call stack.
-  const stack = [["A", null]];
+  const start = "A";
+  const stack = [[start, null]];
 
   const stackStr = () => `[${stack.map(([n]) => n).join(", ")}] ← top`;
 
@@ -25,7 +26,7 @@ function generateSteps() {
   };
 
   snap(
-    "Iterative DFS: instead of recursion we use an explicit stack. Push the start node A.",
+    `Iterative DFS: instead of recursion we use an explicit stack. Push the start node ${start}.`,
   );
 
   while (stack.length) {
@@ -90,7 +91,7 @@ export default {
   viz: "graph",
   graph: GRAPH,
   description: [
-    "<b>Iterative DFS</b> does exactly what recursive DFS does, but replaces the call stack with an explicit stack data structure: pop a node, visit it, push its unvisited neighbors.",
+    "<b>Iterative DFS</b> does exactly what recursive DFS does, but replaces the call stack with an explicit stack data structure: pop a node, visit it, push its unvisited neighbors. The recursive form is covered in <b>Depth-First Search (DFS)</b>: the visit order is the same, only the bookkeeping moves from the call stack into a stack you manage yourself.",
     "Why bother? Deep graphs can blow the call stack with recursion (stack overflow), while an explicit stack lives on the heap. It also makes the traversal state <i>visible and pausable</i>, which is handy for step-by-step processing.",
     "One subtlety: a node can be pushed <i>multiple times</i> before it is visited (from different neighbors). That is why we check <code>visited</code> on <b>pop</b> and skip stale entries. To match the recursive visit order, neighbors are pushed in <i>reverse</i> sorted order so the smallest is popped first.",
   ],
@@ -116,6 +117,11 @@ function dfsIterative(adj, start) {
   return order;
 }
 
+const adj = {
+  A: ["B", "C"], B: ["A", "D", "E"], C: ["A", "E", "F"],
+  D: ["B", "G"], E: ["B", "C", "G", "H"], F: ["C", "H"],
+  G: ["D", "E", "H"], H: ["E", "F", "G"],
+};
 dfsIterative(adj, "A"); // ["A", "B", "D", "G", "E", "C", "F", "H"]
 `,
     csharp: `
@@ -138,53 +144,46 @@ public List<string> DfsIterative(Dictionary<string, List<string>> adj, string st
     }
     return order;
 }
+
+// adj: edges A–B, A–C, B–D, B–E, C–E, C–F, D–G, E–G, E–H, F–H, G–H (neighbors sorted)
+// DfsIterative(adj, "A") → ["A", "B", "D", "G", "E", "C", "F", "H"]
 `,
     go: `
-package main
-
-import "fmt"
-
 func dfsIterative(adj map[string][]string, start string) []string {
-	visited := map[string]bool{}
-	order := []string{}
-	stack := []string{start}
+    visited := map[string]bool{}
+    order := []string{}
+    stack := []string{start}
 
-	for len(stack) > 0 {
-		node := stack[len(stack)-1]
-		stack = stack[:len(stack)-1] // pop
-		if visited[node] {
-			continue // stale entry — skip
-		}
+    for len(stack) > 0 {
+        node := stack[len(stack)-1]
+        stack = stack[:len(stack)-1] // pop
+        if visited[node] {
+            continue // stale entry — skip
+        }
 
-		visited[node] = true
-		order = append(order, node)
+        visited[node] = true
+        order = append(order, node)
 
-		// Reverse order so the smallest neighbor is popped first.
-		for i := len(adj[node]) - 1; i >= 0; i-- {
-			if !visited[adj[node][i]] {
-				stack = append(stack, adj[node][i])
-			}
-		}
-	}
-	return order
+        // Reverse order so the smallest neighbor is popped first.
+        for i := len(adj[node]) - 1; i >= 0; i-- {
+            if !visited[adj[node][i]] {
+                stack = append(stack, adj[node][i])
+            }
+        }
+    }
+    return order
 }
 
-func main() {
-	adj := map[string][]string{
-		"A": {"B", "C"}, "B": {"A", "D", "E"}, "C": {"A", "E", "F"},
-		"D": {"B", "G"}, "E": {"B", "C", "G", "H"}, "F": {"C", "H"},
-		"G": {"D", "E", "H"}, "H": {"E", "F", "G"},
-	}
-	fmt.Println(dfsIterative(adj, "A")) // [A B D G E C F H]
-}
+// adj: edges A–B, A–C, B–D, B–E, C–E, C–F, D–G, E–G, E–H, F–H, G–H (neighbors sorted)
+// dfsIterative(adj, "A") → ["A", "B", "D", "G", "E", "C", "F", "H"]
 `,
   },
   leetcode: [
     {
-      num: 200,
-      title: "Number of Islands",
+      num: 841,
+      title: "Keys and Rooms",
       diff: "medium",
-      url: "https://leetcode.com/problems/number-of-islands/",
+      url: "https://leetcode.com/problems/keys-and-rooms/",
     },
     {
       num: 695,
@@ -193,16 +192,16 @@ func main() {
       url: "https://leetcode.com/problems/max-area-of-island/",
     },
     {
-      num: 133,
-      title: "Clone Graph",
-      diff: "medium",
-      url: "https://leetcode.com/problems/clone-graph/",
+      num: 1971,
+      title: "Find if Path Exists in Graph",
+      diff: "easy",
+      url: "https://leetcode.com/problems/find-if-path-exists-in-graph/",
     },
     {
-      num: 417,
-      title: "Pacific Atlantic Water Flow",
+      num: 173,
+      title: "Binary Search Tree Iterator",
       diff: "medium",
-      url: "https://leetcode.com/problems/pacific-atlantic-water-flow/",
+      url: "https://leetcode.com/problems/binary-search-tree-iterator/",
     },
   ],
   generateSteps,

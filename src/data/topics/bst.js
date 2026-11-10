@@ -24,6 +24,8 @@ const BST_GRAPH = {
 
 const VALUES = [8, 3, 10, 1, 6, 14, 4];
 const SEARCH_TARGET = 6;
+// Must be a node with two children: that is the case the demo walks through.
+const DELETE_TARGET = 3;
 
 function generateSteps() {
   const steps = [];
@@ -56,7 +58,7 @@ function generateSteps() {
 
   snap(
     "—",
-    "Empty BST. Inserting in order: 8, 3, 10, 1, 6, 14, 4. Smaller goes left, larger goes right.",
+    `Empty BST. Inserting in order: ${VALUES.join(", ")}. Smaller goes left, larger goes right.`,
   );
 
   // Insertions: walk down until an empty slot is found.
@@ -99,15 +101,17 @@ function generateSteps() {
     }
   }
 
-  // Search: search(6) — halving at each level.
+  // Search: halving at each level.
   let cur = root;
+  const searchPath = [];
   for (;;) {
     const id = String(cur);
+    searchPath.push(cur);
     if (cur === SEARCH_TARGET) {
       nodeState[id] = "done";
       snap(
         `search(${SEARCH_TARGET})`,
-        `${SEARCH_TARGET} = ${cur}: found! Path: 8 → 3 → 6.`,
+        `${SEARCH_TARGET} = ${cur}: found! Path: ${searchPath.join(" → ")}.`,
       );
       break;
     }
@@ -129,50 +133,87 @@ function generateSteps() {
     if (nodeState[id] !== "hidden") nodeState[id] = "visited";
   }
 
-  // Delete: delete(3) — the trickiest case: the node has two children.
-  nodeState["8"] = "current";
-  snap("delete(3)", "delete(3): find the node first. 3 < 8 → going left.");
-  nodeState["8"] = "visited";
+  // Delete — the trickiest case: the node has two children.
+  const del = DELETE_TARGET;
+  const delOp = `delete(${del})`;
+  let parent = null;
+  cur = root;
+  while (cur !== del) {
+    const goLeft = del < cur;
+    nodeState[String(cur)] = "current";
+    if (parent !== null) edgeState[`${parent}-${cur}`] = "active";
+    snap(
+      delOp,
+      `${parent === null ? `${delOp}: find the node first. ` : ""}${del} ${goLeft ? "<" : ">"} ${cur} → going ${goLeft ? "left" : "right"}.`,
+    );
+    nodeState[String(cur)] = "visited";
+    parent = cur;
+    cur = goLeft ? tree[cur].left : tree[cur].right;
+  }
 
-  nodeState["3"] = "current";
-  edgeState["8-3"] = "active";
+  const { left, right } = tree[del];
+  nodeState[String(del)] = "current";
+  if (parent !== null) edgeState[`${parent}-${del}`] = "active";
   snap(
-    "delete(3)",
-    "Found 3, but it has two children (1 and 6), so it cannot simply be unlinked.",
+    delOp,
+    `Found ${del}, but it has two children (${left} and ${right}), so it cannot simply be unlinked.`,
   );
 
-  nodeState["3"] = "bad";
-  nodeState["6"] = "current";
-  edgeState["3-6"] = "active";
+  nodeState[String(del)] = "bad";
+  nodeState[String(right)] = "current";
+  edgeState[`${del}-${right}`] = "active";
   snap(
-    "delete(3)",
-    "Inorder successor = the minimum of the right subtree: step right to 6…",
+    delOp,
+    `Inorder successor = the minimum of the right subtree: step right to ${right}…`,
   );
 
-  nodeState["6"] = "frontier";
-  nodeState["4"] = "current";
-  edgeState["6-4"] = "active";
+  let succ = right;
+  let succParent = del;
+  while (tree[succ].left !== null) {
+    nodeState[String(succ)] = "frontier";
+    edgeState[`${succ}-${tree[succ].left}`] = "active";
+    succParent = succ;
+    succ = tree[succ].left;
+  }
+  nodeState[String(succ)] = "current";
   snap(
-    "delete(3)",
-    "…then left as far as possible: 4 has no left child → the successor is 4.",
+    delOp,
+    `…then left as far as possible: ${succ} has no left child → the successor is ${succ}.`,
   );
 
-  nodeValues["3"] = "4";
-  nodeState["3"] = "done";
-  nodeState["6"] = "visited";
-  nodeState["4"] = "bad";
+  // The successor has no left child, but it may still have a right one.
+  const succRight = tree[succ].right;
+  const succKind = succRight === null ? "leaf" : "node";
+  nodeValues[String(del)] = String(succ);
+  nodeState[String(del)] = "done";
+  for (let n = right; n !== succ; n = tree[n].left) {
+    nodeState[String(n)] = "visited";
+  }
+  nodeState[String(succ)] = "bad";
   snap(
-    "delete(3)",
-    "Copy the successor's value into the node (3 → 4). Now the leaf 4 is a duplicate.",
+    delOp,
+    `Copy the successor's value into the node (${del} → ${succ}). Now the ${succKind} ${succ} is a duplicate.`,
   );
 
-  nodeState["4"] = "hidden";
-  edges = edges.filter(([a, b]) => !(a === "6" && b === "4"));
-  edgeState["8-3"] = "used";
-  edgeState["3-6"] = "used";
+  nodeState[String(succ)] = "hidden";
+  edges = edges.filter(
+    ([a, b]) => !(a === String(succParent) && b === String(succ)),
+  );
+  delete edgeState[`${succParent}-${succ}`];
+  if (succRight !== null) {
+    edges = edges.map(([a, b]) =>
+      a === String(succ) ? [String(succParent), b] : [a, b],
+    );
+    delete edgeState[`${succ}-${succRight}`];
+    edgeState[`${succParent}-${succRight}`] = "used";
+  }
+  for (const k of Object.keys(edgeState)) edgeState[k] = "used";
+  const kept = [left, succ, succ === right ? succRight : right].filter(
+    (v) => v !== null,
+  );
   snap(
-    "delete(3)",
-    "Unlink the old leaf 4. The BST property still holds: 1 < 4 < 6.",
+    delOp,
+    `Unlink the old ${succKind} ${succ}${succRight === null ? "" : ` (its right child ${succRight} takes its place)`}. The BST property still holds: ${kept.join(" < ")}.`,
   );
 
   snap(
@@ -241,20 +282,20 @@ public class BSTNode {
     public BSTNode(int val) { Val = val; }
 }
 
-BSTNode? Insert(BSTNode? node, int val) {
+public BSTNode? Insert(BSTNode? node, int val) {
     if (node == null) return new BSTNode(val);
     if (val < node.Val) node.Left  = Insert(node.Left,  val);
     else if (val > node.Val) node.Right = Insert(node.Right, val);
     return node;
 }
 
-bool Search(BSTNode? node, int val) {
+public bool Search(BSTNode? node, int val) {
     if (node == null) return false;
     if (val == node.Val) return true;
     return val < node.Val ? Search(node.Left, val) : Search(node.Right, val);
 }
 
-BSTNode? Delete(BSTNode? node, int val) {
+public BSTNode? Delete(BSTNode? node, int val) {
     if (node == null) return null;
     if (val < node.Val) { node.Left  = Delete(node.Left,  val); return node; }
     if (val > node.Val) { node.Right = Delete(node.Right, val); return node; }
@@ -310,11 +351,17 @@ func deleteNode(node *BSTNode, val int) *BSTNode {
     } else if val > node.Val {
         node.Right = deleteNode(node.Right, val)
     } else {
-        if node.Left == nil  { return node.Right }
-        if node.Right == nil { return node.Left }
+        if node.Left == nil {
+            return node.Right
+        }
+        if node.Right == nil {
+            return node.Left
+        }
         // Replace with the inorder successor (minimum of the right subtree)
         succ := node.Right
-        for succ.Left != nil { succ = succ.Left }
+        for succ.Left != nil {
+            succ = succ.Left
+        }
         node.Val = succ.Val
         node.Right = deleteNode(node.Right, succ.Val)
     }

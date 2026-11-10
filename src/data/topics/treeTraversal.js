@@ -38,6 +38,8 @@ const CHILDREN = {
   13: { l: null, r: null },
 };
 
+const ROOT = "8";
+
 function generateSteps() {
   const steps = [];
   const nodeState = {};
@@ -58,7 +60,7 @@ function generateSteps() {
   };
 
   snap(
-    "Inorder DFS starts from the root (8): left subtree → node → right subtree.",
+    `Inorder DFS starts from the root (${ROOT}): left subtree → node → right subtree.`,
   );
 
   const visit = (id, parent) => {
@@ -79,8 +81,9 @@ function generateSteps() {
     }
 
     if (l) {
+      nodeState[id] = "frontier";
       visit(l, id);
-      nodeState[id] = "visited";
+      nodeState[id] = "current";
       snap(`${id}: left subtree done, now the node itself.`);
     }
 
@@ -94,7 +97,7 @@ function generateSteps() {
     depth--;
   };
 
-  visit("8", null);
+  visit(ROOT, null);
 
   snap(
     `Done! Inorder traversal of a BST yields SORTED order: ${order.join(", ")}.`,

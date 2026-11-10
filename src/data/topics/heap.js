@@ -56,8 +56,7 @@ function generateSteps() {
   const parent = (i) => Math.floor((i - 1) / 2);
 
   snap({
-    message:
-      "Empty min-heap. Insertions incoming: 5, 3, 8, 1, 9, 2, each followed by sift-up.",
+    message: `Empty min-heap. Insertions incoming: ${INSERTS.join(", ")}, each followed by sift-up.`,
   });
 
   for (const value of INSERTS) {
@@ -146,9 +145,9 @@ export default {
   graph: HEAP_GRAPH,
   description: [
     "A <b>min-heap</b> is a complete binary tree satisfying the heap property: every node's value is less than or equal to its children's values. This means the minimum always sits at the root and can be read in <code>O(1)</code>.",
-    "The heap is stored not with pointers but in an <b>array</b>: the parent of element at index <code>i</code> is at <code>(i-1)/2</code> (integer division), and its children are at <code>2i+1</code> and <code>2i+2</code>. Because the tree is complete, there are no gaps in the array. In the visualization, the circles are array indices and the orange labels show values.",
+    "The heap is stored not with pointers but in an <b>array</b>: the parent of element at index <code>i</code> is at <code>(i-1)/2</code> (integer division), and its children are at <code>2i+1</code> and <code>2i+2</code>. Because the tree is complete, there are no gaps in the array. In the visualization, the circles are array indices and the labels below them show values.",
     "<b>Insert:</b> the new element goes to the first free slot, then sift-up swaps it with its parent until it is no longer smaller. Extract-min: the root is removed, the last element takes its place, and sift-down moves it toward the smaller child. Both are <code>O(log n)</code> since we traverse at most the height of the tree.",
-    "Typical use cases: priority queue, top-K problems, merging k sorted lists, running median with two heaps.",
+    "Typical use cases: priority queue, top-K problems, merging k sorted lists, running median with two heaps. The same sift-down also sorts an array in place: see <b>Heap Sort</b>.",
   ],
   code: {
     javascript: `

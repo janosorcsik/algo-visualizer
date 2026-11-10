@@ -90,7 +90,7 @@ export default {
   code: {
     javascript: `
 function bfs(graph, start) {
-  // graph: plain object (adjacency list), node -> neighbor list
+  // graph: plain object (adjacency list), node -> neighbor list (every node has a key)
   const dist = new Map([[start, 0]]);
   const prev = new Map(); // for path reconstruction
   const queue = [start];
@@ -109,10 +109,12 @@ function bfs(graph, start) {
 }
 `,
     csharp: `
-public Dictionary<string, int> Bfs(
+// graph: node -> neighbor list (every node has a key)
+public (Dictionary<string, int> Dist, Dictionary<string, string> Prev) Bfs(
     Dictionary<string, List<string>> graph, string start) {
 
     var dist = new Dictionary<string, int> { [start] = 0 };
+    var prev = new Dictionary<string, string>(); // for path reconstruction
     var queue = new Queue<string>();
     queue.Enqueue(start);
 
@@ -121,16 +123,18 @@ public Dictionary<string, int> Bfs(
         foreach (string nb in graph[node]) {
             if (!dist.ContainsKey(nb)) {
                 dist[nb] = dist[node] + 1;
+                prev[nb] = node;
                 queue.Enqueue(nb);
             }
         }
     }
-    return dist;
+    return (dist, prev);
 }
 `,
     go: `
-func bfs(graph map[string][]string, start string) map[string]int {
+func bfs(graph map[string][]string, start string) (map[string]int, map[string]string) {
     dist := map[string]int{start: 0}
+    prev := map[string]string{} // for path reconstruction
     queue := []string{start}
 
     for len(queue) > 0 {
@@ -139,11 +143,12 @@ func bfs(graph map[string][]string, start string) map[string]int {
         for _, nb := range graph[node] {
             if _, seen := dist[nb]; !seen {
                 dist[nb] = dist[node] + 1
+                prev[nb] = node
                 queue = append(queue, nb)
             }
         }
     }
-    return dist
+    return dist, prev
 }
 `,
   },
