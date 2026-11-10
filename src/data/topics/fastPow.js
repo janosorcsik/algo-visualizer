@@ -1,7 +1,12 @@
 const BASE = 3;
 const EXP = 13; // 13 = 1101₂
-const BITS = [1, 1, 0, 1]; // MSB → LSB, as you would write 1101
-const SUBS = ["2³", "2²", "2¹", "2⁰"]; // weight of each bit position
+const BIN = EXP.toString(2);
+const BITS = [...BIN].map(Number); // MSB → LSB, as you would write 1101
+const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+// pow(3, 13) → "3¹³" (the UI renders the superscript digits as <sup>)
+const pow = (b, e) => b + [...String(e)].map((d) => SUP[d]).join("");
+// Weight of each bit position: 2³, 2², 2¹, 2⁰
+const SUBS = BITS.map((_, i) => pow(2, BITS.length - 1 - i));
 
 function generateSteps() {
   const steps = [];
@@ -11,11 +16,16 @@ function generateSteps() {
 
   const regs = (sBase, sRes, pos) => [
     // base always holds BASE^(2^pos) — the note shows which power it is.
-    { label: "base", value: base, state: sBase, note: `= ${BASE}^${2 ** pos}` },
+    {
+      label: "base",
+      value: base,
+      state: sBase,
+      note: `= ${pow(BASE, 2 ** pos)}`,
+    },
     { label: "result", value: result, state: sRes },
   ];
   const bits = (states) => ({
-    label: "exponent bits (13 = 1101₂)",
+    label: `exponent bits (${EXP} = ${BIN}₂)`,
     values: BITS,
     subs: SUBS,
     states,
@@ -24,8 +34,8 @@ function generateSteps() {
   steps.push({
     registers: regs(undefined, undefined, 0),
     bits: bits({ [BITS.length - 1]: "current" }),
-    equation: `${BASE}^${EXP} = ${BASE}^8 · ${BASE}^4 · ${BASE}^1`,
-    message: `Compute ${BASE}^${EXP}, where ${EXP} = 1101₂. Scan the bits right-to-left: square the base every step, multiply it into the result only when the bit is 1. That takes a handful of multiplies instead of 12.`,
+    equation: `${pow(BASE, EXP)} = ${BITS.flatMap((bit, i) => (bit === 1 ? [pow(BASE, 2 ** (BITS.length - 1 - i))] : [])).join(" · ")}`,
+    message: `Compute ${pow(BASE, EXP)}, where ${EXP} = ${BIN}₂. Scan the bits right-to-left: square the base every step, multiply it into the result only when the bit is 1. That takes a handful of multiplies instead of ${EXP - 1}.`,
   });
 
   for (let i = BITS.length - 1; i >= 0; i--) {
@@ -40,7 +50,7 @@ function generateSteps() {
         registers: regs(undefined, "active", pos),
         bits: bits({ ...done }),
         equation: `result ← ${prev} × ${base} = ${result}`,
-        message: `Bit ${pos} is 1, worth ${BASE}^${2 ** pos} = ${base} → multiply: result ← ${prev} × ${base} = ${result}.`,
+        message: `Bit ${pos} is 1, worth ${pow(BASE, 2 ** pos)} = ${base} → multiply: result ← ${prev} × ${base} = ${result}.`,
       });
       done[i] = "done";
     } else {
@@ -49,27 +59,30 @@ function generateSteps() {
         registers: regs(undefined, undefined, pos),
         bits: bits({ ...done }),
         equation: `bit ${pos} = 0 → skip`,
-        message: `Bit ${pos} is 0 → skip the multiply; ${BASE}^${2 ** pos} is not part of ${EXP}.`,
+        message: `Bit ${pos} is 0 → skip the multiply; ${pow(BASE, 2 ** pos)} is not one of the factors of ${pow(BASE, EXP)}.`,
       });
     }
 
-    if (i > 0) {
-      const prevBase = base;
-      base *= base;
-      steps.push({
-        registers: regs("current", undefined, pos + 1),
-        bits: bits({ ...done, [i - 1]: "current" }),
-        equation: `base ← ${prevBase}² = ${base}`,
-        message: `Square the base for the next bit: ${prevBase} × ${prevBase} = ${base} (that is ${BASE}^${2 ** (pos + 1)}).`,
-      });
-    }
+    const prevBase = base;
+    base *= base;
+    steps.push({
+      registers: regs("current", undefined, pos + 1),
+      bits: bits(i > 0 ? { ...done, [i - 1]: "current" } : { ...done }),
+      equation: `base ← ${prevBase}² = ${base}`,
+      message:
+        i > 0
+          ? `Square the base for the next bit: ${prevBase} × ${prevBase} = ${base} (that is ${pow(BASE, 2 ** (pos + 1))}).`
+          : `The loop still squares the base once more: ${prevBase} × ${prevBase} = ${base} (that is ${pow(BASE, 2 ** (pos + 1))}). No bits are left, so this value is never used.`,
+    });
   }
 
+  const multiplies = BITS.filter((bit) => bit === 1).length;
+  const count = (k, word) => `${k} ${word}${k === 1 ? "" : "s"}`;
   steps.push({
-    registers: regs(undefined, "found", BITS.length - 1),
+    registers: regs(undefined, "found", BITS.length),
     bits: bits({ ...done }),
-    equation: `${BASE}^${EXP} = ${result}`,
-    message: `${BASE}^${EXP} = ${result}, using only 3 squarings and 3 multiplications: O(log n).`,
+    equation: `${pow(BASE, EXP)} = ${result}`,
+    message: `${pow(BASE, EXP)} = ${result}, using only ${count(BITS.length, "squaring")} and ${count(multiplies, "multiplication")}: O(log n).`,
   });
 
   return steps;
@@ -88,7 +101,7 @@ export default {
       space: "O(1)",
     },
     {
-      operation: "Modular power (a^b mod m)",
+      operation: "Modular power (a^(b) mod m)",
       time: "O(log b)",
       space: "O(1)",
     },
@@ -96,12 +109,12 @@ export default {
   viz: "registers",
   description: [
     "<b>Binary exponentiation</b> writes the exponent in base 2: <code>3¹³ = 3^(8+4+1) = 3⁸ · 3⁴ · 3¹</code>. Walking the bits from least significant to most, we keep a running <code>base</code> that is squared every step (<code>3¹ → 3² → 3⁴ → 3⁸</code>) and multiply it into <code>result</code> only where the bit is 1. That is O(log n) multiplications instead of n − 1.",
-    "The iterative loop is the one to memorize: <code>while n &gt; 0: if n &amp; 1 → result *= base; base *= base; n &gt;&gt;= 1</code>. For <b>modular power</b> (the most common contest/interview variant) take <code>% mod</code> after every multiply so values stay small and never overflow.",
-    '<b>Pitfalls:</b> LC 50 allows negative exponents. Compute <code>x^|n|</code> then invert (and beware <code>n = INT_MIN</code>: negate in 64-bit); in C#/Go multiply in <code>long</code>/<code>int64</code> before taking the modulus. When to use? Any "count modulo 10⁹+7" formula with big powers (LC 1922), matrix power for linear recurrences (Fibonacci in O(log n)), repeated-squaring under a modulus (LC 372).',
+    "The iterative loop is the one to memorize: <code>while n &gt; 0: if n &amp; 1 → result *= base; base *= base; n &gt;&gt;= 1</code>. For <b>modular power</b> (the most common contest/interview variant) take <code>% mod</code> after every multiply so values stay below <code>mod²</code>. In JavaScript that needs <code>BigInt</code>; in a 64-bit integer it cannot overflow as long as <code>mod</code> is below about 3·10⁹ (10⁹+7 is fine).",
+    '<b>Pitfalls:</b> LC 50 allows negative exponents. Compute <code>x^(|n|)</code> then invert (and beware <code>n = INT_MIN</code>: negate in 64-bit); in C#/Go multiply in <code>long</code>/<code>int64</code> before taking the modulus. When to use? Any "count modulo 10⁹+7" formula with big powers (LC 1922), matrix power for linear recurrences (Fibonacci in O(log n)), repeated-squaring under a modulus (LC 372).',
   ],
   code: {
     javascript: `
-// Iterative square-and-multiply — O(log n)
+// Iterative square-and-multiply — O(log n); n is a 32-bit integer
 function myPow(x, n) {
   let e = Math.abs(n);
   let base = x;
@@ -115,9 +128,9 @@ function myPow(x, n) {
   return n < 0 ? 1 / result : result;
 }
 
-// Modular version — uses BigInt to avoid integer overflow
+// Modular version (a, b ≥ 0) — uses BigInt to avoid integer overflow
 function powMod(a, b, mod) {
-  let result = 1n;
+  let result = 1n % BigInt(mod);
   let base = BigInt(a) % BigInt(mod);
   let e = BigInt(b);
   while (e > 0n) {
@@ -144,9 +157,9 @@ public double MyPow(double x, int n) {
     return n < 0 ? 1 / result : result;
 }
 
-// Modular version — multiply in long before % to avoid overflow
+// Modular version (a, b ≥ 0; mod < ~3·10⁹) — multiply in long before %
 public long PowMod(long a, long b, long mod) {
-    long result = 1, baseVal = a % mod;
+    long result = 1 % mod, baseVal = a % mod;
     while (b > 0) {
         if ((b & 1) == 1) result = result * baseVal % mod;
         baseVal = baseVal * baseVal % mod;
@@ -154,9 +167,11 @@ public long PowMod(long a, long b, long mod) {
     }
     return result;
 }
+
+// MyPow(3, 13) → 1594323
 `,
     go: `
-// Iterative square-and-multiply — O(log n)
+// Iterative square-and-multiply — O(log n); n is a 32-bit integer
 func myPow(x float64, n int) float64 {
     e := n
     if e < 0 {
@@ -177,9 +192,9 @@ func myPow(x float64, n int) float64 {
     return result
 }
 
-// Modular version — a^b mod m
+// Modular version (a, b ≥ 0; mod < ~3·10⁹) — a^b mod m
 func powMod(a, b, mod int64) int64 {
-    result, base := int64(1), a%mod
+    result, base := 1%mod, a%mod
     for b > 0 {
         if b&1 == 1 {
             result = result * base % mod
@@ -189,6 +204,8 @@ func powMod(a, b, mod int64) int64 {
     }
     return result
 }
+
+// myPow(3, 13) → 1594323
 `,
   },
   leetcode: [

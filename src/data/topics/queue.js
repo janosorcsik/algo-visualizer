@@ -23,21 +23,22 @@ function generateSteps() {
   snap(
     "—",
     {},
-    "Circular buffer (capacity 6): the front and rear pointers wrap around.",
+    `Circular buffer (capacity ${CAP}): the front and rear pointers wrap around.`,
   );
 
   const enqueue = (v) => {
     const at = rear;
-    const wrapped = size > 0 && at < front;
     buffer[at] = v;
     rear = (rear + 1) % CAP;
     size++;
     snap(
       `enqueue('${v}')`,
       { [at]: "current" },
-      wrapped
-        ? `enqueue('${v}'): rear wrapped around: writing to cell ${at}!`
-        : `enqueue('${v}'): writing to cell ${at}, rear → ${rear}.`,
+      rear === 0
+        ? `enqueue('${v}'): writing to cell ${at}, the last one, so rear wraps around → 0!`
+        : at < front
+          ? `enqueue('${v}'): writing to cell ${at}, freed by an earlier dequeue; rear → ${rear}.`
+          : `enqueue('${v}'): writing to cell ${at}, rear → ${rear}.`,
     );
   };
 
@@ -93,7 +94,7 @@ export default {
   ],
   description: [
     "A <b>queue</b> maintains FIFO order: elements enter at the back and leave from the front. This makes it the natural choice for BFS, task scheduling, and any level-by-level processing.",
-    'The visualization shows a <b>circular buffer</b>: the <code>front</code> and <code>rear</code> pointers wrap around the fixed-size array, so after a dequeue no elements need to be shifted. Every operation is O(1). Notice how when inserting G, the rear "wraps around" to cell 0!',
+    'The visualization shows a <b>circular buffer</b>: the <code>front</code> and <code>rear</code> pointers wrap around the fixed-size array, so after a dequeue no elements need to be shifted. Every operation is O(1). Notice how after inserting F the rear "wraps around" to cell 0, so G lands in a cell that an earlier dequeue freed!',
     "In BFS, the queue guarantees that all vertices at distance <i>d</i> from the source are visited before any vertex at distance <i>d</i>+1. This <b>shortest path guarantee</b> follows solely from the FIFO property. With a stack we would get DFS instead.",
     "A <b>deque</b> (double-ended queue) allows O(1) insertion and deletion at both ends, which is needed for the Sliding Window Maximum problem. A common interview variant is the two-stack queue, which gives amortized O(1) dequeue without a linked list.",
   ],
@@ -134,16 +135,16 @@ const q = new CircularQueue(6);
 q.enqueue('A'); q.enqueue('B'); q.enqueue('C'); q.enqueue('D');
 q.dequeue();    q.dequeue();
 q.enqueue('E'); q.enqueue('F'); q.enqueue('G');
-// rear wraps around: 'G' lands at index 0 — no element shifting needed
+// rear wrapped around after 'F': 'G' lands at index 0 — no element shifting needed
 `,
     csharp: `
 // Circular buffer queue — O(1) enqueue and dequeue
 public class CircularQueue {
-    private readonly string[] buf;
+    private readonly string?[] buf;
     private int front, rear, size, k;
 
     public CircularQueue(int k) {
-        buf = new string[k];
+        buf = new string?[k];
         this.k = k;
     }
 
@@ -163,10 +164,16 @@ public class CircularQueue {
         return true;
     }
 
-    public string Peek()    => IsEmpty() ? null : buf[front];
+    public string? Peek()   => IsEmpty() ? null : buf[front];
     public bool IsEmpty()   => size == 0;
     public bool IsFull()    => size == k;
 }
+
+// var q = new CircularQueue(6);
+// q.Enqueue("A"); q.Enqueue("B"); q.Enqueue("C"); q.Enqueue("D");
+// q.Dequeue();    q.Dequeue();
+// q.Enqueue("E"); q.Enqueue("F"); q.Enqueue("G");
+// rear wrapped around after "F": "G" lands at index 0 — no element shifting needed
 `,
     go: `
 // Circular buffer queue — O(1) enqueue and dequeue
@@ -200,12 +207,20 @@ func (q *CircularQueue) Dequeue() bool {
     return true
 }
 
-func (q *CircularQueue) Peek() string { 
-    if q.IsEmpty() { return "" }
+func (q *CircularQueue) Peek() string {
+    if q.IsEmpty() {
+        return ""
+    }
     return q.buf[q.front]
 }
 func (q *CircularQueue) IsEmpty() bool { return q.size == 0 }
 func (q *CircularQueue) IsFull() bool  { return q.size == q.k }
+
+// q := NewCircularQueue(6)
+// q.Enqueue("A"); q.Enqueue("B"); q.Enqueue("C"); q.Enqueue("D")
+// q.Dequeue();    q.Dequeue()
+// q.Enqueue("E"); q.Enqueue("F"); q.Enqueue("G")
+// rear wrapped around after "F": "G" lands at index 0 — no element shifting needed
 `,
   },
   leetcode: [

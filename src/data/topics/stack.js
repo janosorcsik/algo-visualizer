@@ -80,12 +80,13 @@ export default {
     { operation: "Pop", time: "O(1)", space: "O(1)" },
     { operation: "Peek / Top", time: "O(1)", space: "O(1)" },
     { operation: "Search", time: "O(n)", space: "O(1)" },
+    { operation: "Valid Parentheses check", time: "O(n)", space: "O(n)" },
   ],
   viz: "stack",
   description: [
     'A <b>stack</b> is a LIFO data structure: we always access the last inserted element (<code>push</code>, <code>pop</code>, <code>peek</code>, all O(1)). Perfect for any "most recently opened thing" type of problem.',
     "In parentheses matching, every opening bracket is pushed onto the stack; for a closing bracket, the top of the stack must be <i>exactly its matching pair</i>. The string is valid if the stack is empty at the end.",
-    '<b>Useful reformulation:</b> a bracket string can be seen as a "mountain range plot": opening goes up, closing goes down. It is valid if it never goes below 0 and ends at 0. Related pattern: the <i>monotonic stack</i> (Daily Temperatures, Largest Rectangle), where we keep the stack in sorted order using pops.',
+    '<b>Useful reformulation:</b> a string with a <i>single</i> bracket type can be seen as a "mountain range plot": opening goes up, closing goes down. It is valid if it never goes below 0 and ends at 0, so a counter is enough. With several bracket types the height alone is not enough (<code>([)]</code> passes that test but is invalid), which is why the stack has to remember <i>which</i> bracket is open. Related pattern: the <i>monotonic stack</i> (Daily Temperatures, Largest Rectangle), where we keep the stack in sorted order using pops.',
   ],
   code: {
     javascript: `

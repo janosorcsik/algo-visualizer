@@ -60,16 +60,19 @@ function generateSteps() {
         message: `${i} + ${nums[i]} = ${i + nums[i]} does not improve the record (${farthest}).`,
       });
     }
-  }
 
-  steps.push({
-    values: nums,
-    pointers: {},
-    window: [0, n - 1],
-    states: { ...doneUpTo(n - 1), [n - 1]: "found" },
-    aux: [{ label: "farthest reachable", value: farthest }],
-    message: `Done! Every index is reachable, including the last (${n - 1}) → answer: TRUE.`,
-  });
+    if (farthest >= n - 1) {
+      steps.push({
+        values: nums,
+        pointers: {},
+        window: [0, n - 1],
+        states: { ...doneUpTo(i + 1), [n - 1]: "found" },
+        aux: [{ label: "farthest reachable", value: farthest }],
+        message: `Done! farthest ≥ ${n - 1}, so the last index is within reach and we can stop early → answer: TRUE.`,
+      });
+      return steps;
+    }
+  }
 
   return steps;
 }
@@ -87,8 +90,8 @@ export default {
   viz: "array",
   description: [
     "The <b>greedy</b> strategy makes the locally best choice at every step; for problems with the <i>greedy-choice property</i> (like this one), that choice is provably optimal globally as well. For Jump Game it is enough to track a single value: the <code>farthest reachable</code> index.",
-    "Going left to right: if <code>i</code> is beyond the farthest reachable point, we are stuck. Otherwise we update: <code>farthest = max(farthest, i + nums[i])</code>. If we reach the end (or <code>farthest ≥ n−1</code>), the goal is reachable.",
-    '<b>When to use?</b> When the problem asks about "reachability / minimum steps / maximum reach" and maintaining a running extreme value is enough. Jump Game II (45) is the same with layers: the minimum jump count is computed with BFS-like bands.',
+    "Going left to right: if <code>i</code> is beyond the farthest reachable point, we are stuck. Otherwise we update: <code>farthest = max(farthest, i + nums[i])</code>. As soon as <code>farthest ≥ n−1</code>, the last index is reachable and we can stop early.",
+    '<b>When to use?</b> When the problem asks about "reachability / minimum steps / maximum reach" and maintaining a running extreme value is enough. Jump Game II (LC 45) is the same with layers: the minimum jump count is computed with BFS-like bands.',
   ],
   code: {
     javascript: `
@@ -99,6 +102,7 @@ function canJump(nums) {
     // If we can't even reach i, we are stuck.
     if (i > farthest) return false;
     farthest = Math.max(farthest, i + nums[i]);
+    if (farthest >= nums.length - 1) return true; // the end is within reach
   }
   return true;
 }
@@ -111,6 +115,7 @@ public bool CanJump(int[] nums) {
         // If we can't even reach i, we are stuck.
         if (i > farthest) return false;
         farthest = Math.Max(farthest, i + nums[i]);
+        if (farthest >= nums.Length - 1) return true; // the end is within reach
     }
     return true;
 }
@@ -126,6 +131,9 @@ func canJump(nums []int) bool {
         }
         if i+nums[i] > farthest {
             farthest = i + nums[i]
+        }
+        if farthest >= len(nums)-1 {
+            return true // the end is within reach
         }
     }
     return true

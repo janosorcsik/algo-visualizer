@@ -72,13 +72,13 @@ export default {
   complexity: [
     { operation: "Single pass (XOR)", time: "O(n)", space: "O(1)" },
     { operation: "Hash-based counting", time: "O(n)", space: "O(n)" },
-    { operation: "Sort then search", time: "O(n log n)", space: "O(1)" },
+    { operation: "Sort then search", time: "O(n log n)", space: "O(log n)" },
   ],
   viz: "matrix",
   matrixMode: "values",
   description: [
     "The three key properties of <b>XOR</b> (exclusive or): <code>a ⊕ a = 0</code>, <code>a ⊕ 0 = a</code>, and it is commutative + associative, so order does not matter at all. At the bit level, a bit is 1 where the two operands differ.",
-    "If every number in an array appears <b>twice</b> and one appears once, XOR-ing all elements yields exactly the lone number: pairs cancel via <code>a ⊕ a = 0</code>, and only the unique number's bits remain in the accumulator.",
+    "If every number in an array appears <b>twice</b> and one appears once, XOR-ing all elements yields exactly the lone number: pairs cancel via <code>a ⊕ a = 0</code>, and only the unique number's bits remain in the accumulator. (JavaScript's bitwise operators work on 32-bit integers, which covers the input range of LC 136.)",
     "<b>More bit tricks:</b> <code>n &amp; (n-1)</code> clears the lowest set bit (useful for counting bits or testing powers of 2), <code>n &amp; (-n)</code> isolates the lowest set bit, and <code>&lt;&lt;</code>/<code>&gt;&gt;</code> multiply/divide by 2.",
   ],
   code: {

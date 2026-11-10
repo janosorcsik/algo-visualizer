@@ -58,8 +58,8 @@ function generateSteps() {
         [`${i + 1},0`]: "done",
         [`0,${j + 1}`]: "done",
       };
-      // For length ≥ 3 the answer also depends on the inner substring's cell.
-      if (len > 2) cellState[key(i + 1, j - 1)] = "frontier";
+      // For length ≥ 3 with matching ends, the inner substring's cell decides.
+      if (len > 2 && ends) cellState[key(i + 1, j - 1)] = "frontier";
 
       let why;
       if (!ends) why = `ends differ ('${S[i]}' ≠ '${S[j]}') → ✗`;
@@ -80,6 +80,14 @@ function generateSteps() {
   }
 
   const [bi, bj] = best;
+  const bestLen = bj - bi + 1;
+  // Other substrings of the same length that are palindromes too.
+  const ties = [];
+  for (let i = 0; i + bestLen - 1 < n; i++) {
+    if (i !== bi && dp[i][i + bestLen - 1]) {
+      ties.push(`"${S.slice(i, i + bestLen)}"`);
+    }
+  }
   const finalStates = { [key(bi, bj)]: "path" };
   for (let k = bi; k <= bj; k++) {
     finalStates[`0,${k + 1}`] = "done";
@@ -92,7 +100,7 @@ function generateSteps() {
       { label: "longest palindrome", value: `"${S.slice(bi, bj + 1)}"` },
       { label: "range", value: `[${bi}, ${bj}]` },
     ],
-    message: `Done! The longest palindromic substring is "${S.slice(bi, bj + 1)}" (s[${bi}..${bj}], length ${bj - bi + 1}). ("ABA" ties; we keep the first one found.)`,
+    message: `Done! The longest palindromic substring is "${S.slice(bi, bj + 1)}" (s[${bi}..${bj}], length ${bestLen}).${ties.length > 0 ? ` (${ties.join(", ")} ${ties.length === 1 ? "ties" : "tie"}; we keep the first one found.)` : ""}`,
   });
 
   return steps;
@@ -113,7 +121,7 @@ export default {
   matrixMode: "values",
   description: [
     "<b>Interval DP over one string:</b> <code>dp[i][j]</code> is true when the substring <code>s[i..j]</code> is a palindrome. Since <code>i ≤ j</code>, only the upper triangle of the table is used.",
-    "The recurrence peels the palindrome like an onion: <code>s[i..j]</code> is a palindrome iff its two ends match (<code>s[i] == s[j]</code>) and the inside <code>s[i+1..j-1]</code> is a palindrome. That inner cell sits one step <i>down-left</i> diagonally, so we fill the table by increasing substring <b>length</b>, never by rows.",
+    "The recurrence peels the palindrome like an onion: <code>s[i..j]</code> is a palindrome iff its two ends match (<code>s[i] == s[j]</code>) and the inside <code>s[i+1..j-1]</code> is a palindrome. That inner cell sits one step <i>down-left</i> diagonally, so we fill the table by increasing substring <b>length</b>; going row by row from the top would read cells that are not filled yet (bottom-up rows would also work).",
     "Base cases: every 1-character substring is a palindrome (the ✓ diagonal), and a 2-character one is a palindrome iff the two characters are equal.",
     "The DP table costs <code>O(n²)</code> time and space. The <b>expand-around-center</b> trick achieves the same time with O(1) space, and Manacher's algorithm gets it down to O(n). However, the table version generalizes best (e.g. counting palindromic substrings, palindrome partitioning).",
   ],
@@ -122,7 +130,7 @@ export default {
 function longestPalindrome(s) {
   const n = s.length;
   const dp = Array.from({ length: n }, () => new Array(n).fill(false));
-  let start = 0, maxLen = 1;
+  let start = 0, maxLen = Math.min(n, 1);
 
   // Length 1: every character is a palindrome.
   for (let i = 0; i < n; i++) dp[i][i] = true;
@@ -150,7 +158,7 @@ longestPalindrome("BABAD"); // "BAB"
 public string LongestPalindrome(string s) {
     int n = s.Length;
     var dp = new bool[n, n];
-    int start = 0, maxLen = 1;
+    int start = 0, maxLen = Math.Min(n, 1);
 
     // Length 1: every character is a palindrome.
     for (int i = 0; i < n; i++) dp[i, i] = true;
@@ -171,40 +179,36 @@ public string LongestPalindrome(string s) {
     }
     return s.Substring(start, maxLen);
 }
+
+// LongestPalindrome("BABAD") → "BAB"
 `,
     go: `
-package main
-
-import "fmt"
-
 func longestPalindrome(s string) string {
-	n := len(s)
-	dp := make([][]bool, n)
-	for i := range dp {
-		dp[i] = make([]bool, n)
-		dp[i][i] = true // length 1: every character is a palindrome
-	}
-	start, maxLen := 0, 1
+    n := len(s)
+    dp := make([][]bool, n)
+    for i := range dp {
+        dp[i] = make([]bool, n)
+        dp[i][i] = true // length 1: every character is a palindrome
+    }
+    start, maxLen := 0, min(n, 1)
 
-	// Fill by increasing substring length.
-	for length := 2; length <= n; length++ {
-		for i := 0; i+length-1 < n; i++ {
-			j := i + length - 1
-			// Ends must match; for length > 2 the inside must be a palindrome too.
-			if s[i] == s[j] && (length <= 2 || dp[i+1][j-1]) {
-				dp[i][j] = true
-				if length > maxLen {
-					start, maxLen = i, length
-				}
-			}
-		}
-	}
-	return s[start : start+maxLen]
+    // Fill by increasing substring length.
+    for length := 2; length <= n; length++ {
+        for i := 0; i+length-1 < n; i++ {
+            j := i + length - 1
+            // Ends must match; for length > 2 the inside must be a palindrome too.
+            if s[i] == s[j] && (length <= 2 || dp[i+1][j-1]) {
+                dp[i][j] = true
+                if length > maxLen {
+                    start, maxLen = i, length
+                }
+            }
+        }
+    }
+    return s[start : start+maxLen]
 }
 
-func main() {
-	fmt.Println(longestPalindrome("BABAD")) // "BAB"
-}
+// longestPalindrome("BABAD") → "BAB"
 `,
   },
   leetcode: [

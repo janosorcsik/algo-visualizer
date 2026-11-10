@@ -69,10 +69,11 @@ function generateSteps() {
     marked[key(p)] = "done";
   }
 
+  const stop = Math.floor(Math.sqrt(LIMIT)) + 1; // first p with p² > LIMIT
   steps.push({
     grid: GRID,
     cellState: { ...marked },
-    message: `p = 6 → 6² = 36 > ${LIMIT} → stop sieving. Any remaining unmarked number has no prime factor ≤ √${LIMIT}, so it must be prime.`,
+    message: `p = ${stop} → ${stop}² = ${stop * stop} > ${LIMIT} → stop sieving. Any remaining unmarked number has no prime factor ≤ √${LIMIT}, so it must be prime.`,
   });
 
   const primes = GRID.flat().filter((v) => marked[key(v)] !== "visited");
@@ -117,11 +118,12 @@ export default {
   description: [
     'The <b>sieve</b> flips prime testing around: instead of asking "is x prime?" for each x, every prime crosses out its own multiples. Whatever survives is prime. Two classic optimizations: start marking at p² (every smaller multiple <code>k·p</code> with <code>k &lt; p</code> was already killed by a prime factor of <code>k</code>), and stop the outer loop once p² &gt; n, because a composite ≤ n must have a factor ≤ √n.',
     "The total marking work is <code>n/2 + n/3 + n/5 + …</code> over primes, which sums to <b>O(n log log n)</b>. That is almost linear and far faster than testing each number by trial division. The price is an O(n) boolean array, so it pays off when you need many prime queries in a fixed range (precompute once, answer in O(1)).",
-    '<b>When to use?</b> "Count/list primes below n" (LC 204), repeated primality checks in a range (LC 2523), any problem where factor structure up to n matters. Pitfalls: using <code>i ≤ n</code> instead of <code>i·i ≤ n</code> in the outer loop wastes time, but marking from <code>2·p</code> instead of <code>p·p</code> is the real classic slowdown; and don\'t forget that 0 and 1 are not prime.',
+    '<b>When to use?</b> "Count/list primes below n" (LC 204), repeated primality checks in a range (LC 2523), any problem where factor structure up to n matters. Pitfalls: running the outer loop to <code>n</code> instead of <code>√n</code>, or marking from <code>2·p</code> instead of <code>p·p</code>, still works but wastes time (a constant factor); with 32-bit integers <code>p·p</code> can overflow once <code>p</code> passes √n, which is why the C# loop condition multiplies in <code>long</code>; and don\'t forget that 0 and 1 are not prime.',
   ],
   code: {
     javascript: `
 function sieve(n) {
+  if (n < 2) return [];
   const isPrime = new Array(n + 1).fill(true);
   isPrime[0] = isPrime[1] = false;
 
@@ -161,6 +163,8 @@ public List<int> Sieve(int n) {
     }
     return primes;
 }
+
+// Sieve(29) → [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
 `,
     go: `
 func sieve(n int) []int {
@@ -190,6 +194,8 @@ func sieve(n int) []int {
     }
     return primes
 }
+
+// sieve(29) → [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
 `,
   },
   leetcode: [
@@ -212,10 +218,10 @@ func sieve(n int) []int {
       url: "https://leetcode.com/problems/prime-arrangements/",
     },
     {
-      num: 866,
-      title: "Prime Palindrome",
+      num: 2761,
+      title: "Prime Pairs With Target Sum",
       diff: "medium",
-      url: "https://leetcode.com/problems/prime-palindrome/",
+      url: "https://leetcode.com/problems/prime-pairs-with-target-sum/",
     },
   ],
   generateSteps,

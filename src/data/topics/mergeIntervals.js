@@ -79,7 +79,7 @@ export default {
   id: "merge-intervals",
   category: "Array Patterns",
   title: "Merge Intervals",
-  subtitle: "Merge Intervals: merging overlapping segments after sorting",
+  subtitle: "Merging overlapping segments after sorting",
   complexity: [
     { operation: "Sort by start point", time: "O(n log n)", space: "O(log n)" },
     { operation: "Merge pass", time: "O(n)", space: "O(n)" },
@@ -90,7 +90,7 @@ export default {
   description: [
     "The first and most important step of interval merging is <b>sorting by start point</b>. This ensures any overlap can only occur with the immediately preceding (last merged) interval. The example input is already sorted.",
     "Then a single pass: if the current interval's start is <code>≤</code> the last merged interval's end, they <b>overlap</b> → extend the end (<code>max</code>). Otherwise, the current interval is added as a new, separate entry.",
-    '<b>When to use?</b> Calendar/availability, scheduling, "how many rooms are needed" problems. Related patterns: sweep line with event points (253) and intersection of two sorted interval lists with two pointers (986).',
+    '<b>When to use?</b> Calendar/availability, scheduling, "how many rooms are needed" problems. Related patterns: sweep line with event points (LC 253) and intersection of two sorted interval lists with two pointers (LC 986).',
   ],
   code: {
     javascript: `
@@ -113,7 +113,7 @@ function merge(intervals) {
 `,
     csharp: `
 public int[][] Merge(int[][] intervals) {
-    // Sort by start point - without this the pattern doesn't work!
+    // Sort by start point – without this the pattern doesn't work!
     Array.Sort(intervals, (a, b) => a[0].CompareTo(b[0]));
     var merged = new List<int[]>();
 
@@ -122,7 +122,7 @@ public int[][] Merge(int[][] intervals) {
             // Overlap: extend the end.
             merged[^1][1] = Math.Max(merged[^1][1], interval[1]);
         } else {
-            merged.Add(interval);
+            merged.Add(new[] { interval[0], interval[1] });
         }
     }
     return merged.ToArray();
@@ -132,7 +132,7 @@ public int[][] Merge(int[][] intervals) {
 import "sort"
 
 func merge(intervals [][]int) [][]int {
-    // Sort by start point - without this the pattern doesn't work!
+    // Sort by start point – without this the pattern doesn't work!
     sort.Slice(intervals, func(i, j int) bool {
         return intervals[i][0] < intervals[j][0]
     })
@@ -146,7 +146,7 @@ func merge(intervals [][]int) [][]int {
                 merged[n-1][1] = iv[1]
             }
         } else {
-            merged = append(merged, iv)
+            merged = append(merged, []int{iv[0], iv[1]})
         }
     }
     return merged

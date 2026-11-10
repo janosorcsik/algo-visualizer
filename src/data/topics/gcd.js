@@ -49,8 +49,8 @@ function generateSteps() {
   steps.push({
     registers: regs("found", "discarded"),
     equation: `gcd(${A}, ${B}) = ${a}`,
-    aux: [{ label: "lcm", value: `${A}·${B}/${a} = ${(A * B) / a}` }],
-    message: `b = 0 → gcd(${A}, ${B}) = ${a}. Bonus: lcm(${A}, ${B}) = ${A}·${B}/gcd = ${(A * B) / a}.`,
+    aux: [{ label: "lcm", value: `${A}/${a}·${B} = ${(A / a) * B}` }],
+    message: `b = 0 → gcd(${A}, ${B}) = ${a}. Bonus: lcm(${A}, ${B}) = ${A}/gcd·${B} = ${(A / a) * B} (divide first, then multiply).`,
   });
 
   return steps;
@@ -78,7 +78,7 @@ export default {
   description: [
     "The <b>Euclidean algorithm</b> rests on one fact: any common divisor of <code>a</code> and <code>b</code> also divides <code>a mod b</code> (since <code>a − q·b</code> is a combination of both). So <code>gcd(a, b) = gcd(b, a mod b)</code>, and we keep replacing the pair until <code>b = 0</code>. Then <code>a</code> is the answer. The original subtraction version (<code>gcd(a−b, b)</code>) is the same idea but can take O(max(a,b)) steps, for example <code>gcd(10⁹, 1)</code>. The modulo version collapses all those subtractions into one step and runs in O(log min(a,b)).",
     "The <b>LCM</b> comes for free: <code>lcm(a, b) = a / gcd(a, b) · b</code>. Divide <i>before</i> multiplying to avoid overflow in fixed-width integer languages. Also handy: <code>gcd(a, 0) = a</code>, and the gcd of a whole array folds left: <code>gcd(gcd(a, b), c)…</code>",
-    "<b>When to use?</b> Reducing fractions, checking if group sizes share a common factor (LC 914), string periodicity (LC 1071: the answer is the prefix of length <code>gcd(|s|, |t|)</code>), simplifying slopes/ratios. Pitfalls: in C#/Go there is no built-in integer gcd in older versions, so write the 3-line loop; watch negative inputs (take absolute values first); never compute <code>a·b</code> before dividing by the gcd.",
+    "<b>When to use?</b> Reducing fractions, checking if group sizes share a common factor (LC 914), string periodicity (LC 1071: the answer is the prefix of length <code>gcd(|s|, |t|)</code>), simplifying slopes/ratios. Pitfalls: C# and Go have no built-in gcd for plain integers (only <code>BigInteger.GreatestCommonDivisor</code> and <code>big.Int.GCD</code>), so write the 3-line loop; watch negative inputs (take absolute values first); never compute <code>a·b</code> before dividing by the gcd.",
   ],
   code: {
     javascript: `
@@ -90,12 +90,12 @@ function gcd(a, b) {
   return a;
 }
 
-// LCM via GCD — divide first to avoid overflow
+// LCM via GCD (a, b > 0) — divide first to avoid overflow
 function lcm(a, b) {
   return (a / gcd(a, b)) * b;
 }
 
-// Subtraction version (Euclid's original) — slow for skewed inputs
+// Subtraction version (Euclid's original; a, b ≥ 0) — slow for skewed inputs
 function gcdSub(a, b) {
   if (a === 0) return b;
   if (b === 0) return a;
@@ -118,13 +118,24 @@ public int Gcd(int a, int b) {
     return a;
 }
 
-// LCM via GCD — divide first to avoid overflow
+// LCM via GCD (a, b > 0) — divide first to avoid overflow
 public long Lcm(int a, int b) {
     return (long)(a / Gcd(a, b)) * b;
 }
 
-// Recursive one-liner, if you prefer
-public int GcdRec(int a, int b) => b == 0 ? a : GcdRec(b, a % b);
+// Subtraction version (Euclid's original; a, b ≥ 0) — slow for skewed inputs
+public int GcdSub(int a, int b) {
+    if (a == 0) return b;
+    if (b == 0) return a;
+    while (a != b) {
+        if (a > b) a -= b;
+        else b -= a;
+    }
+    return a;
+}
+
+// Gcd(48, 18) → 6
+// Lcm(48, 18) → 144
 `,
     go: `
 // Modulo version — O(log min(a, b))
@@ -135,12 +146,31 @@ func gcd(a, b int) int {
     return a
 }
 
-// LCM via GCD — divide first to avoid overflow
+// LCM via GCD (a, b > 0) — divide first to avoid overflow
 func lcm(a, b int) int {
     return a / gcd(a, b) * b
 }
 
-// gcd(48, 18) == 6, lcm(48, 18) == 144
+// Subtraction version (Euclid's original; a, b ≥ 0) — slow for skewed inputs
+func gcdSub(a, b int) int {
+    if a == 0 {
+        return b
+    }
+    if b == 0 {
+        return a
+    }
+    for a != b {
+        if a > b {
+            a -= b
+        } else {
+            b -= a
+        }
+    }
+    return a
+}
+
+// gcd(48, 18) → 6
+// lcm(48, 18) → 144
 `,
   },
   leetcode: [

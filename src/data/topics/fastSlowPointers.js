@@ -14,7 +14,7 @@ function generateSteps() {
       arrows: Array(n - 1).fill("next"),
       pointers: { slow, fast },
       states: { ...states },
-      aux: [{ label: "steps", value: iter }],
+      aux: [{ label: "rounds", value: iter }],
       message,
     });
   };
@@ -24,20 +24,21 @@ function generateSteps() {
     "Two pointers start from the head: slow moves +1, fast moves +2 nodes per round.",
   );
 
-  // Classic condition: while (fast && fast.next) – on array: fast < n - 1
-  while (fast < n - 1) {
+  // Classic condition: while (fast && fast.next) – on array: fast < n - 1,
+  // and fast becomes null when it steps past the tail (even length)
+  while (fast !== null && fast < n - 1) {
     delete states[slow];
     slow += 1;
-    fast = Math.min(fast + 2, n - 1);
+    fast = fast + 2 < n ? fast + 2 : null;
     iter += 1;
     states[slow] = "curr";
     snap(
-      `Round ${iter}: slow → ${VALUES[slow]} (idx ${slow}), fast → ${VALUES[fast]} (idx ${fast}).`,
+      `Round ${iter}: slow → ${VALUES[slow]} (idx ${slow}), fast → ${fast === null ? "null (past the tail)" : `${VALUES[fast]} (idx ${fast})`}.`,
     );
   }
 
   snap(
-    "fast has reached the end of the list (fast.next = null), so the loop stops.",
+    `fast has reached the end of the list (${fast === null ? "fast" : "fast.next"} = null), so the loop stops.`,
   );
 
   states[slow] = "found";
@@ -53,13 +54,13 @@ export default {
   title: "Fast & Slow Pointers",
   subtitle: "Middle of the Linked List: finding the middle in a single pass",
   complexity: [
+    { operation: "Find middle element", time: "O(n)", space: "O(1)" },
     { operation: "Cycle detection", time: "O(n)", space: "O(1)" },
     { operation: "Cycle start", time: "O(n)", space: "O(1)" },
-    { operation: "Find middle element", time: "O(n)", space: "O(1)" },
   ],
   viz: "linkedlist",
   description: [
-    "The <b>fast/slow pointer</b> technique runs two pointers over the same list at different speeds: <code>slow</code> moves one step and <code>fast</code> moves two steps per round. By the time <code>fast</code> reaches the end of the list, <code>slow</code> is exactly at the middle, without counting the length or making a second pass.",
+    "The <b>fast/slow pointer</b> technique runs two pointers over the same list at different speeds: <code>slow</code> moves one step and <code>fast</code> moves two steps per round. By the time <code>fast</code> reaches the end of the list, <code>slow</code> is at the middle (for an even length, the second of the two middle nodes), without counting the length or making a second pass.",
     'The other main use case is <b>cycle detection (Floyd, "tortoise and hare")</b>: if the list has a loop, the fast pointer never reaches the end but instead catches up to the slow one. If they meet → there is a cycle; if <code>fast</code> reaches <code>null</code> → there is none.',
     'Why are they guaranteed to meet? Inside the cycle, <code>fast</code> reduces the distance between them by <b>1 per round</b> (2 − 1 = 1), so it cannot "jump over" <code>slow</code>. Bonus (LC 142): after they meet, two pointers started from the head and the meeting point will converge exactly at the start of the cycle.',
   ],
@@ -77,7 +78,18 @@ function middleNode(head) {
   return slow; // the middle of the list
 }
 
-// Cycle detection (Floyd): if slow === fast somewhere, there is a cycle.
+// Cycle detection (Floyd): same loop, but slow === fast means a cycle.
+function hasCycle(head) {
+  let slow = head;
+  let fast = head;
+
+  while (fast !== null && fast.next !== null) {
+    slow = slow.next;
+    fast = fast.next.next;
+    if (slow === fast) return true; // fast caught up with slow
+  }
+  return false; // fast reached the end
+}
 `,
     csharp: `
 public ListNode MiddleNode(ListNode head) {
@@ -90,6 +102,19 @@ public ListNode MiddleNode(ListNode head) {
         fast = fast.next.next; // +2 steps
     }
     return slow; // the middle of the list
+}
+
+// Cycle detection (Floyd): same loop, but slow == fast means a cycle.
+public bool HasCycle(ListNode head) {
+    ListNode slow = head;
+    ListNode fast = head;
+
+    while (fast != null && fast.next != null) {
+        slow = slow.next;
+        fast = fast.next.next;
+        if (slow == fast) return true; // fast caught up with slow
+    }
+    return false; // fast reached the end
 }
 `,
     go: `
@@ -107,6 +132,20 @@ func middleNode(head *ListNode) *ListNode {
         fast = fast.Next.Next // +2 steps
     }
     return slow // the middle of the list
+}
+
+// Cycle detection (Floyd): same loop, but slow == fast means a cycle.
+func hasCycle(head *ListNode) bool {
+    slow, fast := head, head
+
+    for fast != nil && fast.Next != nil {
+        slow = slow.Next
+        fast = fast.Next.Next
+        if slow == fast {
+            return true // fast caught up with slow
+        }
+    }
+    return false // fast reached the end
 }
 `,
   },

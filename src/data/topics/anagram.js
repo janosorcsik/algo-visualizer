@@ -27,6 +27,13 @@ function generateSteps() {
     message: `Is "${T}" an anagram of "${S}"? Count the chars of "${S}" UP, then walk "${T}" and count DOWN. Every count must land exactly on 0.`,
   });
 
+  if (S.length !== T.length) {
+    snap({
+      message: `Different lengths (${S.length} vs ${T.length}) → "${T}" cannot be an anagram of "${S}".`,
+    });
+    return steps;
+  }
+
   // Phase 1: count "anagram" up
   for (const ch of S) {
     const b = hash(ch);
@@ -42,7 +49,7 @@ function generateSteps() {
         hashLine: line,
         message:
           i > 0
-            ? `'${ch}' is new, but bucket ${b} is occupied → chain ${ch}:1 after ${chains[b][0].ch}.`
+            ? `'${ch}' is new, but bucket ${b} is occupied → chain ${ch}:1 after ${chains[b][i - 1].ch}.`
             : `'${ch}' is new → insert ${ch}:1 into bucket ${b}.`,
       });
     } else {
@@ -57,7 +64,7 @@ function generateSteps() {
   }
 
   snap({
-    message: `"${S}" counted: a:3, n:1, g:1, r:1, m:1. Now consume with "${T}". Each char must find a POSITIVE count to decrement.`,
+    message: `"${S}" counted: ${render().flat().join(", ")}. Now consume with "${T}". Each char must find a POSITIVE count to decrement.`,
   });
 
   // Phase 2: count "nagaram" down
@@ -65,7 +72,15 @@ function generateSteps() {
     const b = hash(ch);
     const line = hashLineFor(ch);
     const i = chains[b].findIndex((e) => e.ch === ch);
-    // (In the real check: i === -1 or cnt === 0 here would mean "not an anagram".)
+    if (i === -1 || chains[b][i].cnt === 0) {
+      snap({
+        activeBucket: b,
+        states: i === -1 ? {} : { [`${b}-${i}`]: "bad" },
+        hashLine: line,
+        message: `'${ch}' has no count left to decrement → "${T}" is NOT an anagram of "${S}".`,
+      });
+      return steps;
+    }
     chains[b][i].cnt--;
     const cnt = chains[b][i].cnt;
 
@@ -99,7 +114,7 @@ export default {
   id: "valid-anagram",
   category: "Hashing",
   title: "Valid Anagram (Char Count)",
-  subtitle: "One counter up, the other down: all zeros = anagram",
+  subtitle: "Count one string up, the other down: all zeros = anagram",
   viz: "hash",
   buckets: BUCKETS,
   complexity: [
@@ -122,6 +137,7 @@ export default {
   ],
   code: {
     javascript: `
+// Assumes lowercase a–z only (LC 242)
 function isAnagram(s, t) {
   if (s.length !== t.length) return false; // cheap early exit
 
@@ -137,6 +153,7 @@ function isAnagram(s, t) {
 isAnagram("anagram", "nagaram"); // true
 `,
     csharp: `
+// Assumes lowercase a–z only (LC 242)
 public bool IsAnagram(string s, string t) {
     if (s.Length != t.Length) return false; // cheap early exit
 
@@ -147,8 +164,11 @@ public bool IsAnagram(string s, string t) {
     }
     return true; // same length + never negative ⇒ all zeros
 }
+
+// IsAnagram("anagram", "nagaram") → true
 `,
     go: `
+// Assumes lowercase a–z only (LC 242)
 func isAnagram(s string, t string) bool {
     if len(s) != len(t) {
         return false // cheap early exit
@@ -166,6 +186,8 @@ func isAnagram(s string, t string) bool {
     }
     return true // same length + never negative ⇒ all zeros
 }
+
+// isAnagram("anagram", "nagaram") → true
 `,
   },
   leetcode: [
