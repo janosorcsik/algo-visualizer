@@ -7,7 +7,7 @@ interface twice.
 
 The theme in `src/styles.css` is closed. Tailwind's default colors, radii,
 type sizes and weights are reset, so anything not listed here compiles to
-nothing. `src/designSystem.test.js` fails the build when an off-system class
+nothing. `src/designSystem.test.ts` fails the build when an off-system class
 appears.
 
 ## Type
@@ -88,13 +88,13 @@ shadows except the floating palette.
 ## Bands
 
 Player, code, complexity and LeetCode list all use `<Band>` from
-`components/ui.jsx`: full-bleed with a top and bottom separator on mobile,
+`components/ui.tsx`: full-bleed with a top and bottom separator on mobile,
 aligned with the text column on desktop. Content inside a band that should
 line up with body text uses `GUTTER`.
 
 ## Controls
 
-From `components/ui.jsx`. Every hit target is at least 44px tall.
+From `components/ui.tsx`. Every hit target is at least 44px tall.
 
 - `Button variant="primary"`: accent fill. At most one per view, and only
   where the page asks for a decision (error recovery). The player's Play is
@@ -110,21 +110,21 @@ use `focus-visible:-outline-offset-2` to pull it inward.
 
 ## Icons
 
-`<Icon name size>` from `components/Icon.jsx`: 16×16 grid, 1.5px stroke,
+`<Icon name size>` from `components/Icon.tsx`: 16×16 grid, 1.5px stroke,
 round caps, `currentColor`. Sizes are 16 (inline with text) and 20 (in an
 `IconButton`). The set is closed: search, menu, close, chevron-left,
 chevron-right, play, pause, replay. Add a glyph there, never inline.
 
 ## Visualizers
 
-Built from `visualizers/shared.jsx` and `visualizers/grid.js`:
+Built from `visualizers/shared.tsx` and `visualizers/grid.ts`:
 
 - A cell is 44px (`CELL`), or 36px when dense (`DENSE`, matrices and hash
   chips). Cells sit `GAP` (8px) apart, except in the
   matrix grid, whose dense cells sit 4px apart so it reads as one surface.
 - `Group` puts a `Caption` 8px above its contents. Groups sit 24px apart.
 - `Pointers` draws the pointer chips (L, R, slow, fast…) above a row.
-- Cell colors come only from `STATE` in `states.js`: `default`, `marked`,
+- Cell colors come only from `STATE` in `states.ts`: `default`, `marked`,
   `queued`, `current`, `moving`, `done`, `found`, `bad`, `discarded`. Neutral
   looks differ by form, not by shades of gray: resting = outlined, `marked`
   (seen) = solid gray, `queued` (waiting) = dashed. `moving` (two elements

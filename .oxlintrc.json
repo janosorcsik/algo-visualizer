@@ -1,25 +1,30 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "oxc"],
+  "plugins": ["react", "oxc", "typescript"],
   "jsPlugins": ["@shadcn/lint"],
+  "options": {
+    "typeAware": true
+  },
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
   "rules": {
+    // The automatic JSX runtime is on; React never needs to be in scope.
+    "react/react-in-jsx-scope": "off",
+    // Cells, bits and sizers are positional: the index is their identity.
+    "react/no-array-index-key": "off",
+    // Effects return a cleanup on some paths and bail out early on others.
+    "typescript/consistent-return": "off",
+    // Strings are spread on purpose to walk code points (digits, superscripts).
+    "typescript/no-misused-spread": "off",
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }],
+    "typescript/no-floating-promises": "error",
     "shadcn/no-restyle": "error",
     "shadcn/no-raw-colors": "error",
-    "shadcn/no-arbitrary-values": [
-      "error",
-      {
-        "allow": [
-          "transition-[color,background-color,scale]",
-          "transition-[color,background-color]",
-          "transition-[background-color,scale]",
-          "text-[11px]",
-          "[--page-px:--spacing(4)]",
-          "lg:[--page-px:--spacing(10)]"
-        ]
-      }
-    ],
+    "shadcn/no-arbitrary-values": "error",
     "shadcn/no-inline-styles": "error",
     "shadcn/no-unknown-classes": "error",
     "shadcn/require-static-classes": "error"

@@ -9,15 +9,15 @@ npm install
 npm run dev       # http://localhost:5173
 ```
 
-| Script              | What it does                          |
-| ------------------- | ------------------------------------- |
-| `npm run dev`       | Start the dev server                  |
-| `npm run build`     | Production build into `dist/`         |
-| `npm run preview`   | Serve the production build            |
-| `npm test`          | Validate every topic (Vitest)         |
-| `npm run lint`      | Lint with oxlint                      |
-| `npm run typecheck` | Type-check the JS/JSX with TypeScript |
-| `npm run format`    | Format with Prettier                  |
+| Script              | What it does                        |
+| ------------------- | ----------------------------------- |
+| `npm run dev`       | Start the dev server                |
+| `npm run build`     | Type-check, then build into `dist/` |
+| `npm run preview`   | Serve the production build          |
+| `npm test`          | Validate every topic (Vitest)       |
+| `npm run lint`      | Lint with oxlint (type-aware)       |
+| `npm run typecheck` | Type-check with TypeScript          |
+| `npm run format`    | Format with Prettier                |
 
 ## Using the app
 
@@ -29,30 +29,37 @@ npm run dev       # http://localhost:5173
 
 ```
 src/
-  App.jsx                   layout, sidebar, hash routing, topic loading
+  App.tsx                   layout, sidebar, hash routing, topic loading
   components/
-    TopicView.jsx           one topic page
-    Player.jsx              playback controls; picks the visualizer
-    CodeTabs.jsx            syntax-highlighted code (lazy-loaded)
-    CommandPalette.jsx      ⌘K search
-    visualizers/            one component per `viz` type, plus states.js
+    TopicView.tsx           one topic page
+    Player.tsx              playback controls; picks the visualizer
+    CodeTabs.tsx            syntax-highlighted code (lazy-loaded)
+    CommandPalette.tsx      ⌘K search
+    visualizers/            one component per `viz` type, plus states.ts
   data/topics/
-    index.js                sidebar metadata + lazy loaders
-    <topic>.js              one file per topic
-    topics.test.js          checks every topic
+    index.ts                sidebar metadata + lazy loaders
+    <topic>.ts              one file per topic
+    topics.test.ts          checks every topic
   lib/                      small helpers (cn, sup, useModal, …)
+  types.ts                  topic, step and visualizer types
 ```
 
 Topics, visualizers, the code highlighter and the animation engine are all loaded on demand, so the first load stays small.
 
 ## Adding a topic
 
-1. Create `src/data/topics/myTopic.js` that default-exports:
+1. Create `src/data/topics/myTopic.ts` that default-exports a `Topic`:
 
-   ```js
+   ```ts
+   import type { ArrayStep, Topic } from "../../types";
+
+   function generateSteps(): ArrayStep[] {
+     // …
+   }
+
    export default {
      id: "my-topic",
-     category: "Graphs", // must exist in CATEGORY_GROUPS in index.js
+     category: "Graphs", // must exist in CATEGORY_GROUPS in index.ts
      title: "My Topic",
      subtitle: "One-line summary",
      complexity: [{ operation: "Traversal", time: "O(n)", space: "O(1)" }],
@@ -67,11 +74,11 @@ Topics, visualizers, the code highlighter and the animation engine are all loade
          url: "https://leetcode.com/problems/two-sum/",
        },
      ],
-     generateSteps, // () => Step[]; each step needs a `message` plus the fields its visualizer reads
-   };
+     generateSteps, // each step needs a `message` plus the fields its visualizer reads
+   } satisfies Topic;
    ```
 
-2. Register it in `src/data/topics/index.js`: add an entry to `topicsMeta` (with the same `id`, `category` and `title`) and a loader to `topicLoaders`.
-3. Run `npm test`. It checks that the topic is registered and has every field. It also checks that each step has the fields its visualizer needs and only uses states the visualizer knows how to draw (see `components/visualizers/states.js`).
+2. Register it in `src/data/topics/index.ts`: add an entry to `topicsMeta` (with the same `id`, `category` and `title`) and a loader to `topicLoaders`.
+3. Run `npm run typecheck` and `npm test`. `satisfies Topic` makes the compiler check every field, that each step has the fields its visualizer reads, and that it only uses states the visualizer knows how to draw (see `components/visualizers/states.ts`). The tests check that the topic is registered, its content is well-formed, and its steps are deterministic.
 
 `generateSteps` must be deterministic: it runs once per page view and the player steps through the result.
