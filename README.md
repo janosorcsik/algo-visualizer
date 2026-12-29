@@ -1,6 +1,15 @@
 # Algorithm Visualizer
 
-Step-by-step animations of classic algorithms and data structures: sorting, searching, graphs, trees, dynamic programming, backtracking and more. Each topic shows the complexity, a short explanation, an animation you can play or step through, implementations in JavaScript, C# and Go, and related LeetCode problems.
+An interactive study aid for classic algorithms and data structures. It is built for interview prep and for anyone who learns better by watching an algorithm run than by reading about it.
+
+It covers 61 topics, including sorting, searching, two pointers, sliding windows, stacks, linked lists, hashing, trees, heaps, graphs, dynamic programming, backtracking and bit manipulation. Each topic page has:
+
+- **An animation** you can play, pause or step through. Every step explains what just happened.
+- **A short explanation** of the idea, with time and space complexity.
+- **Implementations** in JavaScript, C# and Go.
+- **Related LeetCode problems** to practice on.
+
+It is a static single-page app built with React, TypeScript, Tailwind CSS and Vite. It has no backend.
 
 ## Getting started
 
