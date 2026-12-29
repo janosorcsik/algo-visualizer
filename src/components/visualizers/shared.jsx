@@ -1,5 +1,88 @@
-import { clsx } from "clsx";
+import { m } from "framer-motion";
+import { cn } from "../../lib/cn.js";
 import { sup } from "../../lib/sup.jsx";
+import { SPRING } from "./motion.js";
+import { GAP, cellClass, pointersByIndex } from "./grid.js";
+
+export function Cell({ state, dense, className, children, ...props }) {
+  return (
+    <div className={cn(cellClass(state, { dense }), className)} {...props}>
+      {children}
+    </div>
+  );
+}
+
+// A row of cells under a caption ("Input", "Output", "Stack (3)", …).
+export function Group({ label, className, children }) {
+  return (
+    <div className={cn("flex flex-col items-center gap-2", className)}>
+      {label != null && <Caption>{label}</Caption>}
+      {children}
+    </div>
+  );
+}
+
+export function Caption({ className, children, ...props }) {
+  return (
+    <span
+      className={cn("text-xs text-foreground-subtle", className)}
+      {...props}
+    >
+      {children}
+    </span>
+  );
+}
+
+// Index numbers under a row of cells.
+export function Indices({ n, dense }) {
+  return (
+    <div className="flex" style={{ gap: GAP }}>
+      {Array.from({ length: n }, (_, i) => (
+        <Caption
+          key={i}
+          className={cn("text-center tabular-nums", dense ? "w-9" : "w-11")}
+        >
+          {i}
+        </Caption>
+      ))}
+    </div>
+  );
+}
+
+// A row of pointer chips ("L", "R", "prev"…) above a row of shapes. `x(i)`
+// returns the center of slot i.
+export function Pointers({ pointers, x, width }) {
+  return (
+    <div className="relative h-7" style={{ width }}>
+      {Object.entries(pointersByIndex(pointers)).map(([idx, labels]) => (
+        <m.div
+          // Keyed by the leading pointer so the chip glides (instead of
+          // remounting) when pointers meet or split apart.
+          key={labels[0]}
+          className="absolute top-0 flex flex-col items-center"
+          initial={false}
+          animate={{
+            transform: `translateX(${x(Number(idx))}px) translateX(-50%)`,
+          }}
+          transition={SPRING}
+        >
+          <span className="rounded-sm bg-fill-strong-opaque px-1.5 text-xs leading-4 font-semibold text-foreground">
+            {labels.join("·")}
+          </span>
+          <svg
+            aria-hidden="true"
+            width="10"
+            height="5"
+            viewBox="0 0 10 5"
+            className="mt-px fill-foreground-subtle"
+          >
+            <path d="M0 0h10L5 5Z" />
+          </svg>
+        </m.div>
+      ))}
+    </div>
+  );
+}
 
 // Info chips below a visualization (queue contents, counters, …).
 export function AuxChips({ aux }) {
@@ -9,10 +92,10 @@ export function AuxChips({ aux }) {
       {aux.map((a) => (
         <div
           key={a.label}
-          className="flex items-baseline gap-1.5 rounded-lg bg-fill px-2.5 py-1 text-xs"
+          className="flex items-baseline gap-1.5 rounded-sm bg-fill px-2 py-1 text-xs"
         >
           <span className="text-foreground-subtle">{sup(a.label)}</span>
-          <span className="text-tone-100 tabular-nums">{sup(a.value)}</span>
+          <span className="text-foreground tabular-nums">{sup(a.value)}</span>
         </div>
       ))}
     </div>
@@ -21,26 +104,28 @@ export function AuxChips({ aux }) {
 
 // Small legend row under a viz. Each swatch is drawn the way the shape it
 // explains is drawn: either with the shape's own state classes (`className`)
-// or, for SVG shapes, with its fill (`color`) and outline (`border`);
+// or, for SVG shapes, with its fill (`color`) and outline (`border`, `dashed`);
 // `round` makes it a circle like a graph node.
 export function Legend({ items }) {
   return (
     <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-      {items.map(({ label, className, color, border, round }) => (
+      {items.map(({ label, className, color, border, dashed, round }) => (
         <span
           key={label}
           className="flex items-center gap-1.5 text-xs text-foreground-subtle"
         >
           <span
-            className={clsx(
+            className={cn(
               "inline-block size-3",
-              round ? "rounded-full" : "rounded-sm",
+              round ? "rounded-full" : "rounded-xs",
               className,
             )}
             style={
               color && {
                 background: color,
-                boxShadow: border && `inset 0 0 0 1.5px ${border}`,
+                outline:
+                  border && `1.5px ${dashed ? "dashed" : "solid"} ${border}`,
+                outlineOffset: "-1.5px",
               }
             }
           />

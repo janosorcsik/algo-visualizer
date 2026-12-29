@@ -1,19 +1,14 @@
 import { AnimatePresence, m } from "framer-motion";
-import { SPRING } from "./motion.js";
+import { EXIT, SPRING } from "./motion.js";
 import { cn } from "../../lib/cn.js";
 import { sup } from "../../lib/sup.jsx";
-import { REGISTER_STATE as REG_STATE, BIT_STATE } from "./states.js";
+import { BIT_STATE, REGISTER_STATE, STATE } from "./states.js";
+import { Caption, Group } from "./shared.jsx";
+import { GAP, cellClass } from "./grid.js";
 
 // Named "register" boxes whose values change step by step — for scalar
 // algorithms (GCD, fast exponentiation) where the state is a few variables,
 // not a collection.
-
-const VALUE_STATE = {
-  current: "text-warning-text",
-  active: "text-tone-100",
-  found: "text-success-text",
-  done: "text-success-text",
-};
 
 export default function RegistersViz({ step }) {
   const { registers = [], bits = null, equation = null } = step;
@@ -21,69 +16,52 @@ export default function RegistersViz({ step }) {
   return (
     <div className="flex flex-col items-center gap-6">
       {bits && (
-        <div className="flex flex-col items-center gap-1">
-          <span className="text-xs text-foreground-subtle">
-            {sup(bits.label ?? "bits")}
-          </span>
-          <div className="flex gap-1.5">
+        <Group label={sup(bits.label ?? "bits")}>
+          <div className="flex" style={{ gap: GAP }}>
             {bits.values.map((b, i) => (
-              <div key={i} className="flex flex-col items-center gap-0.5">
+              <div key={i} className="flex flex-col items-center gap-1">
                 <div
-                  className={cn(
-                    "flex size-9 items-center justify-center rounded-lg text-sm tabular-nums transition-colors duration-200",
-                    BIT_STATE[bits.states?.[i]] ??
-                      "bg-fill text-tone-300 inset-ring inset-ring-separator",
-                  )}
+                  className={cellClass(BIT_STATE[bits.states?.[i]], {
+                    dense: true,
+                  })}
                 >
                   {b}
                 </div>
-                {bits.subs && (
-                  <span className="text-xs text-foreground-subtle">
-                    {sup(bits.subs[i])}
-                  </span>
-                )}
+                {bits.subs && <Caption>{sup(bits.subs[i])}</Caption>}
               </div>
             ))}
           </div>
-        </div>
+        </Group>
       )}
 
       <div className="flex items-start gap-4">
         {registers.map((r) => (
-          <div key={r.label} className="flex flex-col items-center gap-1.5">
-            <span className="text-xs text-foreground-subtle">{r.label}</span>
+          <Group key={r.label} label={r.label}>
             <div
               className={cn(
-                "flex min-w-24 items-center justify-center overflow-hidden rounded-xl px-4 py-3.5 transition-[background-color,opacity] duration-200",
-                REG_STATE[r.state] ?? "bg-fill inset-ring inset-ring-separator",
+                "flex min-w-24 items-center justify-center overflow-hidden rounded-md px-4 py-3 transition-[background-color,opacity] duration-200",
+                REGISTER_STATE[r.state] ?? cn(STATE.default, "text-foreground"),
               )}
             >
               <AnimatePresence mode="popLayout" initial={false}>
                 <m.span
                   key={String(r.value)}
-                  initial={{ opacity: 0, transform: "translateY(10px)" }}
+                  initial={{ opacity: 0, transform: "translateY(8px)" }}
                   animate={{ opacity: 1, transform: "translateY(0px)" }}
                   exit={{
                     opacity: 0,
-                    transform: "translateY(-10px)",
-                    transition: { duration: 0.12, ease: "easeOut" },
+                    transform: "translateY(-8px)",
+                    transition: EXIT,
                   }}
                   transition={SPRING}
-                  className={cn(
-                    "text-2xl tabular-nums",
-                    VALUE_STATE[r.state] ?? "text-tone-100",
-                  )}
+                  className="text-3xl tabular-nums"
                 >
                   {r.value}
                 </m.span>
               </AnimatePresence>
             </div>
-            {r.note && (
-              <span className="text-xs text-foreground-subtle">
-                {sup(r.note)}
-              </span>
-            )}
-          </div>
+            {r.note && <Caption>{sup(r.note)}</Caption>}
+          </Group>
         ))}
       </div>
 
@@ -93,14 +71,11 @@ export default function RegistersViz({ step }) {
           {equation && (
             <m.p
               key={equation}
-              initial={{ opacity: 0, transform: "translateY(4px)" }}
-              animate={{ opacity: 1, transform: "translateY(0px)" }}
-              exit={{
-                opacity: 0,
-                transition: { duration: 0.08, ease: "easeOut" },
-              }}
-              transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
-              className="text-sm text-tone-300 tabular-nums"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={EXIT}
+              className="text-sm text-foreground-secondary tabular-nums"
             >
               {sup(equation)}
             </m.p>

@@ -6,6 +6,8 @@ import CommandPalette from "./components/CommandPalette.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import ErrorNotice from "./components/ErrorNotice.jsx";
 import { useModal } from "./lib/useModal.js";
+import Icon from "./components/Icon.jsx";
+import { IconButton, Kbd } from "./components/ui.jsx";
 
 // The active topic lives in the URL hash (#/dijkstra) so it survives a
 // reload, can be shared, and works with the browser's back button.
@@ -48,49 +50,46 @@ function TopicButton({ topic, isActive, onSelect }) {
         onClick={() => onSelect?.(topic.id)}
         aria-current={isActive ? "page" : undefined}
         data-active={isActive || undefined}
-        className="relative block w-full scroll-my-12 rounded-lg px-3 py-3 text-left text-sm text-foreground-secondary transition-[color,background-color] duration-150 ease-out hover:text-foreground not-data-active:hover:bg-fill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-blue data-active:bg-fill-strong data-active:font-medium data-active:text-foreground lg:py-2"
+        className="block w-full scroll-my-12 truncate rounded-md px-3 py-3 text-sm text-foreground-secondary transition-colors hover:text-foreground not-data-active:hover:bg-fill data-active:bg-fill-strong data-active:text-foreground lg:pointer-fine:py-2"
+        title={topic.title}
       >
-        <span className="relative block truncate" title={topic.title}>
-          {topic.title}
-        </span>
+        {topic.title}
       </a>
     </li>
   );
 }
 
-function Sidebar({ activeId, onSelect = undefined, onSearch }) {
+function Sidebar({
+  activeId,
+  onSelect = undefined,
+  onSearch,
+  onClose = undefined,
+}) {
   return (
     <>
-      <header className="px-3">
-        <p className="font-display text-sm font-semibold tracking-tight text-balance text-foreground">
+      <div className="flex h-11 items-center justify-between">
+        <p className="px-3 text-sm font-semibold text-foreground">
           Algorithm Visualizer
         </p>
-        <p className="mt-0.5 text-xs text-foreground-subtle">
-          Step-by-step algorithm animations
-        </p>
-      </header>
+        {onClose && (
+          <IconButton icon="close" label="Close menu" onClick={onClose} />
+        )}
+      </div>
 
       <button
         type="button"
         onClick={onSearch}
-        className="mt-4 flex w-full items-center gap-2 rounded-lg bg-fill px-3 py-2 text-left text-sm text-foreground-subtle inset-ring inset-ring-separator transition-[color,background-color] duration-150 ease-out hover:text-foreground-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-blue active:bg-fill-strong"
+        className="mt-2 flex h-11 w-full items-center gap-2 rounded-md bg-fill px-3 text-left text-sm text-foreground-subtle inset-ring inset-ring-separator transition-colors hover:text-foreground-secondary active:bg-fill-strong"
       >
-        <svg
-          viewBox="0 0 16 16"
-          className="size-3.5 shrink-0 fill-current"
-          aria-hidden="true"
-        >
-          <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a.007.007 0 0 1-.017.016ZM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0Z" />
-        </svg>
-        <span className="flex-1">Search…</span>
-        <kbd className="rounded border border-separator px-1.5 py-0.5 text-xs">
-          {SHORTCUT_HINT}
-        </kbd>
+        <Icon name="search" />
+        <span className="flex-1">Search topics</span>
+        {/* No keyboard to press it on with a touch screen. */}
+        <Kbd className="pointer-coarse:hidden">{SHORTCUT_HINT}</Kbd>
       </button>
 
-      <nav className="mt-5">
+      <nav className="mt-6">
         {groups.map((g, gi) => (
-          <section key={g.group} className={gi > 0 ? "mt-10" : ""}>
+          <section key={g.group} className={gi > 0 ? "mt-8" : ""}>
             <h2 className="px-3 pb-2 text-sm font-semibold text-foreground">
               {g.group}
             </h2>
@@ -99,7 +98,7 @@ function Sidebar({ activeId, onSelect = undefined, onSearch }) {
                 {/* Skip the subheader when the whole group is one category —
                     it would just repeat the group title. */}
                 {g.categories.length > 1 && (
-                  <h3 className="px-3 pt-3 pb-1.5 text-xs text-foreground-subtle">
+                  <h3 className="px-3 pt-3 pb-1 text-xs text-foreground-subtle">
                     {c.category}
                   </h3>
                 )}
@@ -216,33 +215,24 @@ export default function App() {
           e.preventDefault();
           document.getElementById("main")?.focus();
         }}
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-70 focus:rounded-lg focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-foreground-inverted"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-70 focus:rounded-md focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-foreground-inverted"
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-separator bg-surface/90 px-3 py-2 backdrop-blur lg:hidden">
-        <button
-          type="button"
+      <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-separator bg-surface/90 px-2 py-1 backdrop-blur lg:hidden">
+        <IconButton
+          icon="menu"
+          label="Open menu"
           onClick={() => setMenuOpen(true)}
-          aria-label="Open menu"
           aria-expanded={menuOpen}
           aria-controls="nav-drawer"
-          className="flex size-11 items-center justify-center rounded-lg text-foreground-secondary transition-[color,background-color] duration-150 ease-out hover:bg-fill hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-blue"
-        >
-          <svg
-            viewBox="0 0 16 16"
-            className="size-4 fill-current"
-            aria-hidden="true"
-          >
-            <path d="M1 3h14v1.5H1V3Zm0 4.25h14v1.5H1v-1.5Zm0 4.25h14V13H1v-1.5Z" />
-          </svg>
-        </button>
-        <span className="font-display text-sm font-semibold tracking-tight text-foreground">
+        />
+        <span className="text-sm font-semibold text-foreground">
           Algorithm Visualizer
         </span>
       </header>
 
-      <aside className="hidden scrollbar-thin border-r border-separator px-3 py-5 lg:sticky lg:top-0 lg:block lg:h-dvh lg:w-72 lg:shrink-0 lg:overflow-y-auto">
+      <aside className="hidden scrollbar-thin border-r border-separator px-3 py-6 lg:sticky lg:top-0 lg:block lg:h-dvh lg:w-72 lg:shrink-0 lg:overflow-y-auto">
         <Sidebar activeId={activeId} onSearch={() => setPaletteOpen(true)} />
       </aside>
 
@@ -251,7 +241,7 @@ export default function App() {
           <>
             <m.div
               key="backdrop"
-              className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+              className="fixed inset-0 z-40 bg-scrim lg:hidden"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -264,7 +254,7 @@ export default function App() {
               role="dialog"
               aria-modal="true"
               aria-label="Navigation"
-              className="fixed inset-y-0 left-0 z-50 w-72 scrollbar-thin overflow-y-auto border-r border-separator bg-surface/90 px-3 py-5 backdrop-blur lg:hidden"
+              className="fixed inset-y-0 left-0 z-50 w-72 scrollbar-thin overflow-y-auto border-r border-separator bg-surface px-3 py-6 lg:hidden"
               initial={{ transform: "translateX(-100%)" }}
               animate={{ transform: "translateX(0px)" }}
               exit={{ transform: "translateX(-100%)" }}
@@ -273,6 +263,7 @@ export default function App() {
               <Sidebar
                 activeId={activeId}
                 onSelect={closeMenu}
+                onClose={closeMenu}
                 onSearch={() => {
                   setMenuOpen(false);
                   setPaletteOpen(true);
@@ -293,7 +284,7 @@ export default function App() {
       <main
         id="main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-3xl flex-1 px-(--page-px) py-12 outline-none [--page-px:--spacing(4)] lg:[--page-px:--spacing(10)]"
+        className="mx-auto w-full max-w-3xl flex-1 px-(--gutter) py-12 outline-none"
       >
         {loadError ? (
           <ErrorNotice

@@ -1,15 +1,37 @@
 @import "tailwindcss";
 
+/* Design system – see DESIGN.md. The theme is closed on purpose: Tailwind's
+   default palette, radii, type sizes and weights are wiped, so an off-system
+   class (bg-amber-500, rounded-xl, text-2xl, font-bold) simply doesn't exist. */
 @theme {
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue",
-    system-ui, sans-serif;
-  --font-display:
-    -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue",
-    system-ui, sans-serif;
+  --font-*: initial;
+  --font-sans: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
 
-  /* Semantic tokens; the values live in :root and follow the OS theme. */
+  --font-weight-*: initial;
+  --font-weight-normal: 400;
+  --font-weight-semibold: 600;
+
+  /* Four steps: caption 13, UI 15, body 17, page title 34. */
+  --text-*: initial;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: calc(1.125 / 0.8125);
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: calc(1.25 / 0.9375);
+  --text-base: 1.0625rem;
+  --text-base--line-height: calc(1.375 / 1.0625);
+  --text-3xl: 2.125rem;
+  --text-3xl--line-height: calc(2.5 / 2.125);
+
+  /* xs: legend swatches · sm: chips, kbd, inline code, small cells, rows
+     inside a panel · md: buttons, rows, cells · lg: floating panels. */
+  --radius-*: initial;
+  --radius-xs: 0.1875rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+
+  --color-*: initial;
   --color-background: var(--bg);
   --color-surface: var(--bg-elevated);
   --color-foreground: var(--label);
@@ -19,48 +41,27 @@
   --color-fill: var(--fill);
   --color-fill-strong: var(--fill-strong);
   --color-separator: var(--separator);
-  --color-ink: var(--label);
-  --color-sys-blue: var(--sys-blue);
-  --color-success: var(--sys-green);
-  --color-warning: var(--sys-orange);
-  --color-danger: var(--sys-red);
-  --color-success-text: var(--sys-green);
-  --color-warning-text: var(--sys-orange);
-  --color-danger-text: var(--sys-red);
-  --color-code-string: var(--sys-orange);
-
-  /* Neutral ramp for visualizer shapes (light and dark mirrored). */
-  --color-tone-100: var(--label);
-  --color-tone-300: var(--label-secondary);
-  --color-tone-500: var(--label-tertiary);
-  --color-tone-600: light-dark(#aeaeb2, #636366);
-  --color-tone-700: light-dark(#d1d1d6, #48484a);
-  --color-tone-800: light-dark(#e5e5ea, #3a3a3c);
-  --color-tone-900: light-dark(#f2f2f7, #2c2c2e);
-  --color-tone-950: var(--bg);
+  --color-scrim: rgb(0 0 0 / 0.5);
+  /* The one interactive color: primary button, focus, selection. */
+  --color-accent: var(--accent);
+  /* The only other hues, and they only ever mean algorithm state. */
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  /* Opaque twins of fill / fill-strong / separator, for shapes that sit on
+     top of lines (graph nodes, pointer chips). */
+  --color-fill-opaque: var(--fill-opaque);
+  --color-fill-strong-opaque: var(--fill-strong-opaque);
+  --color-separator-opaque: var(--separator-opaque);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --radius-lg: 0.625rem;
-
-  --text-xs: 0.8125rem;
-  --text-xs--line-height: calc(1.125 / 0.8125);
-  --text-sm: 0.9375rem;
-  --text-sm--line-height: calc(1.25 / 0.9375);
-  --text-base: 1.0625rem;
-  --text-base--line-height: calc(1.375 / 1.0625);
-  --text-lg: 1.1875rem;
-  --text-lg--line-height: calc(1.75 / 1.1875);
-  --text-xl: 1.375rem;
-  --text-xl--line-height: calc(1.75 / 1.375);
-  --text-2xl: 1.75rem;
-  --text-2xl--line-height: calc(2.25 / 1.75);
-  --text-3xl: 2.125rem;
-  --text-3xl--line-height: calc(2.5 / 2.125);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: var(--ease-out);
 }
 
 :root {
   color-scheme: light dark;
-  accent-color: var(--sys-blue);
+  accent-color: var(--accent);
   scrollbar-color: var(--fill-strong) transparent;
   --bg: light-dark(#ffffff, #1c1c1e);
   --bg-elevated: light-dark(#ffffff, #2c2c2e);
@@ -72,10 +73,22 @@
   --fill: light-dark(rgb(120 120 128 / 0.12), rgb(120 120 128 / 0.2));
   --fill-strong: light-dark(rgb(120 120 128 / 0.2), rgb(120 120 128 / 0.32));
   --separator: light-dark(rgb(60 60 67 / 0.2), rgb(150 150 160 / 0.28));
-  --sys-blue: light-dark(#007aff, #0a84ff);
-  --sys-green: light-dark(#248a3d, #30d158);
-  --sys-orange: light-dark(#c93400, #ff9f0a);
-  --sys-red: light-dark(#d70015, #ff453a);
+  --fill-opaque: light-dark(#f2f2f7, #2c2c2e);
+  --fill-strong-opaque: light-dark(#e5e5ea, #3a3a3c);
+  --separator-opaque: light-dark(#d1d1d6, #48484a);
+  --accent: light-dark(#007aff, #0a84ff);
+  /* Light orange leans amber so it never reads as the red next to it. */
+  --warning: light-dark(#b25000, #ff9f0a);
+  --success: light-dark(#248a3d, #30d158);
+  --danger: light-dark(#d70015, #ff453a);
+  /* Horizontal page gutter; full-bleed bands pull back by exactly this. */
+  --gutter: --spacing(4);
+}
+
+@media (width >= 64rem) {
+  :root {
+    --gutter: --spacing(10);
+  }
 }
 
 html {
@@ -103,15 +116,19 @@ li {
 }
 
 ::selection {
-  background: color-mix(in oklab, var(--sys-blue) 30%, transparent);
+  background: color-mix(in oklab, var(--accent) 30%, transparent);
+}
+
+/* One focus ring for everything. Elements whose edge is clipped (scrollers,
+   tabs, the palette input) pull it inside with -outline-offset-2. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   :root {
     interpolate-size: allow-keywords;
-  }
-  * {
-    transition-timing-function: var(--ease-out);
   }
 }
 
@@ -132,42 +149,33 @@ sub {
   bottom: -0.2em;
 }
 
-/* Prism token colors – same accent tokens the rest of the app uses.
-   (Generated spans; utility classes can't reach them.) */
+/* Syntax highlighting is monochrome: orange/green/red always mean algorithm
+   state and blue always means "you can act". Structure comes from gray levels
+   and weight. (Generated spans; utility classes can't reach them.) */
 .token.comment,
 .token.prolog,
 .token.cdata {
   color: var(--label-tertiary);
 }
-.token.punctuation {
-  color: var(--color-foreground-secondary);
-}
+.token.punctuation,
 .token.operator {
-  color: var(--color-foreground-secondary);
+  color: var(--label-secondary);
 }
 .token.keyword {
-  color: light-dark(#af52de, #bf5af2);
-}
-.token.boolean,
-.token.number,
-.token.constant {
-  color: var(--color-code-string);
+  color: var(--label);
+  font-weight: 600;
 }
 .token.string,
 .token.char,
 .token.template-string,
 .token.regex {
-  color: var(--sys-green);
+  color: var(--label-secondary);
 }
 .token.function,
 .token.function-name,
-.token.property {
-  color: var(--sys-blue);
-}
 .token.class-name,
-.token.builtin,
-.token.namespace {
-  color: var(--sys-orange);
+.token.builtin {
+  color: var(--label);
 }
 
 /* Range input – timeline scrubber (pseudo-elements Tailwind can't target) */
@@ -185,14 +193,12 @@ input[type="range"] {
   }
 }
 input[type="range"]:focus-visible {
-  outline: 2px solid var(--sys-blue);
-  outline-offset: 2px;
   border-radius: 9999px;
 }
 input[type="range"]::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 9999px;
-  background: color-mix(in oklab, var(--color-foreground) 15%, transparent);
+  background: var(--fill-strong);
 }
 input[type="range"]::-webkit-slider-thumb {
   appearance: none;
@@ -201,18 +207,18 @@ input[type="range"]::-webkit-slider-thumb {
   /* Center the 14px thumb on the 4px track. */
   margin-top: -5px;
   border-radius: 9999px;
-  background: var(--color-foreground);
-  border: 2px solid var(--color-background);
+  background: var(--label);
+  border: 2px solid var(--bg);
 }
 input[type="range"]::-moz-range-track {
   height: 4px;
   border-radius: 9999px;
-  background: color-mix(in oklab, var(--color-foreground) 15%, transparent);
+  background: var(--fill-strong);
 }
 input[type="range"]::-moz-range-thumb {
   width: 14px;
   height: 14px;
   border-radius: 9999px;
-  background: var(--color-foreground);
-  border: 2px solid var(--color-background);
+  background: var(--label);
+  border: 2px solid var(--bg);
 }

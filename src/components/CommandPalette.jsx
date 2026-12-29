@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, m } from "framer-motion";
-import { clsx } from "clsx";
+import { cn } from "../lib/cn.js";
 import { useModal } from "../lib/useModal.js";
+import Icon from "./Icon.jsx";
+import { Kbd } from "./ui.jsx";
 
 const optionId = (id) => `palette-option-${id}`;
 
@@ -16,7 +17,7 @@ export default function CommandPalette({ open, topics, onSelect, onClose }) {
   useModal(open, panelRef, onClose);
 
   // Fresh state every time the palette opens — reset during render so there
-  // is no stale query visible when the panel animates in.
+  // is no stale query visible when the panel opens.
   if (open && !wasOpen) {
     setWasOpen(true);
     setQuery("");
@@ -62,117 +63,92 @@ export default function CommandPalette({ open, topics, onSelect, onClose }) {
   const active = results[highlight];
 
   return (
-    <AnimatePresence>
-      {open && (
-        <>
-          <m.div
-            key="palette-backdrop"
-            className="fixed inset-0 z-60 bg-black/50"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.15, ease: "easeOut" }}
-            onClick={onClose}
-          />
-          <div className="pointer-events-none fixed inset-x-0 top-24 z-60 flex justify-center px-4">
-            <m.div
-              key="palette-panel"
-              ref={panelRef}
-              role="dialog"
-              aria-modal="true"
-              aria-label="Search topics"
-              className="pointer-events-auto w-full max-w-md overflow-hidden rounded-xl bg-surface/95 shadow-2xl inset-ring inset-ring-separator backdrop-blur"
-              initial={{ opacity: 0, transform: "scale(0.97)" }}
-              animate={{ opacity: 1, transform: "scale(1)" }}
-              exit={{ opacity: 0, transform: "scale(0.97)" }}
-              transition={{ duration: 0.15, ease: "easeOut" }}
-            >
-              {/* The ring sits on the row (inside the rounded panel) instead of the bare input. */}
-              <div className="flex items-center gap-2 rounded-t-xl border-b border-separator px-4 focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-sys-blue">
-                <svg
-                  viewBox="0 0 16 16"
-                  className="size-4 shrink-0 fill-foreground-subtle"
-                  aria-hidden="true"
-                >
-                  <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a.007.007 0 0 1-.017.016ZM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0Z" />
-                </svg>
-                <input
-                  autoFocus
-                  type="text"
-                  role="combobox"
-                  aria-expanded={results.length > 0}
-                  aria-controls={
-                    results.length > 0 ? "palette-listbox" : undefined
-                  }
-                  aria-autocomplete="list"
-                  aria-activedescendant={
-                    active ? optionId(active.id) : undefined
-                  }
-                  value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    // A stale index could point past the end of the shorter list.
-                    setHighlight(0);
-                  }}
-                  onKeyDown={onKeyDown}
-                  placeholder="Search topics…"
-                  aria-label="Search topics"
-                  className="w-full bg-transparent py-3 text-base text-foreground outline-none placeholder:text-foreground-subtle"
-                />
-                <kbd className="rounded border border-separator px-1.5 py-0.5 text-xs text-foreground-subtle">
-                  esc
-                </kbd>
-              </div>
+    // Opened from the keyboard many times a day, so it appears instantly.
+    open && (
+      <>
+        <div className="fixed inset-0 z-60 bg-scrim" onClick={onClose} />
+        <div className="pointer-events-none fixed inset-x-0 top-24 z-60 flex justify-center px-4">
+          <div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Search topics"
+            className="pointer-events-auto w-full max-w-md overflow-hidden rounded-lg bg-surface shadow-2xl inset-ring inset-ring-separator"
+          >
+            <div className="flex h-12 items-center gap-2 border-b border-separator px-4">
+              <Icon name="search" className="shrink-0 text-foreground-subtle" />
+              <input
+                autoFocus
+                type="text"
+                role="combobox"
+                aria-expanded={results.length > 0}
+                aria-controls={
+                  results.length > 0 ? "palette-listbox" : undefined
+                }
+                aria-autocomplete="list"
+                aria-activedescendant={active ? optionId(active.id) : undefined}
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  // A stale index could point past the end of the shorter list.
+                  setHighlight(0);
+                }}
+                onKeyDown={onKeyDown}
+                placeholder="Search topics…"
+                aria-label="Search topics"
+                className="h-full w-full bg-transparent text-base text-foreground outline-none placeholder:text-foreground-subtle"
+              />
+              <Kbd>esc</Kbd>
+            </div>
 
-              {results.length > 0 ? (
-                <ul
-                  ref={listRef}
-                  id="palette-listbox"
-                  role="listbox"
-                  aria-label="Topics"
-                  className="max-h-80 scrollbar-thin overflow-y-auto p-2"
-                >
-                  {results.map((t, i) => (
-                    <li
-                      key={t.id}
-                      id={optionId(t.id)}
-                      role="option"
-                      aria-selected={i === highlight}
-                      onClick={() => pick(t)}
-                      // Only a real pointer movement highlights: a row sliding
-                      // under a resting cursor (list scrolls or re-filters)
-                      // must not steal the highlight from the keyboard.
-                      onMouseMove={(e) => {
-                        if (e.movementX !== 0 || e.movementY !== 0) {
-                          setHighlight(i);
-                        }
-                      }}
-                      className={clsx(
-                        "flex w-full cursor-pointer items-baseline justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm",
-                        i === highlight
-                          ? "bg-fill-strong text-foreground"
-                          : "text-foreground-secondary",
-                      )}
-                    >
-                      <span className="truncate">{t.title}</span>
-                      <span className="shrink-0 text-xs text-foreground-subtle">
-                        {t.category}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p
-                  role="status"
-                  className="px-4 py-6 text-center text-sm text-foreground-subtle"
-                >
-                  No topics match “{query}”. Try a different title or category.
-                </p>
-              )}
-            </m.div>
+            {results.length > 0 ? (
+              <ul
+                ref={listRef}
+                id="palette-listbox"
+                role="listbox"
+                aria-label="Topics"
+                className="max-h-80 scrollbar-thin overflow-y-auto p-2"
+              >
+                {results.map((t, i) => (
+                  <li
+                    key={t.id}
+                    id={optionId(t.id)}
+                    role="option"
+                    aria-selected={i === highlight}
+                    onClick={() => pick(t)}
+                    // Only a real pointer movement highlights: a row sliding
+                    // under a resting cursor (list scrolls or re-filters)
+                    // must not steal the highlight from the keyboard.
+                    onMouseMove={(e) => {
+                      if (e.movementX !== 0 || e.movementY !== 0) {
+                        setHighlight(i);
+                      }
+                    }}
+                    className={cn(
+                      "flex h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-sm px-3 text-left text-sm",
+                      i === highlight
+                        ? "bg-fill-strong text-foreground"
+                        : "text-foreground-secondary",
+                    )}
+                  >
+                    <span className="truncate">{t.title}</span>
+                    <span className="shrink-0 text-xs text-foreground-subtle">
+                      {t.category}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p
+                role="status"
+                className="px-4 py-6 text-center text-sm text-foreground-subtle"
+              >
+                No topics match “{query}”. Try a different title or category.
+              </p>
+            )}
           </div>
-        </>
-      )}
-    </AnimatePresence>
+        </div>
+      </>
+    )
   );
 }

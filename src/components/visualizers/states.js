@@ -2,114 +2,107 @@
 // components files only export components (React Fast Refresh) and tests can
 // check that topics only emit states their visualizer knows how to draw.
 //
-// Three hues carry meaning: amber = the element being looked at, emerald =
-// finished / found, rose = rejected / conflict. Everything else is neutral.
+// Nine looks, shared by every visualizer. Three hues carry meaning – warning
+// (orange) = the element being looked at, success (green) = finished / found,
+// danger (red) = rejected / conflict – and a 2px ring always means "here".
+// The neutral looks differ by form, not by a few percent of alpha: resting
+// cells are outlined, "seen" cells are solid gray, "waiting" cells are dashed.
 
-const DEFAULT = "bg-ink/5 text-tone-300 inset-ring inset-ring-separator";
-const MARKED = "bg-ink/15 text-tone-100 inset-ring inset-ring-ink/30";
-const QUEUED = "bg-ink/5 text-tone-100 inset-ring-2 inset-ring-ink/50";
-const CURRENT =
-  "bg-amber-500/10 text-warning-text inset-ring-2 inset-ring-warning/70";
-const DONE =
-  "bg-emerald-500/10 text-success-text inset-ring inset-ring-success/40";
-const FOUND =
-  "bg-emerald-500/15 text-success-text inset-ring-2 inset-ring-success/70";
-const BAD = "bg-rose-500/10 text-danger-text inset-ring-2 inset-ring-danger/70";
-const DISCARDED = "opacity-40 bg-ink/5 text-tone-500";
+export const STATE = {
+  default: "bg-fill text-foreground-secondary inset-ring inset-ring-separator",
+  marked: "bg-foreground/30 text-foreground",
+  queued:
+    "bg-fill text-foreground outline-2 -outline-offset-2 outline-foreground-secondary outline-dashed",
+  current: "bg-warning/10 text-warning inset-ring-2 inset-ring-warning/70",
+  // Two elements trading places: the "now" color at full strength.
+  moving: "bg-warning text-background",
+  done: "bg-success/10 text-success inset-ring inset-ring-success/40",
+  found: "bg-success/15 text-success inset-ring-2 inset-ring-success/70",
+  bad: "bg-danger/10 text-danger inset-ring-2 inset-ring-danger/70",
+  discarded: "bg-fill text-foreground-subtle opacity-40",
+};
+
+// Legend entries for the looks above, so every visualizer explains its colors
+// the same way.
+export const legend = (pairs) =>
+  pairs.map(([label, look]) => ({ label, className: STATE[look] }));
+
+const { marked, queued, current, done, found, bad, discarded } = STATE;
 
 export const ARRAY_STATE = {
-  current: CURRENT,
-  found: FOUND,
-  done: DONE,
-  bad: BAD,
-  discarded: DISCARDED,
-  active: MARKED,
+  current,
+  found,
+  done,
+  bad,
+  discarded,
+  active: marked,
 };
 
-export const BUCKET_ITEM_STATE = {
-  active: CURRENT,
-  compare: MARKED,
-  done: DONE,
-};
+export const BUCKET_ITEM_STATE = { active: current, compare: marked, done };
 
-export const GRAPH_NODE_FILL = {
-  current: "var(--color-amber-400)",
-  frontier: "var(--color-tone-900)",
-  visited: "var(--color-tone-700)",
-  done: "color-mix(in srgb, var(--color-emerald-500) 25%, var(--color-background))",
-  bad: "color-mix(in srgb, var(--color-rose-500) 25%, var(--color-background))",
-};
-
-export const GRAPH_NODE_STROKE = {
-  current: "var(--color-amber-400)",
-  frontier: "var(--color-tone-300)",
-  visited: "var(--color-tone-500)",
-  done: "var(--color-emerald-400)",
-  bad: "var(--color-rose-400)",
-};
-
-export const GRAPH_EDGE_STROKE = {
-  active: "var(--color-amber-400)",
-  used: "var(--color-tone-300)",
-  done: "var(--color-emerald-400)",
-  bad: "var(--color-rose-400)",
-};
-
-export const HASH_CHIP_STATE = {
-  active: MARKED,
-  current: CURRENT,
-  bad: BAD,
-  done: DONE,
-};
+export const HASH_CHIP_STATE = { active: marked, current, bad, done };
 
 export const INTERVAL_BAR_STATE = {
-  current: CURRENT,
-  merged: MARKED,
-  done: DONE,
-  bad: BAD,
-  default: DEFAULT,
+  current,
+  merged: marked,
+  done,
+  bad,
+  default: STATE.default,
 };
 
-export const LIST_NODE_STATE = {
-  done: DONE,
-  curr: CURRENT,
-  found: FOUND,
-};
+export const LIST_NODE_STATE = { done, curr: current, found };
 
 export const MATRIX_STATE = {
-  visited: MARKED,
-  frontier: QUEUED,
-  current: CURRENT,
-  path: FOUND,
-  done: DONE,
-  bad: BAD,
+  visited: marked,
+  frontier: queued,
+  current,
+  path: found,
+  done,
+  bad,
 };
 
 export const REGISTER_STATE = {
-  current: "bg-amber-500/10 inset-ring-2 inset-ring-warning/70",
-  active: "bg-ink/15 inset-ring inset-ring-ink/30",
-  found: "bg-emerald-500/15 inset-ring-2 inset-ring-success/70",
-  done: "bg-emerald-500/10 inset-ring inset-ring-success/40",
-  discarded: "bg-ink/5 opacity-40 inset-ring inset-ring-separator",
+  current,
+  active: marked,
+  found,
+  done,
+  discarded,
 };
 
-export const BIT_STATE = {
-  current: CURRENT,
-  found: FOUND,
-  done: DONE,
-  discarded: DISCARDED,
-};
+export const BIT_STATE = { current, found, done, discarded };
 
 export const SORT_STATE = {
-  compare: "bg-amber-500/10 inset-ring-2 inset-ring-warning/70",
-  swap: "bg-rose-500/10 inset-ring-2 inset-ring-danger/70",
-  pivot: "bg-ink/15 inset-ring inset-ring-ink/30",
-  done: "bg-emerald-500/10 inset-ring inset-ring-success/40",
-  active: "bg-ink/5 inset-ring-2 inset-ring-ink/50",
+  compare: current,
+  swap: STATE.moving,
+  pivot: marked,
+  done,
+  active: queued,
 };
 
-export const STACK_INPUT_STATE = {
-  done: DONE,
-  current: CURRENT,
-  bad: BAD,
+export const STACK_INPUT_STATE = { done, current, bad };
+
+// SVG paints for the graph, same meanings as above.
+const tint = (v) => `color-mix(in srgb, var(${v}) 25%, var(--bg))`;
+
+export const GRAPH_NODE_FILL = {
+  current: "var(--warning)",
+  frontier: "var(--fill-opaque)",
+  visited: "color-mix(in srgb, var(--label) 30%, var(--bg))",
+  done: tint("--success"),
+  bad: tint("--danger"),
+};
+
+export const GRAPH_NODE_STROKE = {
+  current: "var(--warning)",
+  frontier: "var(--label-secondary)",
+  visited: "var(--label-tertiary)",
+  done: "var(--success)",
+  bad: "var(--danger)",
+};
+
+export const GRAPH_EDGE_STROKE = {
+  active: "var(--warning)",
+  used: "var(--label-secondary)",
+  done: "var(--success)",
+  bad: "var(--danger)",
 };

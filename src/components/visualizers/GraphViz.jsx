@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { AnimatePresence, m } from "framer-motion";
 import { placeSublabels, sublabelAttrs } from "./labelPlacement.js";
 import { Legend } from "./shared.jsx";
+import { EXIT } from "./motion.js";
 import {
   GRAPH_NODE_FILL as NODE_FILL,
   GRAPH_NODE_STROKE as NODE_STROKE,
@@ -12,8 +13,8 @@ function edgeKey(a, b) {
   return `${a}-${b}`;
 }
 
-const DEFAULT_FILL = "var(--color-tone-900)";
-const DEFAULT_STROKE = "var(--color-tone-700)";
+const DEFAULT_FILL = "var(--fill-opaque)";
+const DEFAULT_STROKE = "var(--separator-opaque)";
 
 // Legend swatches reuse the node colors so they can't drift from the drawing.
 const swatch = (label, state) => ({
@@ -21,6 +22,7 @@ const swatch = (label, state) => ({
   round: true,
   color: NODE_FILL[state] ?? DEFAULT_FILL,
   border: NODE_STROKE[state] ?? DEFAULT_STROKE,
+  dashed: state === "frontier",
 });
 const BASE_LEGEND = [
   swatch("unvisited"),
@@ -65,7 +67,7 @@ export default function GraphViz({ step, steps = [], topic }) {
   );
 
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className="flex flex-col items-center gap-6">
       {/* Render 1:1 with the viewBox (capped by the container) so wider
           layouts don't scale the text down below its intended size. */}
       <svg
@@ -123,7 +125,7 @@ export default function GraphViz({ step, steps = [], topic }) {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: hidden ? 0.15 : 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.2, ease: "easeOut" }}
+                transition={EXIT}
               >
                 <line
                   x1={x1}
@@ -147,15 +149,15 @@ export default function GraphViz({ step, steps = [], topic }) {
                       width="22"
                       height="18"
                       rx="5"
-                      fill="var(--color-tone-950)"
-                      stroke="var(--color-tone-700)"
+                      fill="var(--bg)"
+                      stroke="var(--separator-opaque)"
                     />
                     <text
                       x={(x1 + x2) / 2}
                       y={(y1 + y2) / 2 + 4}
                       textAnchor="middle"
                       className="text-xs tabular-nums"
-                      fill={st ? stroke : "var(--color-foreground-subtle)"}
+                      fill={st ? stroke : "var(--label-tertiary)"}
                     >
                       {w}
                     </text>
@@ -174,7 +176,7 @@ export default function GraphViz({ step, steps = [], topic }) {
               key={id}
               initial={false}
               animate={{ opacity: st === "hidden" ? 0.15 : 1 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
+              transition={EXIT}
             >
               {/* Highlighting only changes color; the circle keeps its size. */}
               <circle
@@ -184,17 +186,15 @@ export default function GraphViz({ step, steps = [], topic }) {
                 fill={NODE_FILL[st] ?? DEFAULT_FILL}
                 stroke={NODE_STROKE[st] ?? DEFAULT_STROKE}
                 strokeWidth={st ? 2.5 : 1.5}
+                // Waiting in the frontier reads as dashed, like a queued cell.
+                strokeDasharray={st === "frontier" ? "4 3" : undefined}
                 className="transition-[fill,stroke] duration-200"
               />
               <text
                 x={n.x}
                 y={n.y + 5}
                 textAnchor="middle"
-                fill={
-                  st === "current"
-                    ? "var(--color-neutral-950)"
-                    : "var(--color-tone-300)"
-                }
+                fill={st === "current" ? "var(--bg)" : "var(--label-secondary)"}
                 className="pointer-events-none text-base font-semibold tabular-nums transition-[fill] duration-200"
               >
                 {nodeValues[id] ?? n.label ?? id}
@@ -203,10 +203,10 @@ export default function GraphViz({ step, steps = [], topic }) {
                 <text
                   {...sublabelAttrs(n, R, sublabelSides[id])}
                   className="text-sm tabular-nums"
-                  fill="var(--color-tone-300)"
+                  fill="var(--label-secondary)"
                   // Background-colored outline keeps the text readable if an
                   // edge still runs behind it.
-                  stroke="var(--color-tone-950)"
+                  stroke="var(--bg)"
                   strokeWidth="4"
                   strokeLinejoin="round"
                   paintOrder="stroke"

@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { AuxChips } from "./visualizers/shared.jsx";
+import { Band, Button, IconButton } from "./ui.jsx";
+import Icon from "./Icon.jsx";
 import { sup } from "../lib/sup.jsx";
 
 // Visualizers are loaded on demand — only the one matching topic.viz is used
@@ -33,21 +35,7 @@ function scrollsSideways(el) {
   return false;
 }
 
-function IconBtn({ children, label, shortcut, onClick, disabled }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-keyshortcuts={shortcut}
-      title={label}
-      onClick={onClick}
-      disabled={disabled}
-      className="flex size-11 items-center justify-center rounded-lg text-foreground-subtle transition-[color,background-color] duration-150 ease-out not-disabled:hover:bg-fill not-disabled:hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-blue disabled:opacity-35"
-    >
-      {children}
-    </button>
-  );
-}
+const SPEEDS = [0.5, 1, 2, 4];
 
 export default function Player({ topic }) {
   const steps = useMemo(() => topic.generateSteps(), [topic]);
@@ -147,7 +135,7 @@ export default function Player({ topic }) {
         <p
           key={message}
           aria-hidden="true"
-          className="invisible col-start-1 row-start-1 max-w-prose text-base leading-snug"
+          className="invisible col-start-1 row-start-1 max-w-prose text-base"
         >
           {sup(message)}
         </p>
@@ -155,22 +143,44 @@ export default function Player({ topic }) {
     [steps],
   );
 
+  // The stage works the same way: every step is drawn invisibly in one cell,
+  // so the stage hugs the largest step (no fixed minimum height) and never
+  // changes size while stepping. Topics have at most a few dozen steps. The
+  // visible step comes first in the DOM so that duplicate SVG marker ids
+  // resolve to its copy.
+  const vizSizers = useMemo(
+    () =>
+      steps.map((s, i) => (
+        <div
+          key={i}
+          aria-hidden="true"
+          inert
+          className="invisible col-start-1 row-start-1 flex items-center justify-center"
+        >
+          <Viz step={s} steps={steps} topic={topic} />
+        </div>
+      )),
+    [steps, Viz, topic],
+  );
+
+  const nextSpeed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length];
+
   return (
-    <div
-      ref={rootRef}
-      className="-mx-(--page-px) divide-y divide-separator border-y border-separator lg:mx-0"
-    >
-      <div>
-        <div className="scrollbar-thin overflow-x-auto">
-          <div className="flex min-h-75 min-w-fit items-center justify-center px-4 py-8">
-            <Suspense fallback={null}>
-              <Viz step={step} steps={steps} topic={topic} />
-            </Suspense>
-          </div>
+    <Band ref={rootRef} className="divide-y divide-separator">
+      <div className="flex flex-col items-center gap-6 px-4 py-6">
+        <div className="w-full scrollbar-thin overflow-x-auto">
+          <Suspense fallback={<div className="min-h-24" />}>
+            <div className="grid min-w-fit">
+              <div className="col-start-1 row-start-1 flex items-center justify-center">
+                <Viz step={step} steps={steps} topic={topic} />
+              </div>
+              {vizSizers}
+            </div>
+          </Suspense>
         </div>
 
         {auxSizers.length > 0 && (
-          <div className="grid min-h-11.5 items-center px-4 pb-3">
+          <div className="grid w-full justify-items-center">
             {auxSizers}
             <div className="col-start-1 row-start-1">
               <AuxChips aux={step.aux} />
@@ -179,147 +189,53 @@ export default function Player({ topic }) {
         )}
       </div>
 
-      <div className="flex min-h-17 items-center gap-3 bg-fill px-5 py-2.5">
-        {/* Sized by the last step's counter, so a second digit doesn't narrow
-            (and re-wrap) the message next to it. */}
-        <span className="grid shrink-0 text-sm text-foreground-subtle tabular-nums">
-          <span
-            aria-hidden="true"
-            className="invisible col-start-1 row-start-1"
-          >
-            {steps.length}/{steps.length}
-          </span>
-          <span className="col-start-1 row-start-1">
-            <span className="sr-only">Step </span>
-            {index + 1}
-            <span aria-hidden="true">/</span>
-            <span className="sr-only"> of </span>
-            {steps.length}
-          </span>
-        </span>
-        <div className="grid items-center">
-          {messageSizers}
-          {/* Announce step messages to screen readers when stepping manually;
-              during autoplay they would pile up, so the region goes quiet. */}
-          <div
-            aria-live={playing ? "off" : "polite"}
-            aria-atomic="true"
-            className="col-start-1 row-start-1"
-          >
-            <p className="max-w-prose text-base leading-snug text-foreground">
-              {sup(step.message)}
-            </p>
-          </div>
+      <div className="grid min-h-17 items-center bg-fill px-4 py-3">
+        {messageSizers}
+        {/* Announce step messages to screen readers when stepping manually;
+            during autoplay they would pile up, so the region goes quiet. */}
+        <div
+          aria-live={playing ? "off" : "polite"}
+          aria-atomic="true"
+          className="col-start-1 row-start-1"
+        >
+          <p className="max-w-prose text-base text-foreground">
+            {sup(step.message)}
+          </p>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 px-4 py-3">
-        <IconBtn
-          label="Jump to start (Home)"
-          shortcut="Home"
-          onClick={() => goTo(0)}
-          disabled={index === 0}
-        >
-          <svg
-            aria-hidden="true"
-            width="14"
-            height="14"
-            viewBox="0 0 14 14"
-            fill="currentColor"
-          >
-            <path d="M2 1.5h1.8v11H2zM12 2.2v9.6a.6.6 0 0 1-.95.49L4.6 7.49a.6.6 0 0 1 0-.98l6.45-4.8a.6.6 0 0 1 .95.49Z" />
-          </svg>
-        </IconBtn>
-        <IconBtn
+      <div className="flex flex-wrap items-center gap-2 px-4 py-2">
+        <IconButton
+          icon="chevron-left"
           label="Previous step (←)"
-          shortcut="ArrowLeft"
+          aria-keyshortcuts="ArrowLeft"
           onClick={() => goTo(index - 1)}
           disabled={index === 0}
-        >
-          <svg
-            aria-hidden="true"
-            width="14"
-            height="14"
-            viewBox="0 0 14 14"
-            fill="currentColor"
-          >
-            <path d="M10.5 2.2v9.6a.6.6 0 0 1-.95.49L3.1 7.49a.6.6 0 0 1 0-.98l6.45-4.8a.6.6 0 0 1 .95.49Z" />
-          </svg>
-        </IconBtn>
-
-        <button
-          type="button"
+        />
+        {/* Neutral like the other controls: the animation is the subject, so
+            no control on the page outshouts it. */}
+        <Button
           onClick={togglePlay}
           title="Play / pause (Space)"
           aria-keyshortcuts="Space K"
-          className="flex h-11 items-center gap-2 rounded-lg bg-sys-blue pr-4 pl-3.5 text-sm font-semibold text-foreground-inverted transition-colors duration-150 hover:bg-sys-blue/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-blue"
+          className="pl-3"
         >
-          <span className="flex size-3 items-center justify-center">
-            {playing ? (
-              <svg
-                aria-hidden="true"
-                width="11"
-                height="12"
-                viewBox="0 0 11 12"
-                fill="currentColor"
-              >
-                <path d="M1 .5h3v11H1zM7 .5h3v11H7z" />
-              </svg>
-            ) : (
-              // Triangle nudged 1px right for optical centering.
-              <svg
-                aria-hidden="true"
-                width="11"
-                height="12"
-                viewBox="0 0 11 12"
-                fill="currentColor"
-                className="translate-x-px"
-              >
-                <path d="M10.3 5.48a.6.6 0 0 1 0 1.04l-8.4 4.9A.6.6 0 0 1 1 10.9V1.1A.6.6 0 0 1 1.9.58Z" />
-              </svg>
-            )}
-          </span>
-          <span className="relative">
+          <Icon name={playing ? "pause" : atEnd ? "replay" : "play"} />
+          <span className="grid text-left">
             {/* Width stabilizer: the longest label reserves the space. */}
-            <span className="invisible">Replay</span>
-            <span className="absolute inset-0 text-left">
+            <span className="invisible col-start-1 row-start-1">Replay</span>
+            <span className="col-start-1 row-start-1">
               {playing ? "Pause" : atEnd ? "Replay" : "Play"}
             </span>
           </span>
-        </button>
-
-        <IconBtn
+        </Button>
+        <IconButton
+          icon="chevron-right"
           label="Next step (→)"
-          shortcut="ArrowRight"
+          aria-keyshortcuts="ArrowRight"
           onClick={() => goTo(index + 1)}
           disabled={atEnd}
-        >
-          <svg
-            aria-hidden="true"
-            width="14"
-            height="14"
-            viewBox="0 0 14 14"
-            fill="currentColor"
-          >
-            <path d="M3.5 2.2v9.6a.6.6 0 0 0 .95.49l6.45-4.8a.6.6 0 0 0 0-.98L4.45 1.71a.6.6 0 0 0-.95.49Z" />
-          </svg>
-        </IconBtn>
-        <IconBtn
-          label="Jump to end (End)"
-          shortcut="End"
-          onClick={() => goTo(last)}
-          disabled={atEnd}
-        >
-          <svg
-            aria-hidden="true"
-            width="14"
-            height="14"
-            viewBox="0 0 14 14"
-            fill="currentColor"
-          >
-            <path d="M10.2 1.5H12v11h-1.8zM2 2.2v9.6a.6.6 0 0 0 .95.49l6.45-4.8a.6.6 0 0 0 0-.98L2.95 1.71A.6.6 0 0 0 2 2.2Z" />
-          </svg>
-        </IconBtn>
+        />
 
         <input
           type="range"
@@ -332,26 +248,31 @@ export default function Player({ topic }) {
           className="mx-2 min-w-24 flex-1"
         />
 
-        <div
-          role="group"
-          aria-label="Playback speed"
-          className="flex rounded-lg bg-fill p-0.5"
+        {/* Sized by the last step's counter, so a second digit doesn't shift
+            the controls. */}
+        <span
+          aria-hidden="true"
+          className="grid text-right text-sm text-foreground-subtle tabular-nums"
         >
-          {[0.5, 1, 2, 4].map((s) => (
-            <button
-              key={s}
-              type="button"
-              onClick={() => setSpeed(s)}
-              aria-pressed={speed === s}
-              aria-label={`${s}× speed`}
-              data-active={speed === s || undefined}
-              className="relative rounded-md px-3 py-3 text-sm text-foreground-subtle tabular-nums transition-[color] duration-150 ease-out before:absolute before:inset-x-0 before:-inset-y-1 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-blue data-active:bg-background data-active:text-foreground dark:data-active:bg-fill-strong"
-            >
-              <span className="relative">{s}×</span>
-            </button>
-          ))}
-        </div>
+          <span className="invisible col-start-1 row-start-1">
+            {steps.length}/{steps.length}
+          </span>
+          <span className="col-start-1 row-start-1">
+            {index + 1}/{steps.length}
+          </span>
+        </span>
+
+        {/* Secondary, not plain: next to the step counter it has to look
+            pressable, or "1×" reads as just another number. */}
+        <Button
+          onClick={() => setSpeed(nextSpeed)}
+          aria-label={`Playback speed ${speed}×, switch to ${nextSpeed}×`}
+          title="Playback speed"
+          className="w-14 px-0 tabular-nums"
+        >
+          {speed}×
+        </Button>
       </div>
-    </div>
+    </Band>
   );
 }

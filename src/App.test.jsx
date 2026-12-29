@@ -167,17 +167,17 @@ describe("player", () => {
     expect(label()).toMatch(/Pause$/);
   });
 
-  test("speed buttons expose their pressed state", async () => {
+  test("the speed button cycles through the speeds", async () => {
     const user = userEvent.setup();
     render(<App />);
     await heading("Sliding Window (Fixed)");
-    const fast = screen.getByRole("button", { name: "2× speed" });
-    await user.click(fast);
-    expect(fast.getAttribute("aria-pressed")).toBe("true");
-    expect(
-      screen
-        .getByRole("button", { name: "1× speed" })
-        .getAttribute("aria-pressed"),
-    ).toBe("false");
+    const speed = screen.getByTitle("Playback speed");
+    expect(speed.textContent).toBe("1×");
+    await user.click(speed);
+    expect(speed.textContent).toBe("2×");
+    await user.click(speed);
+    await user.click(speed);
+    expect(speed.textContent).toBe("0.5×");
+    expect(speed.getAttribute("aria-label")).toMatch(/switch to 1×$/);
   });
 });

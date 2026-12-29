@@ -1,7 +1,9 @@
 import { m } from "framer-motion";
 import { SPRING } from "./motion.js";
 import { cn } from "../../lib/cn.js";
-import { SORT_STATE as STATE_CLS } from "./states.js";
+import { SORT_STATE, STATE } from "./states.js";
+import { Indices, Pointers } from "./shared.jsx";
+import { CELL, GAP } from "./grid.js";
 
 // step = {
 //   items: [{ id, value }],          // id: stable key so swaps can animate
@@ -10,91 +12,44 @@ import { SORT_STATE as STATE_CLS } from "./states.js";
 //   message,
 // }
 
-const BAR_W = 40;
-const GAP = 8;
-const MAX_H = 150;
-const MIN_H = 26;
-
-const STATE_TEXT = {
-  compare: "text-warning-text",
-  swap: "text-danger-text",
-  pivot: "text-tone-100",
-  done: "text-success-text",
-  active: "text-tone-100",
-};
+const MAX_H = 152;
+const MIN_H = 28;
 
 export default function SortViz({ step }) {
   const { items = [], states = {}, pointers = {} } = step;
   const max = Math.max(...items.map((it) => it.value), 1);
-  const width = items.length * (BAR_W + GAP) - GAP;
-
-  // Pointer chips grouped by index.
-  const byIndex = {};
-  Object.entries(pointers).forEach(([label, idx]) => {
-    if (idx == null) return;
-    (byIndex[idx] ??= []).push(label);
-  });
-  const hasPointers = Object.keys(byIndex).length > 0;
+  const width = items.length * (CELL + GAP) - GAP;
+  const hasPointers = Object.values(pointers).some((i) => i != null);
 
   return (
-    <div className="flex flex-col items-center gap-0" style={{ width }}>
+    <div className="flex flex-col items-center" style={{ width }}>
       {hasPointers && (
-        <div className="relative mb-2 h-6 w-full">
-          {Object.entries(byIndex).map(([idx, labels]) => (
-            <m.div
-              // Keyed by the leading pointer so the chip glides (instead of
-              // remounting) when pointers meet or split apart.
-              key={labels[0]}
-              className="absolute top-0 flex w-10 justify-center gap-1"
-              animate={{
-                transform: `translateX(${Number(idx) * (BAR_W + GAP)}px)`,
-              }}
-              transition={SPRING}
-            >
-              {labels.map((label) => (
-                <span
-                  key={label}
-                  className="rounded-md bg-tone-800 px-1.5 text-xs leading-4 font-semibold text-tone-100"
-                >
-                  {label}
-                </span>
-              ))}
-            </m.div>
-          ))}
-        </div>
+        <Pointers
+          pointers={pointers}
+          width={width}
+          x={(i) => i * (CELL + GAP) + CELL / 2}
+        />
       )}
 
-      <div className="flex h-38.5 items-end gap-2">
-        {items.map((it, i) => {
-          const st = states[i];
-          const h = MIN_H + (it.value / max) * (MAX_H - MIN_H);
-          return (
-            <m.div
-              key={it.id}
-              layout
-              transition={SPRING}
-              className={cn(
-                "flex w-10 items-start justify-center rounded-lg pt-1.5 text-xs tabular-nums transition-colors duration-200",
-                STATE_CLS[st] ?? "bg-fill inset-ring inset-ring-separator",
-                STATE_TEXT[st] ?? "text-tone-300",
-              )}
-              style={{ height: h }}
-            >
-              {it.value}
-            </m.div>
-          );
-        })}
+      <div className="flex items-end" style={{ gap: GAP, height: MAX_H }}>
+        {items.map((it, i) => (
+          <m.div
+            key={it.id}
+            layout
+            transition={SPRING}
+            className={cn(
+              "flex w-11 items-start justify-center rounded-md pt-2 text-xs tabular-nums transition-colors duration-200",
+              SORT_STATE[states[i]] ?? STATE.default,
+            )}
+            style={{ height: MIN_H + (it.value / max) * (MAX_H - MIN_H) }}
+          >
+            {it.value}
+          </m.div>
+        ))}
       </div>
 
-      <div className="mt-1.5 flex gap-2">
-        {Array.from({ length: items.length }, (_, i) => (
-          <span
-            key={i}
-            className="w-10 text-center text-xs text-foreground-subtle tabular-nums"
-          >
-            {i}
-          </span>
-        ))}
+      <div className="mt-2">
+        <Indices n={items.length} />
       </div>
     </div>
   );

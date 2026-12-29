@@ -1,3 +1,5 @@
+import { Button } from "./ui.jsx";
+
 export default function ErrorNotice({ message, onRetry = undefined }) {
   return (
     <div
@@ -9,21 +11,11 @@ export default function ErrorNotice({ message, onRetry = undefined }) {
       </p>
       <div className="flex gap-2">
         {onRetry && (
-          <button
-            type="button"
-            onClick={onRetry}
-            className="rounded-lg bg-sys-blue px-4 py-2 text-sm font-semibold text-foreground-inverted transition-colors duration-150 hover:bg-sys-blue/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-blue"
-          >
+          <Button variant="primary" onClick={onRetry}>
             Try again
-          </button>
+          </Button>
         )}
-        <button
-          type="button"
-          onClick={() => window.location.reload()}
-          className="rounded-lg bg-fill px-4 py-2 text-sm text-foreground-secondary inset-ring inset-ring-separator transition-[color,background-color] duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sys-blue"
-        >
-          Reload page
-        </button>
+        <Button onClick={() => window.location.reload()}>Reload page</Button>
       </div>
     </div>
   );

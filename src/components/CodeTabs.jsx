@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
-import { AnimatePresence, m } from "framer-motion";
 import { cn } from "../lib/cn.js";
+import { Band } from "./ui.jsx";
 import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
 import js from "react-syntax-highlighter/dist/esm/languages/prism/javascript";
 import csharp from "react-syntax-highlighter/dist/esm/languages/prism/csharp";
@@ -56,12 +56,12 @@ export default function CodeTabs({ code }) {
   };
 
   return (
-    <div className="-mx-(--page-px) border-y border-separator lg:mx-0">
+    <Band>
       <div
         role="tablist"
         aria-label="Implementation language"
         onKeyDown={onKeyDown}
-        className="flex gap-1 border-b border-separator px-3 pt-2.5 pb-0"
+        className="flex gap-1 border-b border-separator px-1"
       >
         {LANGS.map((l) => (
           <button
@@ -77,9 +77,9 @@ export default function CodeTabs({ code }) {
             tabIndex={lang === l.id ? 0 : -1}
             onClick={() => setLang(l.id)}
             className={cn(
-              "relative rounded-t-lg px-3.5 py-2.5 text-sm transition-[color,background-color] duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sys-blue active:bg-fill",
+              "relative h-11 px-3 text-sm transition-colors focus-visible:-outline-offset-2",
               lang === l.id
-                ? "font-medium text-foreground"
+                ? "text-foreground"
                 : "text-foreground-subtle hover:text-foreground",
             )}
           >
@@ -87,7 +87,7 @@ export default function CodeTabs({ code }) {
             {lang === l.id && (
               <span
                 aria-hidden="true"
-                className="absolute inset-x-1 -bottom-px h-0.5 rounded-full bg-foreground"
+                className="absolute inset-x-3 -bottom-px h-0.5 bg-foreground"
               />
             )}
           </button>
@@ -98,29 +98,18 @@ export default function CodeTabs({ code }) {
         id="code-panel"
         aria-labelledby={`code-tab-${lang}`}
         tabIndex={0}
-        className="scrollbar-thin overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sys-blue"
+        className="scrollbar-thin overflow-x-auto focus-visible:-outline-offset-2"
       >
-        <AnimatePresence mode="wait" initial={false}>
-          <m.div
-            key={lang}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{
-              opacity: 0,
-              transition: { duration: 0.08, ease: "easeOut" },
-            }}
-            transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
-          >
-            <SyntaxHighlighter
-              language={lang}
-              useInlineStyles={false}
-              className="w-fit min-w-full p-5 font-mono text-sm leading-relaxed text-foreground-secondary"
-            >
-              {code[lang].trim()}
-            </SyntaxHighlighter>
-          </m.div>
-        </AnimatePresence>
+        {/* Switching language swaps the code instantly: a fade would only
+            delay what was just asked for. */}
+        <SyntaxHighlighter
+          language={lang}
+          useInlineStyles={false}
+          className="w-fit min-w-full p-4 font-mono text-sm/6 text-foreground"
+        >
+          {code[lang].trim()}
+        </SyntaxHighlighter>
       </div>
-    </div>
+    </Band>
   );
 }

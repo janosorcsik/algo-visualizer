@@ -1,91 +1,43 @@
 import { m } from "framer-motion";
 import { SPRING } from "./motion.js";
-import { cn } from "../../lib/cn.js";
-import { ARRAY_STATE as STATE_CLS } from "./states.js";
-
-const CELL = 44;
-const GAP = 6;
+import { ARRAY_STATE } from "./states.js";
+import { Cell, Indices, Pointers } from "./shared.jsx";
+import { CELL, GAP } from "./grid.js";
 
 export default function ArrayViz({ step }) {
-  const { values, pointers = {}, window: win, states = {} } = step;
+  const { values, pointers, window: win, states = {} } = step;
   const n = values.length;
   const rowW = n * (CELL + GAP) - GAP;
 
-  // Group pointer labels that share an index so they don't overlap.
-  const byIndex = {};
-  Object.entries(pointers).forEach(([label, idx]) => {
-    if (idx == null || idx < 0) return;
-    (byIndex[idx] ??= []).push(label);
-  });
-
   return (
-    <div className="flex flex-col items-center gap-4">
-      <div className="flex flex-col items-center gap-0">
-        <div className="relative h-7" style={{ width: rowW }}>
-          {Object.entries(byIndex).map(([idx, labels]) => (
-            <m.div
-              // Keyed by the leading pointer so the chip glides (instead of
-              // remounting) when pointers meet or split apart.
-              key={labels[0]}
-              className="absolute top-0 flex flex-col items-center"
-              initial={false}
-              animate={{
-                transform: `translateX(${Number(idx) * (CELL + GAP) + CELL / 2}px) translateX(-50%)`,
-              }}
-              transition={SPRING}
-            >
-              <span className="rounded-md bg-tone-800 px-1.5 text-xs leading-4 font-semibold text-tone-100">
-                {labels.join("·")}
-              </span>
-              <svg
-                aria-hidden="true"
-                width="10"
-                height="5"
-                viewBox="0 0 10 5"
-                className="mt-px fill-tone-500"
-              >
-                <path d="M0 0h10L5 5Z" />
-              </svg>
-            </m.div>
-          ))}
-        </div>
+    <div className="flex flex-col items-center">
+      <Pointers
+        pointers={pointers}
+        width={rowW}
+        x={(i) => i * (CELL + GAP) + CELL / 2}
+      />
 
-        <div className="relative flex gap-1.5">
-          {win && (
-            <m.div
-              layout
-              className="absolute -inset-y-1 rounded-xl bg-fill inset-ring-2 inset-ring-ink/25"
-              transition={SPRING}
-              style={{
-                left: win[0] * (CELL + GAP) - 4,
-                width: (win[1] - win[0] + 1) * (CELL + GAP) - GAP + 8,
-              }}
-            />
-          )}
-          {values.map((v, i) => (
-            <div
-              key={i}
-              className={cn(
-                "relative z-10 flex size-11 items-center justify-center rounded-lg text-sm tabular-nums transition-colors duration-200",
-                STATE_CLS[states[i]] ??
-                  "bg-fill text-tone-300 inset-ring inset-ring-separator",
-              )}
-            >
-              {v === null || v === undefined ? "·" : v}
-            </div>
-          ))}
-        </div>
+      <div className="relative flex" style={{ gap: GAP }}>
+        {win && (
+          <m.div
+            layout
+            className="absolute -inset-y-1 rounded-md bg-fill inset-ring inset-ring-foreground/30"
+            transition={SPRING}
+            style={{
+              left: win[0] * (CELL + GAP) - 4,
+              width: (win[1] - win[0] + 1) * (CELL + GAP) - GAP + 8,
+            }}
+          />
+        )}
+        {values.map((v, i) => (
+          <Cell key={i} state={ARRAY_STATE[states[i]]} className="relative">
+            {v ?? "·"}
+          </Cell>
+        ))}
+      </div>
 
-        <div className="mt-1.5 flex gap-1.5">
-          {Array.from({ length: n }, (_, i) => (
-            <span
-              key={i}
-              className="w-11 text-center text-xs text-foreground-subtle tabular-nums"
-            >
-              {i}
-            </span>
-          ))}
-        </div>
+      <div className="mt-2">
+        <Indices n={n} />
       </div>
     </div>
   );

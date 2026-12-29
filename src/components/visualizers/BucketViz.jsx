@@ -1,8 +1,9 @@
 import { m } from "framer-motion";
 import { SPRING } from "./motion.js";
 import { cn } from "../../lib/cn.js";
-import { Legend } from "./shared.jsx";
-import { BUCKET_ITEM_STATE as ITEM_STATE } from "./states.js";
+import { Group, Legend } from "./shared.jsx";
+import { GAP, cellClass } from "./grid.js";
+import { BUCKET_ITEM_STATE, legend } from "./states.js";
 
 // Shared layoutId per element id lets a chip "fly" between the input row,
 // its bucket, and the output row as it moves across sections.
@@ -11,11 +12,7 @@ function Chip({ item, state }) {
     <m.div
       layoutId={item.id}
       transition={SPRING}
-      className={cn(
-        "flex size-10 items-center justify-center rounded-lg text-sm tabular-nums",
-        ITEM_STATE[state] ??
-          "bg-fill text-tone-300 inset-ring inset-ring-separator",
-      )}
+      className={cellClass(BUCKET_ITEM_STATE[state])}
     >
       {item.value}
     </m.div>
@@ -27,7 +24,17 @@ function Slot({ item, states }) {
   return item ? (
     <Chip item={item} state={states[item.id]} />
   ) : (
-    <div className="size-10 rounded-lg border border-dashed border-separator" />
+    <div className="size-11 rounded-md inset-ring inset-ring-separator" />
+  );
+}
+
+function Row({ items, states, prefix }) {
+  return (
+    <div className="flex" style={{ gap: GAP }}>
+      {items.map((item, i) => (
+        <Slot key={item?.id ?? `${prefix}-${i}`} item={item} states={states} />
+      ))}
+    </div>
   );
 }
 
@@ -42,56 +49,43 @@ export default function BucketViz({ step }) {
 
   return (
     <div className="flex flex-col items-center gap-6">
-      <div className="flex flex-col items-center gap-1">
-        <span className="text-xs text-foreground-subtle">Input</span>
-        <div className="flex gap-1.5">
-          {input.map((item, i) => (
-            <Slot key={item?.id ?? `in-${i}`} item={item} states={states} />
-          ))}
-        </div>
-      </div>
+      <Group label="Input">
+        <Row items={input} states={states} prefix="in" />
+      </Group>
 
       <div className="flex items-end gap-3">
         {buckets.map((b) => (
-          <div key={b.id} className="flex flex-col items-center gap-1">
+          <Group key={b.id} label={b.range} className="flex-col-reverse">
             {/* flex-col-reverse: items stack upward from the bucket floor.
-                min-h fits the fullest bucket (4 chips: 4×40 + 3×4 gap + 2×6
-                padding + 1 border = 185px) so the layout never jumps as chips
+                min-h fits the fullest bucket (4 chips: 4×44 + 3×4 gap + 2×4
+                padding + 1 border = 197px) so the layout never jumps as chips
                 land. */}
             <div
               className={cn(
-                "flex min-h-46.25 w-13 flex-col-reverse items-center gap-1 rounded-t-sm rounded-b-xl border-x border-b p-1.5 transition-colors duration-200",
+                "flex min-h-50 w-14 flex-col-reverse items-center gap-1 rounded-b-md border-x border-b p-1 transition-colors duration-200",
                 b.id === activeBucket
-                  ? "border-warning/50 bg-amber-500/5"
-                  : "border-ink/15 bg-ink/2",
+                  ? "border-warning/60 bg-warning/5"
+                  : "border-separator bg-fill/50",
               )}
             >
               {b.items.map((item) => (
                 <Chip key={item.id} item={item} state={states[item.id]} />
               ))}
             </div>
-            <span className="text-xs text-foreground-subtle tabular-nums">
-              {b.range}
-            </span>
-          </div>
+          </Group>
         ))}
       </div>
 
-      <div className="flex flex-col items-center gap-1">
-        <div className="flex gap-1.5">
-          {output.map((item, i) => (
-            <Slot key={item?.id ?? `out-${i}`} item={item} states={states} />
-          ))}
-        </div>
-        <span className="text-xs text-foreground-subtle">Output</span>
-      </div>
+      <Group label="Output" className="flex-col-reverse">
+        <Row items={output} states={states} prefix="out" />
+      </Group>
 
       <Legend
-        items={[
-          { label: "current", className: ITEM_STATE.active },
-          { label: "compared", className: ITEM_STATE.compare },
-          { label: "sorted", className: ITEM_STATE.done },
-        ]}
+        items={legend([
+          ["current", "current"],
+          ["compared", "marked"],
+          ["sorted", "done"],
+        ])}
       />
     </div>
   );

@@ -1,48 +1,40 @@
 import { AnimatePresence, m } from "framer-motion";
-import { SPRING } from "./motion.js";
+import { SPRING, EXIT } from "./motion.js";
 import { cn } from "../../lib/cn.js";
-import { STACK_INPUT_STATE as INPUT_STATE } from "./states.js";
-
-// Stable keys even when values repeat: "(", "(#2", "(#3", …
-function keysOf(list) {
-  const seen = {};
-  return list.map((v) => {
-    const n = (seen[v] = (seen[v] ?? 0) + 1);
-    return n > 1 ? `${v}#${n}` : String(v);
-  });
-}
+import { STACK_INPUT_STATE, STATE } from "./states.js";
+import { Cell, Group } from "./shared.jsx";
+import { GAP, keysOf } from "./grid.js";
 
 export default function StackViz({ step }) {
   const { input = [], pos = null, stack = [], states = {} } = step;
-
   const inputKeys = keysOf(input);
   const stackKeys = keysOf(stack);
 
   return (
-    <div className="flex flex-col items-center gap-5">
+    <div className="flex flex-col items-center gap-6">
       {input.length > 0 && (
-        <div className="flex flex-col items-center gap-1">
-          <span className="text-xs text-foreground-subtle">Input</span>
-          <div className="flex gap-1.5">
+        <Group label="Input">
+          <div className="flex" style={{ gap: GAP }}>
             {input.map((ch, i) => (
-              <div
+              <Cell
                 key={inputKeys[i]}
-                className={cn(
-                  "flex size-10 items-center justify-center rounded-lg text-sm tabular-nums transition-colors duration-200",
-                  INPUT_STATE[states[i]] ??
-                    (pos === i
-                      ? INPUT_STATE.current
-                      : "bg-fill text-tone-300 inset-ring inset-ring-separator"),
-                )}
+                state={
+                  STACK_INPUT_STATE[states[i]] ??
+                  (pos === i ? STACK_INPUT_STATE.current : undefined)
+                }
               >
                 {ch}
-              </div>
+              </Cell>
             ))}
           </div>
-        </div>
+        </Group>
       )}
 
-      <div className="flex min-h-45 flex-col items-center justify-end">
+      <Group
+        label={`Stack${stack.length > 0 ? ` (${stack.length})` : ""}`}
+        className="min-h-48 flex-col-reverse justify-start"
+      >
+        <div className="h-1 w-40 rounded-full bg-fill-strong" />
         <div className="flex w-32 flex-col-reverse items-stretch gap-1">
           <AnimatePresence initial={false}>
             {stack.map((item, i) => (
@@ -56,15 +48,13 @@ export default function StackViz({ step }) {
                 animate={{ opacity: 1, transform: "translateY(0px) scale(1)" }}
                 exit={{
                   opacity: 0,
-                  transform: "translateY(-10px) scale(0.95)",
-                  transition: { duration: 0.15, ease: "easeOut" },
+                  transform: "translateY(-8px) scale(0.95)",
+                  transition: EXIT,
                 }}
                 transition={SPRING}
                 className={cn(
-                  "flex h-9 items-center justify-center rounded-lg text-sm tabular-nums",
-                  i === stack.length - 1
-                    ? "bg-ink/15 text-tone-100 inset-ring inset-ring-ink/30"
-                    : "bg-fill text-tone-300 inset-ring inset-ring-separator",
+                  "flex h-9 items-center justify-center rounded-sm text-sm tabular-nums",
+                  i === stack.length - 1 ? STATE.marked : STATE.default,
                 )}
               >
                 {item}
@@ -72,11 +62,7 @@ export default function StackViz({ step }) {
             ))}
           </AnimatePresence>
         </div>
-        <div className="mt-1 h-1 w-40 rounded-full bg-fill-strong" />
-        <span className="mt-1.5 text-xs text-foreground-subtle">
-          Stack {stack.length > 0 && `(${stack.length})`}
-        </span>
-      </div>
+      </Group>
     </div>
   );
 }
