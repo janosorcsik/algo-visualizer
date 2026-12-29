@@ -18,7 +18,6 @@ const LANGS: { id: Language; label: string }[] = [
   { id: "go", label: "Go" },
 ];
 
-// The chosen language is remembered across topics and visits.
 const STORAGE_KEY = "code-lang";
 function storedLang(): Language {
   try {

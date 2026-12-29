@@ -12,7 +12,7 @@ const INTERVALS: [start: number, end: number][] = [
 function generateSteps(): IntervalStep[] {
   const steps: IntervalStep[] = [];
   const merged: [start: number, end: number][] = [];
-  const states: Record<number, IntervalBarState> = {}; // interval index -> state
+  const states: Record<number, IntervalBarState> = {};
 
   const snap = (message: string, aux: Aux[] = []) => {
     steps.push({

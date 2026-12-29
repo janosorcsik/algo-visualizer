@@ -242,7 +242,6 @@ export type TopicOf<V extends Viz> = BaseTopic<V, StepOf<V>> &
  */
 export type Topic<V extends Viz = Viz> = { [K in V]: TopicOf<K> }[V];
 
-/** Props every visualizer receives. */
 export interface VizProps<V extends Viz> {
   step: StepOf<V>;
   steps: StepOf<V>[];

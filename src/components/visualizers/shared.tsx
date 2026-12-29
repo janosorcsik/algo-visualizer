@@ -53,7 +53,6 @@ export function Caption({
   );
 }
 
-// Index numbers under a row of cells.
 export function Indices({ n, dense }: { n: number; dense?: boolean }) {
   return (
     <div className="flex" style={{ gap: GAP }}>

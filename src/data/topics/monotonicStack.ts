@@ -9,7 +9,7 @@ function generateSteps(): StackStep[] {
   const n = temps.length;
   const answer = new Array<number>(n).fill(0);
   const stack: number[] = []; // stores indices
-  const resolved: Record<number, StackInputState> = {}; // input index -> state
+  const resolved: Record<number, StackInputState> = {};
 
   const snap = (pos: number, message: string) => {
     steps.push({

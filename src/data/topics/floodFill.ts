@@ -57,7 +57,6 @@ function generateSteps(): MatrixStep[] {
         },
       );
 
-      // BFS flood fill
       const queue: [number, number][] = [[r, c]];
       visited.add(`${r},${c}`);
       cellState[`${r},${c}`] = "frontier";

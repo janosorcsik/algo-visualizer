@@ -53,7 +53,6 @@ export default function LinkedListViz({ step }: VizProps<"linkedlist">) {
 }
 
 function Arrow({ dir }: { dir: ListArrow }) {
-  // 'next' points right, 'reversed' points left, 'none' hidden
   return (
     <m.svg
       aria-hidden="true"

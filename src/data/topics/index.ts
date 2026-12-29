@@ -1,10 +1,8 @@
 import type { Topic, TopicMeta } from "../../types";
 import { lookup } from "../../lib/get";
 
-// Topic metadata: synchronous, lightweight — used for the sidebar.
-// Only id, category, and title are needed to render the navigation.
+// Synchronous and lightweight: just enough to render the sidebar.
 export const topicsMeta: TopicMeta[] = [
-  // Array Patterns
   {
     id: "sliding-window-fixed",
     category: "Array Patterns",
@@ -32,7 +30,6 @@ export const topicsMeta: TopicMeta[] = [
     category: "Array Patterns",
     title: "Merge Intervals",
   },
-  // Sorting
   { id: "bubble-sort", category: "Sorting", title: "Bubble Sort" },
   { id: "selection-sort", category: "Sorting", title: "Selection Sort" },
   { id: "insertion-sort", category: "Sorting", title: "Insertion Sort" },
@@ -40,10 +37,8 @@ export const topicsMeta: TopicMeta[] = [
   { id: "quick-sort", category: "Sorting", title: "Quick Sort" },
   { id: "heap-sort", category: "Sorting", title: "Heap Sort" },
   { id: "bucket-sort", category: "Sorting", title: "Bucket Sort" },
-  // Searching
   { id: "linear-search", category: "Searching", title: "Linear Search" },
   { id: "binary-search", category: "Searching", title: "Binary Search" },
-  // Stacks & Queues
   {
     id: "stack-parentheses",
     category: "Stacks & Queues",
@@ -55,7 +50,6 @@ export const topicsMeta: TopicMeta[] = [
     title: "Monotonic Stack",
   },
   { id: "queue", category: "Stacks & Queues", title: "Queue" },
-  // Linked Lists
   {
     id: "linked-list-reverse",
     category: "Linked Lists",
@@ -66,14 +60,12 @@ export const topicsMeta: TopicMeta[] = [
     category: "Linked Lists",
     title: "Fast & Slow Pointers",
   },
-  // Hashing
   { id: "hash-map", category: "Hashing", title: "Hash Map" },
   {
     id: "valid-anagram",
     category: "Hashing",
     title: "Valid Anagram (Char Count)",
   },
-  // Trees
   {
     id: "tree-traversal",
     category: "Trees",
@@ -89,7 +81,6 @@ export const topicsMeta: TopicMeta[] = [
   { id: "two-heaps", category: "Trees", title: "Two Heaps (Median)" },
   { id: "trie", category: "Trees", title: "Trie (Prefix Tree)" },
   { id: "segment-tree", category: "Trees", title: "Segment Tree" },
-  // Graphs
   { id: "bfs", category: "Graphs", title: "Breadth-First Search (BFS)" },
   { id: "dfs", category: "Graphs", title: "Depth-First Search (DFS)" },
   { id: "iterative-dfs", category: "Graphs", title: "Iterative DFS (Stack)" },
@@ -109,7 +100,6 @@ export const topicsMeta: TopicMeta[] = [
     category: "Graphs",
     title: "Minimum Spanning Tree (Prim)",
   },
-  // Dynamic Programming
   {
     id: "climbing-stairs",
     category: "Dynamic Programming",
@@ -156,7 +146,6 @@ export const topicsMeta: TopicMeta[] = [
     category: "Dynamic Programming",
     title: "Longest Palindromic Substring",
   },
-  // Backtracking
   { id: "subsets", category: "Backtracking", title: "Subsets" },
   {
     id: "permutations",
@@ -175,7 +164,6 @@ export const topicsMeta: TopicMeta[] = [
     category: "Backtracking",
     title: "Word Search (Grid DFS)",
   },
-  // Math & Bits
   {
     id: "gcd-euclid",
     category: "Math & Bits",
@@ -277,7 +265,6 @@ export interface NavGroup {
   categories: { category: string; topics: TopicMeta[] }[];
 }
 
-// Ordered sections for the nav.
 export const groups = (() => {
   const out: NavGroup[] = [];
   for (const t of topicsMeta) {

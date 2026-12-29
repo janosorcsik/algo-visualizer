@@ -1,6 +1,5 @@
 // State → style maps for every visualizer. Kept in one plain module so the
-// components files only export components (React Fast Refresh) and tests can
-// check that topics only emit states their visualizer knows how to draw.
+// component files only export components (React Fast Refresh).
 //
 // Nine looks, shared by every visualizer. Three hues carry meaning – warning
 // (orange) = the element being looked at, success (green) = finished / found,
@@ -123,7 +122,6 @@ export type StackInputState = keyof typeof STACK_INPUT_STATE;
 export type GraphNodeState = keyof typeof GRAPH_NODE_FILL | "hidden";
 export type GraphEdgeState = keyof typeof GRAPH_EDGE_STROKE;
 
-/** The classes for a step's state, or undefined when the step sets none. */
 export function styleFor<K extends string>(
   map: Record<K, string>,
   state: K | undefined,

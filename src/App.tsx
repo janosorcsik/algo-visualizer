@@ -185,7 +185,6 @@ export default function App() {
     window.location.hash = topicHref(id);
   }, []);
 
-  // Global Cmd+K / Ctrl+K shortcut for the command palette.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -197,7 +196,6 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Load the full topic data on demand whenever the active id changes.
   useEffect(() => {
     // A slower, older load must not overwrite the topic picked after it.
     let cancelled = false;

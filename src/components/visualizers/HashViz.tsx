@@ -6,8 +6,6 @@ import { cn } from "../../lib/cn";
 import { HASH_CHIP_STATE, STATE, legend, styleFor } from "./states";
 import type { VizProps } from "../../types";
 
-// Chip states are keyed by `${bucket}-${index}`.
-
 export default function HashViz({ step, topic }: VizProps<"hash">) {
   const count = topic.buckets ?? 5;
   const { buckets, activeBucket = null, states = {}, hashLine = null } = step;

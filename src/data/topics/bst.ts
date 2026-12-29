@@ -45,7 +45,7 @@ function generateSteps(): GraphStep[] {
   const edgeState: Record<string, GraphEdgeState> = {};
   const nodeValues: Record<string, string> = {}; // overrides a node's displayed value (delete phase)
   const inserted: number[] = [];
-  const tree: Record<number, TreeNode> = {}; // value -> { left, right }
+  const tree: Record<number, TreeNode> = {};
   let root: number | null = null;
   let edges: readonly Edge[] = BST_GRAPH.edges; // current visible edges (delete unlinks one)
 

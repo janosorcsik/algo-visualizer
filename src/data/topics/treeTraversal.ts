@@ -31,7 +31,6 @@ const TREE = {
   height: 320,
 } satisfies Graph;
 
-// Child relationships: id -> { l: left, r: right }
 const CHILDREN: Record<string, { l: string | null; r: string | null }> = {
   8: { l: "3", r: "10" },
   3: { l: "1", r: "6" },

@@ -5,11 +5,8 @@ const VALUES = [1, 2, 3, 4, 5];
 function generateSteps(): LinkedListStep[] {
   const steps: LinkedListStep[] = [];
   const n = VALUES.length;
-  // arrows[i]: node i's link to node i+1 (or to the trailing null for the last
-  // node): 'next' | 'reversed' | 'none'
   const arrows = Array<ListArrow>(n).fill("next");
   const states: Record<number, ListNodeState> = {};
-  // True once the first node points back at null (drawn as a leading "null ←").
   let headNull = false;
 
   const snap = (pointers: Pointers, message: string) => {
