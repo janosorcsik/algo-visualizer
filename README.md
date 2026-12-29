@@ -9,15 +9,16 @@ npm install
 npm run dev       # http://localhost:5173
 ```
 
-| Script              | What it does                        |
-| ------------------- | ----------------------------------- |
-| `npm run dev`       | Start the dev server                |
-| `npm run build`     | Type-check, then build into `dist/` |
-| `npm run preview`   | Serve the production build          |
-| `npm test`          | Validate every topic (Vitest)       |
-| `npm run lint`      | Lint with oxlint (type-aware)       |
-| `npm run typecheck` | Type-check with TypeScript          |
-| `npm run format`    | Format with Prettier                |
+| Script                 | What it does                        |
+| ---------------------- | ----------------------------------- |
+| `npm run dev`          | Start the dev server                |
+| `npm run build`        | Type-check, then build into `dist/` |
+| `npm run preview`      | Serve the production build          |
+| `npm test`             | Validate every topic (Vitest)       |
+| `npm run lint`         | Lint with oxlint (type-aware)       |
+| `npm run typecheck`    | Type-check with TypeScript          |
+| `npm run format`       | Format with oxfmt                   |
+| `npm run format:check` | Check formatting without writing    |
 
 ## Using the app
 
